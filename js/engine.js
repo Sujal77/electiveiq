@@ -1,6 +1,6 @@
 // ElectiveIQ recommendation engine. Pure functions on structured data: no AI, no network, no DOM.
 import { curveScore } from './grading.js';
-import { LEXICON, PRIORITIES, GRADES, TOPICS, SKILLS, STYLES, FACTORS } from './taxonomy.js';
+import { CAREERS, LEXICON, PRIORITIES, GRADES, TOPICS, SKILLS, STYLES, FACTORS } from './taxonomy.js';
 
 export const MIN_REPORTS = 5; // below this, student reports are shown but never affect a score
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -11,6 +11,14 @@ export function topicsFromText(text) {
   const t = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9-]+/g, ' ') + ' ';
   return Object.keys(LEXICON).filter(k => LEXICON[k].some(w => t.includes(w.startsWith(' ') || w.length <= 3 ? w : ' ' + w)));
 }
+/** A career goal in the student's words -> {names, main, also}. Understands the listed paths and any topic words. */
+export function careerTopics(text) {
+  const t = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9-]+/g, ' ') + ' ', hit = CAREERS.filter(c => c.name.toLowerCase() === String(text || '').trim().toLowerCase() || c.words.some(w => t.includes(w.startsWith(' ') ? w : ' ' + w)));
+  const main = [...new Set([...hit.flatMap(c => c.main), ...topicsFromText(text)])];
+  return { names: hit.map(c => c.name), main, also: [...new Set(hit.flatMap(c => c.also))].filter(x => !main.includes(x)) };
+}
+/** How a CGPA shifts the workload that suits a student: down when there is ground to make up, up when there is room. */
+export const cgpaShift = g => (+g > 0 && +g <= 10 ? clamp((+g - 7.5) * .07, -.18, .12) : 0);
 export function gradeSkill(code) {
   const [dept = '', num = ''] = String(code).toUpperCase().trim().split(/\s+/);
   if (dept === 'CS') return ['F214', 'F222'].includes(num) ? 'quant' : 'coding';
@@ -52,9 +60,9 @@ export function gradingOf(reports) {
 }
 
 /* ---------- scoring one course ---------- */
-const overlap = (want, topics) => {
-  if (!want.length) return null;
-  const hits = topics.map((t, i) => (want.includes(t) ? (i === 0 ? 1 : i === 1 ? .8 : .6) : 0));
+const overlap = (want, topics, also = []) => {
+  if (!want.length && !also.length) return null;
+  const hits = topics.map((t, i) => (want.includes(t) || also.includes(t) ? (want.includes(t) ? 1 : .7) * (i === 0 ? 1 : i === 1 ? .8 : .6) : 0));
   const best = Math.max(...hits), rest = hits.reduce((a, b) => a + b, 0) - best;
   return clamp(.08 + .72 * best + .25 * rest);
 };
@@ -66,11 +74,11 @@ export function scoreCourse(c, p, reports, curves) {
   const ti = topics.filter(t => (p.interests || []).includes(t));
   if (ti.length) why.push({ f: 'interest', t: `Matches your interest in ${name(TOPICS, ti)}` });
 
-  const research = topicsFromText(p.sop), career = topicsFromText(p.career);
-  f.research = overlap(research, topics); f.career = overlap(career, topics);
-  const tr = topics.filter(t => research.includes(t)), tc = topics.filter(t => career.includes(t));
+  const research = topicsFromText(p.sop), career = careerTopics(p.career);
+  f.research = overlap(research, topics); f.career = overlap(career.main, topics, career.also);
+  const tr = topics.filter(t => research.includes(t)), tc = topics.filter(t => career.main.includes(t)), ta = topics.filter(t => career.also.includes(t)), path = career.names[0] ? career.names[0].replace(/^[A-Z](?![A-Z])/, x => x.toLowerCase()) : 'your career goal';
   if (tr.length) why.push({ f: 'research', t: `Connects to your research plan through ${name(TOPICS, tr)}` });
-  if (tc.length) why.push({ f: 'career', t: `Supports your career goal through ${name(TOPICS, tc)}` });
+  if (tc.length) why.push({ f: 'career', t: `Builds ${name(TOPICS, tc)} for ${path}` }); else if (ta.length) why.push({ f: 'career', t: `${name(TOPICS, ta).replace(/^./, x => x.toUpperCase())} is useful alongside ${path}` });
 
   const ev = skillEvidence(p), parts = skills.map(s => ((p.strengths || []).includes(s) ? 1 : 0) - ((p.weaknesses || []).includes(s) ? 1 : 0) + (ev[s] || 0) * .8);
   f.strength = (p.strengths || []).length + (p.weaknesses || []).length + Object.keys(ev).length ? clamp(.5 + .5 * avg(parts)) : null;
@@ -84,10 +92,10 @@ export function scoreCourse(c, p, reports, curves) {
   if (st.length) why.push({ f: 'style', t: `Likely to use ${name(STYLES, st)}, a format you prefer` });
 
   const load = loadOf(c, reports), tol = ({ light: .25, moderate: .5, heavy: .8 })[p.workload] ?? .5;
-  const room = clamp(tol - ((p.commitments || 0) * .03), .1, 1);
+  const room = clamp(tol + cgpaShift(p.cgpa) - ((p.commitments || 0) * .03), .1, 1);
   f.workload = p.priority === 'light' ? clamp(1 - load.value * 1.3) : clamp(1 - Math.max(0, load.value - room) * 1.8 - Math.max(0, room - load.value) * .25);
-  if (f.workload > .85) why.push({ f: 'workload', t: 'Weekly load fits what you asked for' });
-  else if (load.value > room + .2) watch.push('Heavier than the workload you asked for');
+  if (f.workload > .85) why.push({ f: 'workload', t: 'Its weekly load keeps the semester balanced' });
+  else if (load.value > room + .2) watch.push('Heavier than suits a balanced semester for you');
 
   const g = gradingOf(reports);
   f.grading = curveScore(curves) ?? (g.usable ? clamp((g.mean - 4) / 6) : null);

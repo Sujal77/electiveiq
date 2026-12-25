@@ -1,5 +1,5 @@
 import * as E from './engine.js';
-import { TOPIC_GROUPS, TOPICS, SKILLS, STYLES, PRIORITIES, FACTORS, GRADES, DAY } from './taxonomy.js';
+import { CAREERS, TOPIC_GROUPS, TOPICS, SKILLS, STYLES, PRIORITIES, FACTORS, GRADES, DAY } from './taxonomy.js';
 import { openStore, local } from './store.js';
 import { parseAny } from './importer.js';
 import { buildFacts, buildPrompt, rulesAnswer, unknownCodes } from './advisor.js';
@@ -9,11 +9,11 @@ import { gradingPage, gradingSheet, curve, calc } from './grading-view.js';
 
 const $ = s => document.querySelector(s), h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const view = $('#view'), sheet = $('#sheet');
-const EXAMPLE = { example: true, branch: 'ME', cgpa: '7.6', priority: 'balanced', workload: 'moderate', commitments: 6, maxUnits: '', interests: ['simulation', 'psychology', 'management', 'design'], strengths: ['quant', 'analysis'], weaknesses: ['reading'], styles: ['projects', 'exams'], sop: 'CFD study of heat transfer in battery packs', career: 'Product manager at an electric vehicle company', grades: [{ code: 'MATH F113', grade: 'A-' }, { code: 'CS F111', grade: 'B' }], done: '' };
-const FRESH = { profile: EXAMPLE, base: null, pins: {}, tray: [], pattern: { DEL: 1, HUEL: 1, OPEL: 0 }, compare: [], chat: [], demo: false, imported: null, filter: { q: '', type: 'all', fit: 'fits', sort: 'score' }, at: 0 };
+const BLANK = { branch: 'ME', cgpa: '', priority: 'balanced', workload: 'moderate', commitments: 0, maxUnits: '', interests: [], strengths: [], weaknesses: [], styles: [], sop: '', career: '', grades: [], done: '' };
+const FRESH = { profile: BLANK, asked: false, home: null, base: null, pins: {}, tray: [], pattern: { DEL: 1, HUEL: 1, OPEL: 0 }, compare: [], chat: [], demo: false, imported: null, filter: { q: '', type: 'all', fit: 'fits', sort: 'score' }, at: 0 };
 let book = [], S = { ...FRESH, ...(local.read() || {}) }, db, demo, store = null, reports = {}, M;
 const ROUTES = [['overview', 'Overview', 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z', 1], ['courses', 'Courses', 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 8h6M9 12h6', 1], ['combinations', 'Sets', 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', 1], ['grading', 'Grading', 'M4 20V4M4 20h16M7 16c3 0 3-9 6-9s3 9 6 9', 1], ['timetable', 'Timetable', 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 10v10M15 10v10', 1], ['advisor', 'Advisor', 'M4 5h16v11H10l-5 4v-4H4zM8 10h8', 1], ['profile', 'Profile', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6', 0], ['data', 'Data', 'M12 3c4.500 0 8 1.300 8 3s-3.500 3-8 3-8-1.300-8-3 3.500-3 8-3zM4 6v12c0 1.700 3.500 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.500 3 8 3s8-1.300 8-3', 0]];
-const route = () => { const r = location.hash.slice(1); return r === 'start' || ROUTES.some(x => x[0] === r) ? r : 'overview'; };
+const route = () => { const r = location.hash.slice(1); return ROUTES.some(x => x[0] === r) ? r : 'overview'; };
 
 /* ---------- model: everything the views need, recomputed from state ---------- */
 const byNo = n => M.map.get(n);
@@ -41,7 +41,7 @@ function mergeImport(old, imp) {
   const n = new Set(out.map(c => c.no)); return [...old.filter(c => !n.has(c.no)), ...out];
 }
 let saveT;
-function save(sync = true) { if (sync) S.at = Date.now(); local.write(S); if (sync && store?.userId) { clearTimeout(saveT); saveT = setTimeout(() => store.saveProfile({ profile: S.profile, base: S.base, pins: S.pins, tray: S.tray, pattern: S.pattern, book: S.book || [], at: S.at }).catch(() => toast('Could not sync your profile. It is still saved on this device.')), 900); } }
+function save(sync = true) { if (sync) S.at = Date.now(); local.write(S); if (sync && store?.userId) { clearTimeout(saveT); saveT = setTimeout(() => store.saveProfile({ profile: S.profile, base: S.base, pins: S.pins, tray: S.tray, pattern: S.pattern, asked: S.asked, home: S.home, book: S.book || [], at: S.at }).catch(() => toast('Could not sync your profile. It is still saved on this device.')), 900); } }
 function update(fn, redraw = true) { fn(S); model(); save(); if (redraw) render(); }
 let toastT; function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200); }
 
@@ -61,7 +61,7 @@ const key = () => '<div class="key"><span class="CORE">Compulsory</span><span cl
 const whys = (s, n = 3) => `<ul class="why">${s.why.slice(0, n).map(w => `<li>${h(w.t)}</li>`).join('') || '<li class="w">No strong match with your profile yet</li>'}${s.watch.slice(0, 1).map(w => `<li class="w">${h(w)}</li>`).join('')}</ul>`;
 const seg = (opts, cur, act) => `<div class="seg ${Object.keys(opts).length > 4 ? 'many' : ''}" role="group">${Object.entries(opts).map(([k, v]) => `<button data-a="${act}" data-v="${k}" aria-pressed="${k === cur}">${h(v)}</button>`).join('')}</div>`;
 const senior = cs => { const a = cs.filter(c => / F4/.test(c.no)).map(c => c.no); return a.length ? ` ${a.join(" and ")} ${a.length > 1 ? "are" : "is"} 400-level, so check prerequisites first.` : ''; };
-const UI = { gq: '', gmode: 'a', gsub: 'all', step: 0, courses: 12, sets: 6 };
+const UI = { gq: '', gmode: null, gpage: 0, gadd: false, asked: {}, courses: 6, sets: 3 };
 const level = n => (n >= 70 ? 'Strong match' : n >= 50 ? 'Good match' : 'Weak match');
 const ring = (n, t = '') => `<div class="ring ${t}" style="--p:${n}" role="img" aria-label="Fit ${n} out of 100"><b>${n}</b></div>`;
 const miniSet = cs => { const at = {}; for (const c of [...M.base, ...cs]) { const one = {}; for (const s of c.sections) one[s.kind] ??= s; const t = M.type(c) || 'CORE'; if (t !== 'CORE') for (const s of Object.values(one)) for (const x of s.slots) at[x.h + '-' + x.d] = t; } let o = ''; for (let r = 1; r <= 11; r++) for (let d = 0; d < 6; d++) o += `<i class="${at[r + '-' + d] ? 'on ' + at[r + '-' + d] : ''}"></i>`; return `<div class="mini" aria-hidden="true">${o}</div>`; };
@@ -72,26 +72,20 @@ const pickPriority = () => seg(Object.fromEntries(Object.entries(PRIORITIES).map
 const pickLoad = () => seg({ light: 'Light', moderate: 'Moderate', heavy: 'Heavy is fine' }, S.profile.workload, 'load');
 const inTray = c => S.tray.includes(c.no);
 const addBtn = c => `<button data-a="tray" data-v="${h(c.no)}" ${inTray(c) ? '' : 'class="pri"'}>${inTray(c) ? 'Remove from my set' : 'Add to my set'}</button>`;
-const exampleNote = () => (S.profile.example ? `<div class="note row between"><span>You are seeing results for an example Mechanical student.</span><button data-a="setup">Set up mine</button></div>` : '');
+const exampleNote = () => (S.asked ? '' : '<div class="note row between"><span>These scores are not personal yet. Add your CGPA and career path first.</span><button data-a="go" data-v="overview">Add them</button></div>');
 
 /* ---------- views ---------- */
 const V = {
-  start() {
-    const p = S.profile, i = UI.step, val = k => h(p[k] ?? '');
-    const steps = [
-      ['Where are you now?', 'Your branch sets your compulsory courses, so only electives that fit are suggested.', `<div class="form two2"><label>Branch<select id="p-branch" data-p="branch">${Object.entries(db.branches).map(([k, b]) => `<option value="${k}" ${k === p.branch ? 'selected' : ''}>${h(b.name)}</option>`).join('')}</select></label><label>CGPA<input id="p-cgpa" data-p="cgpa" inputmode="decimal" value="${val('cgpa')}" placeholder="Out of 10"></label></div>`],
-      ['What do you enjoy?', 'Pick a few. Three to six gives the clearest results.', pickTopics()],
-      ['What are you good at?', 'Leave anything you are unsure about on Neutral.', pickSkills()],
-      ['How do you like to work?', 'Which kinds of assessment suit you, and how much elective work do you want?', `<div class="stackv"><h3>Assessment</h3>${pickStyles()}</div><div class="stackv"><h3>Workload</h3>${pickLoad()}</div>`],
-      ['What is this semester for?', 'Your priority changes how every course is weighted.', `<div class="stackv"><h3>Priority</h3>${pickPriority()}</div><div class="form two2"><label>SOP or research topic<input id="p-sop" data-p="sop" value="${val('sop')}" placeholder="Optional"><small id="r-sop">${readAs('sop')}</small></label><label>Career goal<input id="p-career" data-p="career" value="${val('career')}" placeholder="Optional"><small id="r-career">${readAs('career')}</small></label></div>`]
-    ], [t, d, body] = steps[i];
-    return `<div class="wrap setup"><div class="prog" role="progressbar" aria-valuenow="${i + 1}" aria-valuemin="1" aria-valuemax="5" aria-label="Setup progress">${steps.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div><div class="head"><small>Step ${i + 1} of 5</small><h1>${t}</h1><p class="mute">${d}</p></div>${body}<div class="row between foot">${i ? '<button data-a="step" data-v="-1">Back</button>' : '<button data-a="cancel">Cancel</button>'}<button class="pri" data-a="step" data-v="1">${i === 4 ? 'See my electives' : 'Next'}</button></div></div>`;
-  },
   overview() {
-    const top = M.gen.combos[0], ex = S.profile.example;
-    if (!top) return `<section class="hero"><div class="intro"><h1>No set fits yet</h1><p>Nothing clash-free for ${h(patternText())}. Try a different mix, or change your compulsory courses.</p><button class="pri" data-a="go" data-v="combinations">Change the mix</button></div></section>`;
-    return `<section class="hero"><div class="intro"><h1>${ex ? 'Find electives that fit you' : 'Your best electives'}</h1><p>${ex ? 'Answer five short questions to get yours.' : `${h(patternText())}, ${top.units} units in all.`}</p>${ex ? '<button class="pri" data-a="setup">Get started</button>' : `<button class="pri" data-a="use" data-v="${h(top.courses.map(c => c.no).join('+'))}">Use this set</button>`}</div>
-<div class="wall"><div class="stackv">${ex ? '<small>Example: a Mechanical student</small>' : ''}<ul>${top.courses.map(c => `<li><button class="chosen ${M.type(c)}" data-a="open" data-v="${h(c.no)}"><b aria-label="Fit ${M.scored.get(c.no).score} out of 100">${M.scored.get(c.no).score}</b><span>${h(c.title)}<small>${h(M.scored.get(c.no).why[0]?.t || c.no)}</small></span></button></li>`).join('')}</ul>${ex ? '' : `${senior(top.courses) ? `<small>${h(senior(top.courses))}</small>` : ''}<a href="#combinations">See other sets</a>`}</div>${week(top.timetable.picks, false, true)}</div>${ex ? '' : `<div class="stackv center"><h3>What matters most this semester?</h3>${pickPriority()}</div>`}</section>`;
+    const p = S.profile;
+    if (!S.asked) return `<section class="hero"><div class="intro"><h1>Find electives that fit you</h1></div><form id="home" class="ask"><div class="stackv"><h3>Your branch</h3>${seg(Object.fromEntries(Object.entries(db.branches).map(([k, b]) => [k, { ME: 'Mechanical', CS: 'CS', OTHER: 'Other' }[k] || b.name])), p.branch, 'branch')}<details class="edit" ${UI.ce ? 'open' : ''}><summary>${M.base.length} compulsory courses this semester <u>Edit</u></summary><div class="stackv"><div class="chips">${M.base.map(c => `<button type="button" data-a="unbase" data-v="${h(c.no)}" aria-label="Remove ${h(c.title)}">${h(c.no)} ×</button>`).join('')}</div>${addBase()}</div></details></div>
+<label>CGPA<input id="h-cg" data-p="cgpa" inputmode="decimal" autocomplete="off" value="${h(p.cgpa)}" placeholder="Out of 10"></label>
+<div class="stackv"><label>Career path<input id="h-car" data-p="career" autocomplete="off" value="${h(p.career)}" placeholder="Type yours, or pick one below"></label><div class="chips">${CAREERS.filter((c, i) => UI.careers || i < 5 || p.career === c.name).map(c => `<button type="button" data-a="career" data-v="${h(c.name)}" aria-pressed="${p.career === c.name}">${h(c.name)}</button>`).join('')}${UI.careers ? '' : '<button type="button" data-a="careers">More</button>'}</div></div>
+<div id="hmsg"></div><button class="pri big">Find my electives</button></form></section>`;
+    const picks = homePicks(), cs = picks.map(x => x.c).filter(Boolean), k = cs.length ? E.scoreCombo(cs, M.scored, p, M.base, S.pins) : null, ct = E.careerTopics(p.career);
+    const card = ({ t, c, list }) => { if (!c) return `<article class="chosen none"><b>${t}</b><p>${p.branch === 'OTHER' && t === 'DEL' ? 'Your department’s electives are not loaded yet.' : 'None fits with your other courses.'}</p></article>`; const s = M.scored.get(c.no), at = list.indexOf(c) + 1; return `<article class="chosen ${t}"><div class="row between"><b>${t}</b><span aria-label="Fit ${s.score} out of 100">${s.score}</span></div><h2>${h(c.title)}</h2><p>${h(c.no)}. ${h(s.why[0]?.t || 'Fits your timetable')}.</p><div class="row"><button data-a="open" data-v="${h(c.no)}">Details</button>${list.length < 2 ? '' : UI.asked[t] ? `<span class="pg"><button data-a="turn" data-k="${t}" data-v="-1" aria-label="Previous ${t}" ${at < 2 ? 'disabled' : ''}>‹</button>${at} of ${list.length}<button data-a="turn" data-k="${t}" data-v="1" aria-label="Next ${t}" ${at >= list.length ? 'disabled' : ''}>›</button></span>` : `<button data-a="turn" data-k="${t}" data-v="1">Show another</button>`}</div></article>`; };
+    return `<section class="hero"><div class="intro"><h1>Take these three</h1><p>${h([p.cgpa ? `CGPA ${p.cgpa}` : '', ct.names[0] || p.career].filter(Boolean).join(', '))}. <button class="inl" data-a="again">Change</button></p></div><div class="trio">${picks.map(card).join('')}</div>
+${k ? `<div class="stackv center"><p>${k.issues.length ? h(k.issues[0]) + '.' : `No clashes, ${k.units} units in all, ${k.doubled ? `${k.doubled} day${k.doubled > 1 ? 's' : ''} with two exams` : 'no day with two exams'}.`}${h(senior(cs))}</p><div class="row"><button class="pri" data-a="use" data-v="${h(cs.map(c => c.no).join('+'))}">Save and see my timetable</button></div></div>` : ''}</section>`;
   },
   courses() {
     const f = S.filter, opt = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${t}</option>`).join('');
@@ -120,7 +114,7 @@ ${cmp.length > 1 ? compare(cmp) : cmp.length ? '<p class="note">One set chosen. 
     return `<div class="wrap"><div class="head"><h1>${sol.ok && !ex.length ? (M.tray.length ? 'Everything fits' : 'Your timetable so far') : 'This timetable has a clash'}</h1><p class="mute">Checked against lectures, tutorials, labs and both exam slots in the ${h(db.semester)} timetable. ${h(db.target)} is not published in this data yet, so treat it as a guide and import the new one when it is out.</p></div>
 ${pairs.map(p => `<p class="note no">Class hours: ${h(p.join(' and '))} cannot be taken together.</p>`).join('')}${ex.map(e => `<p class="note no">${e.kind === 'midsem' ? 'Midsem' : 'Compre'}: ${h(e.a)} and ${h(e.b)} are both on ${h(e.when)}.</p>`).join('')}${swap}
 <div>${week(picks, true)}${key()}</div>${M.tray.length ? '<div class="row"><button data-a="copyset">Copy my set as text</button></div>' : '<p class="note">Only your compulsory courses are shown. Add electives from Courses or Sets to see them here.</p>'}
-<section class="stackv"><h2>Compulsory courses</h2><p class="mute">Started from the ${h(db.branches[S.profile.branch].name)} pattern. Remove what you have finished, or add your own.</p><div class="chips">${M.base.map(c => `<button data-a="unbase" data-v="${h(c.no)}" aria-label="Remove ${h(c.no)}">${h(c.no)} ${h(c.title)} ×</button>`).join('')}</div><div class="row"><select id="addbase" data-addbase style="max-width:420px" aria-label="Add a compulsory course"><option value="">Add a compulsory course</option>${M.courses.filter(c => !c.demo && !M.base.includes(c) && !c.humanities).map(c => `<option value="${h(c.no)}">${h(c.no)} ${h(c.title)}</option>`).join('')}</select>${S.base ? '<button data-a="resetbase">Reset to branch pattern</button>' : ''}</div></section>
+<section class="stackv"><h2>Compulsory courses</h2><p class="mute">Started from the ${h(db.branches[S.profile.branch].name)} pattern. Remove what you have finished, or add your own.</p><div class="chips">${M.base.map(c => `<button data-a="unbase" data-v="${h(c.no)}" aria-label="Remove ${h(c.no)}">${h(c.no)} ${h(c.title)} ×</button>`).join('')}</div><div class="row">${addBase()}${S.base ? '<button data-a="resetbase">Reset to branch pattern</button>' : ''}</div></section>
 <details class="fold" ${UI.sec || Object.keys(S.pins).length ? 'open' : ''}><summary><h2>Choose sections and faculty</h2></summary><p class="mute">Left on Auto, the app picks whatever avoids a clash. Choose one to fix it.</p><table class="stack"><thead><tr><th>Course</th><th>Section</th><th>Hours</th><th>Faculty</th></tr></thead><tbody>${secRows}</tbody></table></details>
 <section class="stackv"><h2>Exams</h2><div class="two">${['midsem', 'compre'].map(k => `<table><thead><tr><th>${k === 'midsem' ? 'Midsem' : 'Compre'}</th><th>Course</th></tr></thead><tbody>${sortEx(days[k]).map(([w, c]) => `<tr><td>${h(w)}</td><td>${h(c.title)}</td></tr>`).join('')}</tbody></table>`).join('')}</div><small>FN is forenoon and AN afternoon, as printed in the timetable.</small></section></div>`;
   },
@@ -132,7 +126,6 @@ ${pairs.map(p => `<p class="note no">Class hours: ${h(p.join(' and '))} cannot b
     const p = S.profile, val = k => h(p[k] ?? '');
     return `<div class="wrap"><div class="head"><h1>Your profile</h1><p class="mute">Everything here changes your scores as you type. ${store?.kind === 'claude' ? 'It syncs privately to your account; other students cannot see it.' : store?.kind === 'supabase' ? (store.userId ? 'Signed in as ' + h(store.email) + '.' : 'Sign in to keep it across devices.') : 'It is saved on this device.'}</p></div>
 ${store?.signIn ? `<div>${store.userId ? '<button data-a="signout">Sign out</button>' : '<button class="pri" data-a="signin">Sign in with your BITS Google account</button>'}</div>` : ''}
-${p.example ? '<div class="note row between"><span>This is an example student.</span><button data-a="setup">Set up mine</button></div>' : ''}
 <fieldset><legend>Academics</legend><div class="form"><label>Branch<select id="p-branch" data-p="branch">${Object.entries(db.branches).map(([k, b]) => `<option value="${k}" ${k === p.branch ? 'selected' : ''}>${h(b.name)}</option>`).join('')}</select></label><label>CGPA<input id="p-cgpa" data-p="cgpa" inputmode="decimal" value="${val('cgpa')}" placeholder="Out of 10"></label><label>Unit limit<input id="p-max" data-p="maxUnits" inputmode="numeric" value="${val('maxUnits')}" placeholder="Optional"><small>Your maximum from AUGSD, if you want it enforced</small></label></div>
 <div class="stackv"><h3>Past grades</h3><small>Used to see which kinds of course go better or worse than your CGPA. These count as completed.</small>${(p.grades || []).map((g, i) => `<div class="grade"><input id="g-c${i}" data-gc="${i}" value="${h(g.code)}" placeholder="MATH F111" aria-label="Course code"><select id="g-g${i}" data-gg="${i}" aria-label="Grade">${Object.keys(GRADES).map(x => `<option ${x === g.grade ? 'selected' : ''}>${x}</option>`).join('')}</select><button type="button" class="x" data-a="delgrade" data-v="${i}" aria-label="Remove grade">×</button></div>`).join('')}<div><button type="button" data-a="addgrade">Add a grade</button></div></div>
 <label>Electives already completed<input id="p-done" data-p="done" value="${val('done')}" placeholder="GS F243, GS F344"><small>These stop being recommended</small></label></fieldset>
@@ -158,14 +151,24 @@ ${p.example ? '<div class="note row between"><span>This is an example student.</
 const curveList = () => (M.curves.length ? M.curves : SAMPLES.map((r, i) => ({ ...r, id: 's' + i })));
 const gradingCtx = () => gradingPage({ h, ui: UI, records: curveList(), courses: M.courses.filter(c => !c.demo), sampleOn: !M.curves.length, myCount: (S.book || []).length });
 const openCurve = id => { const r = curveList().find(x => x.id === id); if (!r) return; UI.gs = [r, ...curveList().filter(x => x.no === r.no && x !== r)]; openNo = null; sheet.innerHTML = gradingSheet(UI.gs, h); if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; };
-const readAs = k => { const t = E.topicsFromText(S.profile[k]); return S.profile[k] ? (t.length ? 'Read as: ' + t.map(x => TOPICS[x]).join(', ') : 'No known topic found. Try naming the field, such as fluids or marketing.') : ''; };
+const addBase = () => `<select id="addbase" data-addbase aria-label="Add a compulsory course"><option value="">Add a course</option>${M.courses.filter(c => !c.demo && !M.base.includes(c) && !c.humanities).map(c => `<option value="${h(c.no)}">${h(c.no)} ${h(c.title)}</option>`).join('')}</select>`;
+/** One DEL, one HUEL and one OPEL that sit together, plus the ranked alternatives for each given the other two. */
+function homePicks() {
+  const T = ['DEL', 'HUEL', 'OPEL'], fit = t => M.byType[t].filter(c => !c.demo && M.fit(c).ok), sel = S.home || {};
+  if (!T.every(t => !sel[t] || (byNo(sel[t]) && M.type(byNo(sel[t])) === t && M.fit(byNo(sel[t])).ok)) || !S.home) {
+    const pat = Object.fromEntries(T.map(t => [t, fit(t).length ? 1 : 0])), top = E.generateCombos(pat, M.byType, M.scored, { ...S.profile, maxUnits: '' }, M.base, S.pins, 1).combos[0];
+    S.home = {}; for (const c of top?.courses || []) S.home[M.type(c)] = c.no;
+  }
+  return T.map(t => { const rest = T.filter(x => x !== t).map(x => byNo(S.home[x])).filter(Boolean); return { t, c: byNo(S.home[t]) || null, list: fit(t).filter(c => E.fits([...M.base, ...rest], c, S.pins).ok) }; });
+}
+const readAs = k => { const t = k === 'career' ? E.careerTopics(S.profile[k]).main : E.topicsFromText(S.profile[k]); return S.profile[k] ? (t.length ? 'Read as: ' + t.map(x => TOPICS[x]).join(', ') : 'No known topic found. Try naming the field, such as fluids or marketing.') : ''; };
 
 function courseList() {
   const f = S.filter, q = f.q.trim().toLowerCase();
   let a = M.electives.filter(c => (f.type === 'all' || M.type(c) === f.type) && (f.fit === 'all' || M.fit(c).ok) && (!q || [c.no, c.no.replace(' F', ''), c.title, ...c.sections.map(s => s.instructor), ...c.tags.topics.map(t => TOPICS[t])].join(' ').toLowerCase().includes(q)));
   a.sort((x, y) => f.sort === 'code' ? x.no.localeCompare(y.no) : f.sort === 'load' ? M.scored.get(x.no).load.value - M.scored.get(y.no).load.value : M.scored.get(y.no).score - M.scored.get(x.no).score);
   const hidden = f.fit === 'fits' ? M.electives.filter(c => !M.fit(c).ok).length : 0;
-  return `<small>${a.length} course${a.length === 1 ? '' : 's'}${hidden ? `, ${hidden} hidden because they clash with your compulsory courses` : ''}</small><div class="cards">${a.slice(0, UI.courses).map(c => { const s = M.scored.get(c.no), t = M.type(c), fit = M.fit(c); return `<article class="card ${t}"><div class="top">${ring(s.score, t)}<div><span class="ty">${t}</span> <small>${h(c.no)}, ${c.U} units</small><div class="lvl">${level(s.score)}</div></div>${mini(c)}</div><h3><button data-a="open" data-v="${h(c.no)}">${h(c.title)}</button></h3>${whys(s, 2)}<div class="row">${c.demo ? '<span class="tag demo">Sample course</span>' : ''}${fit.ok ? '' : `<span class="tag no">${h(fit.reason)}</span>`}${addBtn(c)}</div></article>`; }).join('')}</div>${a.length > UI.courses ? `<div><button data-a="moreCourses">Show ${Math.min(12, a.length - UI.courses)} more</button></div>` : ''}${a.length ? '' : '<p class="note">Nothing matches. Clear the search or include clashing courses.</p>'}`;
+  return `<small>${a.length} course${a.length === 1 ? '' : 's'}${hidden ? `, ${hidden} hidden because they clash with your compulsory courses` : ''}</small><div class="cards">${a.slice(0, UI.courses).map(c => { const s = M.scored.get(c.no), t = M.type(c), fit = M.fit(c); return `<article class="card ${t}"><div class="top">${ring(s.score, t)}<div><span class="ty">${t}</span> <small>${h(c.no)}, ${c.U} units</small><div class="lvl">${level(s.score)}</div></div>${mini(c)}</div><h3><button data-a="open" data-v="${h(c.no)}">${h(c.title)}</button></h3>${whys(s, 2)}<div class="row">${c.demo ? '<span class="tag demo">Sample course</span>' : ''}${fit.ok ? '' : `<span class="tag no">${h(fit.reason)}</span>`}${addBtn(c)}</div></article>`; }).join('')}</div>${a.length > UI.courses ? `<div><button data-a="moreCourses">Show ${Math.min(6, a.length - UI.courses)} more</button></div>` : ''}${a.length ? '' : '<p class="note">Nothing matches. Clear the search or include clashing courses.</p>'}`;
 }
 const keyOf = c => c.courses.map(x => x.no).join('+');
 const comboOf = k => { const cs = k.split('+').map(byNo).filter(c => c && M.type(c)); return cs.length ? E.scoreCombo(cs, M.scored, S.profile, M.base, S.pins) : null; };
@@ -228,36 +231,36 @@ function render() {
   $('#tabs').innerHTML = mains.map(([k, t, d]) => `<a href="#${k}" ${cur(k)}>${icon(d)}${t}</a>`).join('');
   $('#tools').innerHTML = (window.claude ? '' : `<button data-a="theme" aria-label="Switch between dark and light">${icon('M12 4a8 8 0 1 0 8 8 6 6 0 0 1-8-8z')}</button>`) + ROUTES.filter(x => !x[3]).map(([k, t, d]) => `<a href="#${k}" ${cur(k)} aria-label="${t}" title="${t}">${icon(d)}</a>`).join('');
   const f = document.activeElement?.id; view.innerHTML = V[r](); if (f && f !== 'main') document.getElementById(f)?.focus({ preventScroll: true });
-  const bar = $('#setbar'), show = M.tray.length && ['overview', 'courses'].includes(r); bar.hidden = !show; document.body.classList.toggle('hasbar', !!show);
+  const bar = $('#setbar'), show = M.tray.length && r === 'courses'; bar.hidden = !show; document.body.classList.toggle('hasbar', !!show);
   if (show) { const c = E.scoreCombo(M.tray, M.scored, S.profile, M.base, S.pins); bar.innerHTML = `<div><b>My set: ${M.tray.length} elective${M.tray.length > 1 ? 's' : ''}</b><small class="${c.issues.length ? 'no' : ''}">${c.issues.length ? 'Has a clash or limit problem' : `${c.units} units, no clashes`}</small></div><button data-a="go" data-v="combinations">View</button>`; }
   ro.disconnect(); const pl = $('#plot'); if (pl) { ro.observe(pl); plot(); }
 }
 const toggle = (a, v) => (a.includes(v) ? a.filter(x => x !== v) : [...a, v]);
-const own = p => { p.example = false; };
 const A = {
   theme: () => { const e = document.documentElement, t = e.dataset.theme === 'light' ? 'dark' : 'light'; e.dataset.theme = t; try { localStorage.setItem('electiveiq.theme', t); } catch { /* not saved */ } },
   go: v => { location.hash = v; }, open: openCourse, close: () => sheet.close(),
-  priority: v => update(s => { s.profile = { ...s.profile, priority: v }; }), load: v => update(s => { s.profile = { ...s.profile, workload: v, example: false }; }),
+  priority: v => update(s => { s.profile = { ...s.profile, priority: v }; }), load: v => update(s => { s.profile = { ...s.profile, workload: v }; }),
   tray: v => { update(s => { s.tray = toggle(s.tray, v); }); if ($('#setbar').hidden) toast(S.tray.includes(v) ? 'Added to your set' : 'Removed from your set'); if (sheet.open) openCourse(v); },
-  use: v => { update(s => { s.tray = v.split('+'); }, false); toast('This is now your set'); location.hash === '#timetable' ? render() : (location.hash = 'timetable'); },
+  use: v => { update(s => { s.tray = v.split('+'); }, false); toast('Set saved'); location.hash === '#timetable' ? render() : (location.hash = 'timetable'); },
   more: t => update(s => { if (Object.values(s.pattern).reduce((a, b) => a + b) < 4) s.pattern = { ...s.pattern, [t]: s.pattern[t] + 1 }; else toast('Up to four electives at once'); }),
   less: t => update(s => { s.pattern = { ...s.pattern, [t]: Math.max(0, s.pattern[t] - 1) }; if (!Object.values(s.pattern).some(Boolean)) s.pattern = { ...s.pattern, [t]: 1 }; }),
   cmp: v => update(s => { if (!s.compare.includes(v) && s.compare.length >= 3) { toast('Compare up to three sets'); return; } s.compare = toggle(s.compare, v); }),
   clearcmp: () => update(s => { s.compare = []; }), cleartray: () => update(s => { s.tray = []; }),
   swap: v => { const [a, b] = v.split('>'); update(s => { s.tray = s.tray.map(x => (x === a ? b : x)); }); },
-  unbase: v => update(s => { s.base = M.base.map(c => c.no).filter(x => x !== v); }), resetbase: () => update(s => { s.base = null; s.pins = {}; }),
-  chip: (v, el) => update(s => { const k = el.dataset.k; s.profile = { ...s.profile, [k]: toggle(s.profile[k] || [], v), example: false }; }),
-  skill: (v, el) => update(s => { const k = el.dataset.k, p = { ...s.profile, example: false }; p.strengths = p.strengths.filter(x => x !== k); p.weaknesses = p.weaknesses.filter(x => x !== k); if (v === '1') p.strengths.push(k); if (v === '-1') p.weaknesses.push(k); s.profile = p; }),
-  addgrade: () => update(s => { s.profile = { ...s.profile, example: false, grades: [...(s.profile.grades || []), { code: '', grade: 'B' }] }; }), delgrade: v => update(s => { s.profile = { ...s.profile, grades: s.profile.grades.filter((_, i) => i !== +v) }; }),
-  blank: () => update(s => { s.profile = { ...EXAMPLE, example: false, cgpa: '', commitments: 0, interests: [], strengths: [], weaknesses: [], styles: [], sop: '', career: '', grades: [], done: '' }; }),
-  cancel: () => { S.profile = EXAMPLE; model(); save(); location.hash = 'overview'; },
-  setup: () => { A.blank(); UI.step = 0; location.hash = 'start'; },
-  step: v => { UI.step += +v; if (UI.step > 4) { UI.step = 0; model(); save(); location.hash = 'overview'; return; } model(); render(); scrollTo(0, 0); },
-  ftype: v => { S.filter = { ...S.filter, type: v }; UI.courses = 12; save(false); render(); },
-  moreCourses: () => { UI.courses += 12; $('#list').innerHTML = courseList(); }, moreSets: () => { UI.sets += 6; render(); },
+  unbase: v => update(s => { s.base = M.base.map(c => c.no).filter(x => x !== v); s.home = null; }), resetbase: () => update(s => { s.base = null; s.pins = {}; }),
+  chip: (v, el) => update(s => { const k = el.dataset.k; s.profile = { ...s.profile, [k]: toggle(s.profile[k] || [], v) }; }),
+  skill: (v, el) => update(s => { const k = el.dataset.k, p = { ...s.profile }; p.strengths = p.strengths.filter(x => x !== k); p.weaknesses = p.weaknesses.filter(x => x !== k); if (v === '1') p.strengths.push(k); if (v === '-1') p.weaknesses.push(k); s.profile = p; }),
+  addgrade: () => update(s => { s.profile = { ...s.profile, grades: [...(s.profile.grades || []), { code: '', grade: 'B' }] }; }), delgrade: v => update(s => { s.profile = { ...s.profile, grades: s.profile.grades.filter((_, i) => i !== +v) }; }),
+  again: () => { S.asked = false; UI.asked = {}; save(); render(); scrollTo(0, 0); },
+  branch: v => update(s => { s.profile = { ...s.profile, branch: v }; s.base = null; s.pins = {}; s.tray = []; s.compare = []; s.home = null; }),
+  careers: () => { UI.careers = true; render(); },
+  career: v => update(s => { s.profile = { ...s.profile, career: v }; }),
+  turn: (v, el) => { const t = el.dataset.k, x = homePicks().find(q => q.t === t), i = x.list.indexOf(x.c) + +v; if (x.list[i]) { S.home = { ...S.home, [t]: x.list[i].no }; UI.asked[t] = true; save(); render(); } },
+  ftype: v => { S.filter = { ...S.filter, type: v }; UI.courses = 6; save(false); render(); },
+  moreCourses: () => { UI.courses += 6; $('#list').innerHTML = courseList(); }, moreSets: () => { UI.sets += 3; render(); },
   copyset: async () => { const t = `My electives (ElectiveIQ)\n${M.tray.map(c => { const L = c.sections.filter(s => s.kind === 'L'); return `${c.no} ${c.title} (${M.type(c)}): ${L.map(s => slotLine(s)).join(' or ')}`; }).join('\n')}\nSlots are from the ${db.semester} timetable.`; try { await navigator.clipboard.writeText(t); toast('Copied. Paste it anywhere.'); } catch { toast('Your browser blocked copying'); } },
-  gmode: v => { UI.gmode = v; render(); }, gopen: openCurve,
-  gadd: v => { UI.gno = v; if (route() === 'grading') render(); else location.hash = 'grading'; if (sheet.open) sheet.close(); setTimeout(() => { const e = $('#g-title'); if (e) { e.value = byNo(v)?.title || ''; $('#g-avg').focus(); } }, 60); },
+  gmode: v => { UI.gmode = v; UI.gpage = 0; UI.gq = ''; render(); }, gpage: v => { UI.gpage = +v; $('#glist').innerHTML = gradingCtx().list; }, gopen: openCurve,
+  gadd: v => { UI.gno = v; UI.gadd = true; if (route() === 'grading') render(); else location.hash = 'grading'; if (sheet.open) sheet.close(); setTimeout(() => { const e = $('#g-title'); if (e) { e.value = byNo(v)?.title || ''; $('#g-avg').focus(); } UI.gadd = false; }, 60); },
   gdel: v => { const i = +v.slice(1); sheet.close(); update(s => { s.book = (s.book || []).filter((_, j) => j !== i); }); toast('Entry deleted'); },
   gcopy: async () => { try { await navigator.clipboard.writeText(S.book.map(toRow).join('\n')); toast('Copied. Paste it to share.'); } catch { toast('Your browser blocked copying'); } },
   gpaste: () => { const r = parseGrading($('#gpaste').value); if (r.records.length) update(s => { s.book = [...(s.book || []), ...r.records]; }); toast(r.records.length ? `${r.records.length} added${r.errors.length ? `. ${r.errors.length} skipped: ${r.errors[0]}` : ''}` : r.errors[0] || 'Paste some rows first'); },
@@ -275,22 +278,27 @@ document.addEventListener('input', e => {
   const el = e.target, d = el.dataset;
   if (d.g) { UI[d.g] = el.value; $('#glist').innerHTML = gradingCtx().list; return; }
   if (d.calc) { const r = UI.gs[+d.calc], v = el.value.trim(), ok = v !== '' && +v >= 0 && +v <= r.max; $('#gc' + d.calc).innerHTML = calc(r, h, v); $('#cv' + d.calc).innerHTML = curve(r, h, ok ? +v : null, true); return; }
-  if (d.f) { S.filter = { ...S.filter, [d.f]: el.value }; UI.courses = 12; save(false); $('#list').innerHTML = courseList(); }
-  else if (d.p === 'branch') update(s => { s.profile = { ...s.profile, branch: el.value, example: false }; s.base = null; s.pins = {}; s.tray = []; s.compare = []; });
-  else if (d.p) { S.profile = { ...S.profile, [d.p]: el.value, example: false }; const r = $('#r-' + d.p); if (r) r.textContent = readAs(d.p); later(); }
-  else if (d.gc || d.gg) { const i = +(d.gc ?? d.gg); S.profile.grades = S.profile.grades.map((g, j) => (j === i ? { ...g, [d.gc ? 'code' : 'grade']: d.gc ? el.value.toUpperCase() : el.value } : g)); own(S.profile); later(); }
+  if (d.f) { S.filter = { ...S.filter, [d.f]: el.value }; UI.courses = 6; save(false); $('#list').innerHTML = courseList(); }
+  else if (d.p === 'branch') update(s => { s.profile = { ...s.profile, branch: el.value }; s.base = null; s.pins = {}; s.tray = []; s.compare = []; });
+  else if (d.p) { S.profile = { ...S.profile, [d.p]: el.value }; const r = $('#r-' + d.p); if (r) r.textContent = readAs(d.p); later(); }
+  else if (d.gc || d.gg) { const i = +(d.gc ?? d.gg); S.profile.grades = S.profile.grades.map((g, j) => (j === i ? { ...g, [d.gc ? 'code' : 'grade']: d.gc ? el.value.toUpperCase() : el.value } : g)); later(); }
   else if (d.pin) update(s => { s.pins = { ...s.pins }; if (el.value) s.pins[d.pin] = el.value; else delete s.pins[d.pin]; });
-  else if ('addbase' in d && el.value) update(s => { s.base = [...M.base.map(c => c.no), el.value]; s.tray = s.tray.filter(x => x !== el.value); });
+  else if ('addbase' in d && el.value) update(s => { s.base = [...M.base.map(c => c.no), el.value]; s.home = null; s.tray = s.tray.filter(x => x !== el.value); });
   else if (el.id === 'imp') { S.draft = el.value; save(false); }
 });
 document.addEventListener('submit', async e => {
   e.preventDefault();
+  if (e.target.id === 'home') {
+    const g = +S.profile.cgpa, m = !(g > 0 && g <= 10) ? 'Enter your CGPA, from 0 to 10.' : !E.careerTopics(S.profile.career).main.length ? 'Pick a career path below, or name a field such as finance or robotics.' : '';
+    if (m) { $('#hmsg').innerHTML = `<p class="note no">${m}</p>`; return; }
+    clearTimeout(t0); S.asked = true; S.home = null; UI.asked = {}; update(() => {}); scrollTo(0, 0); return;
+  }
   if (e.target.id === 'ask') { const q = $('#askq').value.trim(); if (q) ask(q); }
   if (e.target.id === 'gform') {
     const n = id => { const v = $(id).value.trim(); return v === '' ? null : +v; }, no = $('#g-no').value.trim().toUpperCase().replace(/^([A-Z]+)\s*/, '$1 ');
     const rec = { no, title: $('#g-title').value.trim() || byNo(no)?.title || '', sem: $('#g-sem').value.trim(), avg: n('#g-avg') ?? NaN, max: n('#g-max'), cuts: Object.fromEntries(CUTS.map((g, i) => [g, n(`#g-c${i}x`)]).filter(x => x[1] != null)), source: $('#g-src').value.trim() };
     const bad = problem(rec); if (bad) { $('#gmsg').innerHTML = `<p class="note no">${h(bad)}.</p>`; return; }
-    UI.gno = ''; UI.gq = ''; update(s => { s.book = [...(s.book || []), rec]; }); toast('Grading added'); scrollTo(0, 0);
+    UI.gno = ''; UI.gq = rec.no; update(s => { s.book = [...(s.book || []), rec]; }); toast('Grading added'); scrollTo(0, 0);
   }
   if (e.target.id === 'rep') {
     const r = { semester: $('#r-sem').value.trim(), grade: $('#r-grade').value || null, workload: +$('#r-load').value || null, assessment: $('#r-ass').value.trim(), review: $('#r-rev').value.trim() };
@@ -312,13 +320,13 @@ async function ask(q) {
   } else m = { role: 'assistant', text: rulesAnswer(q, x), via: 'From the scoring engine' };
   S.chat = [...S.chat, m].slice(-30); busy = false; save(false); if (route() === 'advisor') { render(); $('#chat').lastElementChild.scrollIntoView({ block: 'nearest' }); $('#askq').focus({ preventScroll: true }); }
 }
-document.addEventListener('toggle', e => { if (e.target.classList?.contains('fold') && route() === 'timetable') UI.sec = e.target.open; }, true);
+document.addEventListener('toggle', e => { if (e.target.classList?.contains('fold') && route() === 'timetable') UI.sec = e.target.open; if (e.target.classList?.contains('edit')) UI.ce = e.target.open; }, true);
 addEventListener('hashchange', () => { if (location.hash === '#main-start') return; if (sheet.open) sheet.close(); model(); render(); scrollTo(0, 0); });
 
 async function start() {
   try { [db, demo, { records: book }] = await Promise.all([`data/${SEMESTER}.json`, 'data/sample-courses.json', 'data/grading.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }))); }
   catch { view.innerHTML = '<div class="wrap"><h1>The course data did not load</h1><p>Check your connection and reload the page.</p></div>'; return; }
-  if (!db.branches[S.profile?.branch]) S.profile = EXAMPLE;
+  if (!db.branches[S.profile?.branch] || S.profile.example) { S.profile = BLANK; S.asked = false; } else if (S.profile.example === false) { S.asked = true; delete S.profile.example; } // saved before the short form existed
   model(); render();
   store = await openStore();
   try { const d = await store.database?.(); if (d?.courses?.length) db = d; } catch { /* the bundled file is already loaded */ }

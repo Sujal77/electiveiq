@@ -2,7 +2,7 @@ export const TOPICS = { psychology:'Psychology', society:'Society', policy:'Publ
 export const SKILLS = { quant:'Problem solving', coding:'Coding', writing:'Writing', reading:'Reading and recall', analysis:'Critical analysis', speaking:'Speaking', creative:'Creative work', handson:'Hands-on work' };
 export const STYLES = { exams:'Written exams', quizzes:'Quizzes', projects:'Projects', writing:'Essays and papers', presentations:'Presentations', labs:'Labs' };
 export const PRIORITIES = {
-  balanced: { name:'Balanced semester', w:{ interest:26, strength:20, style:12, workload:18, research:8, career:8, grading:8 } },
+  balanced: { name:'Balanced semester', w:{ interest:20, strength:16, style:8, workload:18, research:6, career:24, grading:8 } },
   cgpa:     { name:'CGPA improvement',  w:{ interest:14, strength:34, style:18, workload:14, research:0, career:0, grading:20 } },
   research: { name:'Research or SOP',   w:{ interest:14, strength:14, style:6,  workload:8,  research:50, career:4, grading:4 } },
   light:    { name:'Low workload',      w:{ interest:16, strength:16, style:12, workload:46, research:0, career:0, grading:10 } },
@@ -17,3 +17,18 @@ export const LEXICON = {
 export const DAY = ['Mon','Tue','Wed','Thu','Fri','Sat'];
 // How the interest picker groups topics. Every topic appears once.
 export const TOPIC_GROUPS = { 'Computing':['ai','data','software','algorithms','systems','electronics'], 'Engineering':['simulation','design','manufacturing','materials','solids','fluids','thermal','energy','automotive'], 'Business and economics':['management','operations','entrepreneurship','economics','marketing'], 'People and society':['psychology','society','politics','policy','india','environment','technology'], 'Ideas':['philosophy','ethics','logic','math','research'], 'Arts and media':['film','music','art','performance','media','literature','writing','language','communication'] };
+// Career paths. `main` topics are the work itself; `also` topics support it, which is where most humanities courses help.
+// ElectiveIQ's own judgement, kept here so it can be argued with and changed.
+export const CAREERS = [
+  { name:'Software engineering', words:['software','sde','developer','backend','frontend','full stack','web dev'], main:['software','algorithms','systems','data'], also:['technology','logic','communication','design'] },
+  { name:'AI and data science', words:['machine learning','data scien','data analy','artificial intelligence','deep learning',' ai ',' ml '], main:['ai','data','algorithms','math'], also:['logic','technology','research','language'] },
+  { name:'Core mechanical', words:['mechanical','core eng','core job','design engineer','automo','manufactur','vehicle','robot'], main:['design','manufacturing','solids','automotive','simulation','thermal','materials'], also:['environment','management','ethics','technology'] },
+  { name:'Energy and aerospace', words:['energy','aerospace','aviation','renewable','battery'], main:['fluids','thermal','energy','simulation'], also:['environment','policy','technology'] },
+  { name:'Consulting', words:['consult','strategy'], main:['management','economics','operations','data'], also:['communication','psychology','policy'] },
+  { name:'Finance', words:['financ','bank','invest','trading',' quant '], main:['economics','math','data'], also:['policy','politics','psychology','management'] },
+  { name:'Product management', words:['product manag','product manager','product owner'], main:['management','design','entrepreneurship','data'], also:['psychology','technology','communication','marketing'] },
+  { name:'Research or higher studies', words:['research','higher stud','phd','masters',' ms ','professor','academia'], main:['research','simulation','materials','fluids'], also:['writing','logic','philosophy','language'] },
+  { name:'Civil services', words:['civil serv','upsc',' ias ','public service','government'], main:['policy','politics','india','society','economics'], also:['ethics','environment','writing'] },
+  { name:'Startup', words:['startup','start-up','founder','entrepreneur'], main:['entrepreneurship','management','marketing','design'], also:['psychology','communication','economics','operations'] },
+  { name:'Media and design', words:['media','film','content','journal','creative','advertis','writer'], main:['media','film','writing','design','marketing'], also:['art','literature','performance','communication'] }
+];
