@@ -19,7 +19,7 @@ export function parseRows(text) {
   String(text).split('\n').forEach((line, i) => {
     line = line.trim(); if (!line || line.startsWith('#')) return;
     const f = line.split('|').map(s => s.trim());
-    if (f.length < 7 || !/^[A-Z]{2,4} [A-Z]\d{3}[A-Z]?$/.test(f[0]) || !/^[LTP]\d+/.test(f[3])) { errors.push(`Line ${i + 1} is not in the expected format`); return; }
+    if (f.length < 7 || !/^[A-Z]{2,5} [A-Z]\d{3}[A-Z]?$/.test(f[0]) || !/^[LTP]\d+/.test(f[3])) { errors.push(`Line ${i + 1} is not in the expected format`); return; }
     const [no, title, lpu, sec, instructor, room, when, mid, compre] = f;
     const slots = parseSlots(when);
     if (!slots.length) errors.push(`Line ${i + 1}: no class hours found for ${no} ${sec}`);

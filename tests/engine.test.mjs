@@ -61,9 +61,9 @@ test('projects: own department is a DEL, tags are known, and they never clash', 
   assert.ok(E.projectsFor('A1', db, p('Consulting')).some(x => x.c.type === 'DEL'));
 });
 test('even and odd semesters are told apart', () => {
-  assert.ok(C('GS F243').odd); assert.ok(C('ECON F354').odd); assert.ok(!C('GS F234').odd); assert.ok(!C('ME F452').odd); assert.deepEqual(C('INSTR F244').odd, C('EEE F244').odd);
-  const only = new Map(db.odd.only); assert.ok(only.has('BITS F464')); for (const n of only.keys()) assert.ok(!C(n), n);
-  console.log('both', db.courses.filter(c => c.odd).length, 'odd only', only.size);
+  assert.ok(C('GS F243').both); assert.ok(C('ECON F354').both); assert.ok(!C('GS F234').both); assert.ok(!C('ME F452').both); assert.deepEqual(C('INSTR F244').both, C('EEE F244').both);
+  const only = new Map(db.other.only); assert.ok(only.has('BITS F464')); for (const n of only.keys()) assert.ok(!C(n), n);
+  console.log('both', db.courses.filter(c => c.both).length, 'odd only', only.size);
 });
 test('official lists: some courses of other departments are DELs', () => {
   for (const [b, n] of [['A1', 'CHEM F325'], ['A3', 'CS F213'], ['A8', 'CS F213'], ['AA', 'CS F213'], ['A7', 'MATH F231'], ['AB', 'ME F424'], ['B3', 'MATH F424'], ['B5', 'MATH F424'], ['A4', 'EEE F242']]) assert.equal(E.electiveType(C(n), b, db), 'DEL', b + ' ' + n);
@@ -90,4 +90,43 @@ test('further studies and own words change the picks', () => {
   console.log({ base, ms, mba, w: w.map(c => c.no).join() }); assert.notEqual(base, ms); assert.notEqual(ms, mba); assert.ok(w.some(c => c.tags.topics.includes('psychology')));
   assert.ok(!pick({ career: 'Journalism and writing', want: E.readWant('no writing') }).some(c => c.tags.skills.includes('writing') && c.humanities));
   const s = E.scoreCourse(C('GS F232'), { priority: 'balanced', cgpa: 7, career: '' }, []); assert.ok(s.factors.study == null && s.factors.want == null, 'nothing asked, nothing scored');
+});
+test('fill in the blanks: learn, avoid and good at', () => {
+  const r = E.readBlanks('finance and coding', 'essays, no exams', 'physics');
+  assert.ok(r.like.topics.includes('finance') && r.like.skills.includes('coding')); assert.ok(r.avoid.skills.includes('writing') && r.avoid.styles.includes('exams')); assert.deepEqual(r.good, ['quant']);
+  assert.equal(E.readBlanks('', 'heavy courses').goal, 'light'); assert.equal(E.readBlanks('', 'coding').goal, null);
+  const c = E.readBlanks('coding', 'coding'); assert.deepEqual(c.like.skills, []); assert.deepEqual(E.readBlanks('', '', '').good, []);
+});
+
+const oddDb = { ...db, ...JSON.parse(readFileSync(new URL('../data/pilani-2026-27-1.json', import.meta.url))) }, at = sem => E.atSem(E.isOdd(sem) ? oddDb : db, sem);
+const world = (code, sem, x = {}) => {
+  const d = at(sem), b = d.branches[code], base = b.preset.map(n => d.courses.find(c => c.no === n)), p = { priority: 'balanced', cgpa: 7.5, year: +sem[0], career: 'Consulting', strengths: [], ...x };
+  const scored = new Map(d.courses.map(c => [c.no, E.scoreCourse(c, p, [], [])])), by = { DEL: [], HUEL: [], OPEL: [] };
+  for (const c of d.courses) { const t = E.electiveType(c, code, d); if (t && E.prereqStatus(c, code, d).state !== 'missing' && E.fits(base, c).ok) by[t].push(c); }
+  const pj = sem === '2-1' ? [] : E.projectsFor(code, d, p); for (const y of pj) scored.set(y.c.no, y.s);
+  return { d, b, base, p, scored, by, projects: pj.map(y => y.c), plan: E.creditPlan(b, d, sem, E.EXPECT[sem]), cap: 25 - b.untimed.reduce((n, y) => n + d.units[y], 0) };
+};
+test('every branch in every semester: CDCs fit, and there is a mix within 25 units', () => {
+  for (const code in db.branches) for (const sem of E.SEMS) {
+    const w = world(code, sem); assert.ok(w.base.every(Boolean)); assert.ok(E.solve(w.base).ok, code + sem); assert.deepEqual(E.examClashes(w.base), [], code + sem);
+    const l = E.mixes({ ...w, project: 'maybe' }); assert.ok(l.length, code + ' ' + sem);
+    for (const m of l) { assert.ok(m.units <= w.cap, code + sem + m.key); assert.ok(E.solve([...w.base, ...m.courses]).ok); assert.deepEqual(E.examClashes([...w.base, ...m.courses]), []); assert.ok(m.courses.filter(c => c.project).length <= 1); assert.equal(m.project, m.courses.some(c => c.project)); }
+    if (sem === '2-1') assert.ok(l.every(m => !m.project), 'no projects in 2-1');
+    else { assert.ok(l.some(m => m.project)); assert.ok(E.mixes({ ...w, project: 'yes' }).every(m => m.project)); }
+    assert.ok(E.mixes({ ...w, project: 'no' }).every(m => !m.project));
+    const own = new Set(Object.values(w.b.sem).flat()); for (const t in w.by) assert.ok(w.by[t].every(c => !own.has(c.no)), 'a CDC is never an elective');
+  }
+});
+test('mixes cover two DELs, two OPELs and three HUELs', () => { const k = new Set(E.mixes({ ...world('A4', '3-1'), plan: null, project: 'no' }).map(m => m.key)); for (const x of ['200', '002', '030', '111']) assert.ok(k.has(x), x + ' of ' + [...k]); });
+test('credits left', () => {
+  const p = (c, s, d) => E.creditPlan(at(s).branches[c], at(s), s, d);
+  for (const c in db.branches) { const a = p(c, '2-1', {}); assert.ok(a.total >= 144 && a.total <= 152, c + a.total); assert.equal(a.done + a.left, a.total); }
+  const a = p('A4', '2-2', { h: 1, d: 0, o: 0 }); assert.deepEqual(a.electives, { h: 2, d: 4, o: 5 }); assert.equal(a.left, 19 + 10 + 12 + 33 + 20);
+  assert.deepEqual(p('A4', '3-1', { h: 5, d: 4, o: 0 }).electives, { h: 0, d: 0, o: 3 }, 'extra HUELs count as open electives');
+});
+test('what matters most changes which mix wins', () => { const w = x => E.mixes({ ...world('A4', '3-1', x), project: 'no' })[0]; const l = w({ priority: 'light', strengths: ['quant'] }), s = w({ priority: 'skills', career: 'Finance' }); console.log(l.key, l.units, s.key, s.units); assert.ok(l.units <= s.units); });
+test('odd semester: official DELs, own CDCs and unread prerequisites', () => {
+  const d = at('3-1'), t = (n, b) => E.electiveType(d.courses.find(c => c.no === n), b, d);
+  assert.equal(t('MF F418', 'A4'), 'DEL'); assert.equal(t('CS F342', 'A3'), 'DEL'); assert.equal(t('BITS F464', 'A7'), 'DEL'); assert.equal(t('BITS F464', 'A4'), 'OPEL'); assert.equal(t('EEE F434', 'AA'), null, 'their own CDC under another code'); assert.equal(t('GS F232', 'A7'), 'HUEL');
+  assert.equal(E.prereqStatus(d.courses.find(c => c.no === 'CS F415'), 'A7', d).state, 'unread'); assert.equal(E.prereqStatus(d.courses.find(c => c.no === 'CS F213'), 'A3', d).state, 'met');
 });

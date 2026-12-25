@@ -1,0 +1,114 @@
+# Third-year CDCs in 3-2. Same source as timetable-rows.txt, read 25 December 2026. Parallel tutorials and labs at the same hour are kept as one row.
+BIO F341|Developmental Biology|3 - 3|L1|Syamantak Majumder|6153|M W 3 F 10|14/03 AN1|16/05 FN
+BIO F341|Developmental Biology|3 - 3|T1|Syamantak Majumder|6153|Th 1||
+BIO F342|Immunology|3 - 3|L1|Soumitra Ghosh|6157|T Th F 4|09/03 AN1|04/05 FN
+BIO F342|Immunology|3 - 3|T1|Soumitra Ghosh|6153|W 10||
+CE F321|Engineering Hydrology|3 - 3|L1|Selva Balaji|1234|M W 2 T 9|12/03 AN1|12/05 FN
+CE F321|Engineering Hydrology|3 - 3|T1|Selva Balaji|1203|Th 1||
+CE F321|Engineering Hydrology|3 - 3|T2|Aswathy Sathyan|6107|F 10||
+CE F342|Water and Waste Water Treatment|3 1 4|L1|Anupam Singhal|1204|T Th F 4|09/03 AN1|04/05 FN
+CE F342|Water and Waste Water Treatment|3 1 4|T1|Anupam Singhal|1205|M 1||
+CE F342|Water and Waste Water Treatment|3 1 4|P1|Rallapalli Srinivas|1109|T 7 8||
+CE F342|Water and Waste Water Treatment|3 1 4|P2|Kamalesh Kumar|1109|Th 7 8||
+CE F343|Design of Steel Structures|3 - 3|L1|Dipendu Bhunia|1204|T Th F 5|11/03 FN1|08/05 FN
+CE F343|Design of Steel Structures|3 - 3|T1|Dipendu Bhunia|1204|W 1||
+CHE F341|Chemical Engineering Laboratory II|- 3 3|P1|Saikat Bhattacharjee|1120|M W 1 2||02/05 FN
+CHE F341|Chemical Engineering Laboratory II|- 3 3|P2|Jay Pandey|1120|T Th 7 8||
+CHE F342|Process Dynamics and Control|3 - 3|L1|Ajaya Kumar Pani|1223|M W 3 Th 9|14/03 AN1|16/05 FN
+CHE F342|Process Dynamics and Control|3 - 3|T1|Aditya Singh|1231|T 9||
+CHE F343|Process Design Principles II|3 - 3|L1|Pradipta Chattopadhyay|1223|T Th F 5|11/03 FN1|08/05 FN
+CHE F343|Process Design Principles II|3 - 3|T1|Pradipta Chattopadhyay|1231|Th 1||
+CHEM F341|Chemical Experimentation II|- 4 4|P1|Madhushree Sarkar|3103|M W 1 2 3||
+CHEM F341|Chemical Experimentation II|- 4 4|P2|Prashant Uday Manohar|3103|M W 7 8 9||
+CHEM F342|Organic Chemistry IV|3 - 3|L1|Nitika Grover|6154|T Th F 4|14/03 AN1|16/05 FN
+CHEM F342|Organic Chemistry IV|3 - 3|T1|Nitika Grover|6153|T 9||
+CHEM F343|Inorganic Chemistry III|3 - 3|L1|Bharti Khungar|6153|T Th F 5|11/03 FN1|08/05 FN
+CHEM F343|Inorganic Chemistry III|3 - 3|T1|Bharti Khungar|6105|Th 1||
+CS F303|Computer Networks|3 1 4|L1|Virendra Singh Shekhawat|6109|T Th F 4|09/03 AN1|04/05 FN
+CS F303|Computer Networks|3 1 4|L2|Yash Sinha|1227|T Th F 4||
+CS F303|Computer Networks|3 1 4|P1|Harshvardhan Singh|6117|M 1 2||
+CS F303|Computer Networks|3 1 4|P4|Ayushi Singh|6116|T 7 8||
+CS F303|Computer Networks|3 1 4|P5|Harshvardhan Singh|6117|W 1 2||
+CS F363|Compiler Construction|2 1 3|L1|Shashank Gupta|5105|M W F 10|13/03 FN1|13/05 FN
+CS F364|Design and Analysis of Algorithms|3 - 3|L1|Abhishek Mishra|5105|T Th F 5|11/03 FN1|08/05 FN
+CS F364|Design and Analysis of Algorithms|3 - 3|T1|Asish Bera|6103|F 1||
+CS F364|Design and Analysis of Algorithms|3 - 3|T2|Asish Bera|6109|Th 1||
+CS F364|Design and Analysis of Algorithms|3 - 3|T4|Veena Prabhakaran|6107|T 9||
+ECE F343|Communication Networks|3 - 3|L1|Sharda Tripathi|1201|T Th F 5|11/03 FN1|08/05 FN
+ECE F343|Communication Networks|3 - 3|T1|Rahul Singhal|5101|Th 1||
+ECE F344|Information Theory and Coding|3 - 3|L1|Sandeep Joshi|1223|T Th F 4|09/03 AN1|04/05 FN
+ECE F344|Information Theory and Coding|3 - 3|T1|Sainath Bitragunta|1201|W 2||
+ECON F341|Public Finance Theory and Policy|3 - 3|L1|Balakrushna Padhi|6101|M W 3 Th 9|14/03 AN1|16/05 FN
+ECON F341|Public Finance Theory and Policy|3 - 3|T1|Balakrushna Padhi|6102|M 1||
+ECON F342|Applied Econometrics|3 - 3|L1|Rahul Arora|6152|M W 2 T 9|12/03 AN1|12/05 FN
+ECON F342|Applied Econometrics|3 - 3|T1|Rahul Arora|6151|Th 1||
+ECON F343|Economic Analysis of Public Policy|3 - 3|L1|Krishna M|6152|T Th F 5|11/03 FN1|08/05 FN
+ECON F343|Economic Analysis of Public Policy|3 - 3|T1|Krishna M|6151|W 1||
+EEE F312|Power Systems|3 - 3|L1|Hari Om Bansal|6163|T Th F 5|11/03 FN1|08/05 FN
+EEE F312|Power Systems|3 - 3|T1|Hari Om Bansal|1203|W 1||
+EEE F341|Analog Electronics|3 1 4|L1|Arnab Hazra|6109|M W 3 Th 9|14/03 AN1|16/05 FN
+EEE F341|Analog Electronics|3 1 4|L2|V K Chaubey|5101|M W 3 Th 9||
+EEE F341|Analog Electronics|3 1 4|T1|Nitin Chaturvedi|1205|T 9||
+EEE F341|Analog Electronics|3 1 4|P1|Khichar Anita Omprakash|2241|F 1 2||
+EEE F341|Analog Electronics|3 1 4|P2|Khichar Anita Omprakash|2241|M 4 5||
+EEE F341|Analog Electronics|3 1 4|P3|Rohit Kumar|2241|M 1 2||
+EEE F341|Analog Electronics|3 1 4|P4|Sudhir Kumar|2241|T 1 2||
+EEE F341|Analog Electronics|3 1 4|P5|Shreya Chandravanshi|2241|T 7 8||
+EEE F341|Analog Electronics|3 1 4|P6|Ananya Garg|2241|Th 1 2||
+EEE F341|Analog Electronics|3 1 4|P7|Nilesh Jaiswal|2241|Th 7 8||
+EEE F341|Analog Electronics|3 1 4|P8|Shubham Garg|2241|W 7 8||
+EEE F342|Power Electronics|3 1 4|L1|Dheerendra Singh|5106|T Th F 4|09/03 AN1|04/05 FN
+EEE F342|Power Electronics|3 1 4|L2|Rajneesh Kumar|6108|T Th F 4||
+EEE F342|Power Electronics|3 1 4|T1|Rajneesh Kumar|1202|M 1||
+EEE F342|Power Electronics|3 1 4|P1|Shubham Tiwary|2119|F 1 2||
+EEE F342|Power Electronics|3 1 4|P2|Shubham Tiwary|2119|F 7 8||
+EEE F342|Power Electronics|3 1 4|P3|Shubham Priyadarshi|2119|T 1 2||
+EEE F342|Power Electronics|3 1 4|P4|Vedant Vyas|2119|T 7 8||
+EEE F342|Power Electronics|3 1 4|P5|Shubham Priyadarshi|2119|Th 1 2||
+EEE F342|Power Electronics|3 1 4|P6|Ankiet Saxena|2119|Th 7 8||
+INSTR F343|Industrial Instrumentation and Control|3 - 3|L1|Yenuganti Sujan|1226|T Th F 5|11/03 FN1|08/05 FN
+INSTR F343|Industrial Instrumentation and Control|3 - 3|T1|Yenuganti Sujan|6101|W 1||
+MATH F341|Introduction to Functional Analysis|3 - 3|L1|Shailesh Trivedi|6162|T Th F 4|09/03 AN1|04/05 FN
+MATH F341|Introduction to Functional Analysis|3 - 3|T1|Shailesh Trivedi|6155|M 1||
+MATH F342|Differential Geometry|3 - 3|L1|Sangita Yadav|6164|M W 3 Th 9|14/03 AN1|16/05 FN
+MATH F342|Differential Geometry|3 - 3|T1|Sangita Yadav|6155|Th 1||
+MATH F343|Partial Differential Equations|3 - 3|L1|Devendra Kumar|6107|T Th F 5|11/03 FN1|08/05 FN
+MATH F343|Partial Differential Equations|3 - 3|T1|Devendra Kumar|6161|W 1||
+ME F318|Computer-Aided Design|1 2 3|L1|Amit Rajnarayan Singh|1233|T 9|14/03 AN1|16/05 FN
+ME F318|Computer-Aided Design|1 2 3|P1|Amit Rajnarayan Singh|6013|T 1 2 Th 7 8||
+ME F318|Computer-Aided Design|1 2 3|P3|Aswanth V. Utham|6013|T 7 8 Th 1 2||
+ME F318|Computer-Aided Design|1 2 3|P4|Muzammil Ahmed Khan|6016|T 7 8 S 1 2||
+ME F319|Vibrations and Control|3 - 3|L1|Arun Kumar Jalan|1233|T Th F 4|09/03 AN1|04/05 FN
+ME F319|Vibrations and Control|3 - 3|T1|Arun Kumar Jalan|1219|M 1||
+ME F320|Engineering Optimization|3 - 3|L1|Rajesh Prasad Mishra|6109|T Th F 5|11/03 FN1|08/05 FN
+ME F320|Engineering Optimization|3 - 3|T1|Prateek Kala|1227|W 1||
+ME F341|Prime Movers and Fluid Machines|2 1 3|L1|Manoj Kumar Soni|1227|M W 2|12/03 AN1|12/05 AN
+ME F341|Prime Movers and Fluid Machines|2 1 3|P1|Shyam Sunder Yadav|2124|F 1 2||
+ME F341|Prime Movers and Fluid Machines|2 1 3|P2|Suvanjan Bhattacharyya|2124|Th 9 10||
+ME F341|Prime Movers and Fluid Machines|2 1 3|P3|Suvanjan Bhattacharyya|2124|T 1 2||
+ME F341|Prime Movers and Fluid Machines|2 1 3|P4|Rahul Bharath S|2124|Th 1 2||
+MF F317|Computer Aided Design and Manufacturing|2 1 3|L1|Tufan Chandra Bera|1226|T Th 4|12/03 AN1|12/05 FN
+MF F317|Computer Aided Design and Manufacturing|2 1 3|T1|Tufan Chandra Bera|1226|F 4||
+MF F317|Computer Aided Design and Manufacturing|2 1 3|P1|Pronamika Borthakur|6117|T 7 8||
+PHA F341|Pharmacology II|2 1 3|L1|Gaikwad Anil Bhanudas|6158|T Th 4|09/03 AN1|04/05 FN
+PHA F341|Pharmacology II|2 1 3|T1|Gaikwad Anil Bhanudas|6153|F 4||
+PHA F341|Pharmacology II|2 1 3|P1|Trivedi Mansi|3124|Th 7 8||
+PHA F341|Pharmacology II|2 1 3|P2|Trivedi Mansi|3124|T 7 8||
+PHA F342|Medicinal Chemistry II|2 1 3|L1|R Mahesh|6157|M W 3|14/03 AN1|16/05 FN
+PHA F342|Medicinal Chemistry II|2 1 3|T1|R Mahesh|6154|F 10||
+PHA F342|Medicinal Chemistry II|2 1 3|P1|Shubham Dash|3150|T 7 8 9||
+PHA F342|Medicinal Chemistry II|2 1 3|P2|Ala Chandu|3150|Th 7 8 9||
+PHA F343|Forensic Pharmacy|2 - 2|L1|Gautam Singhvi|6153|M W 2|12/03 AN1|12/05 FN
+PHA F343|Forensic Pharmacy|2 - 2|T1|Gautam Singhvi|6102|Th 1||
+PHA F344|Natural Drugs|2 1 3|L1|Atish Paul|6154|T Th 5|11/03 FN1|08/05 FN
+PHA F344|Natural Drugs|2 1 3|T1|Atish Paul|6154|F 5||
+PHA F344|Natural Drugs|2 1 3|P1|B Lavanya|3158|T 9 10||
+PHA F344|Natural Drugs|2 1 3|P2|B Lavanya|3158|F 1 2||
+PHY F341|Solid State Physics|3 - 3|L1|Niladri Sarkar|6105|M W 3 Th 9|14/03 AN2|16/05 AN
+PHY F341|Solid State Physics|3 - 3|T1|Niladri Sarkar|6152|Th 1||
+PHY F342|Atomic and Molecular Physics|3 - 3|L1|Madhukar Mishra|1232|T Th F 4|09/03 AN1|04/05 FN
+PHY F342|Atomic and Molecular Physics|3 - 3|T1|Madhukar Mishra|6155|W 1||
+PHY F343|Nuclear and Particle Physics|3 - 3|L1|Aritra Banerjee|6155|T Th F 5|11/03 FN1|08/05 FN
+PHY F343|Nuclear and Particle Physics|3 - 3|T1|Aritra Banerjee|6152|M 1||
+PHY F344|Advanced Physics Laboratory|- 3 3|L1|Debashis Bandyopadhyay|6151|F 10||
+PHY F344|Advanced Physics Laboratory|- 3 3|P1|Debashis Bandyopadhyay|2247_B|M W 9 10||

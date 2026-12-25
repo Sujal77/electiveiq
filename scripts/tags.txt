@@ -45,6 +45,7 @@ CS F211|algorithms software|coding quant|exams labs
 CS F212|data software systems|coding analysis|exams labs
 CS F213|software|coding|exams labs
 CS F241|systems electronics|coding handson|exams labs
+EEE F242|electronics simulation math|quant|exams
 CS F320|data ai math|coding quant|exams labs projects
 CS F407|ai algorithms|coding quant|exams projects
 CS F422|systems algorithms simulation|coding quant|labs projects exams

@@ -1,44 +1,54 @@
 // Branch code, CGPA and career path in; one DEL, one HUEL and one OPEL out. Everything else opens only when asked for.
 import * as E from './engine.js';
-import { TOPICS, STYLES, SKILLS, GOALS, CAREERS, COMMON, PLANS, PLAN_AS, FIELDS, MBA_FIELDS, DAY } from './taxonomy.js';
+import { TOPICS, STYLES, SKILLS, GOALS, CAREERS, COMMON, PLANS, PLAN_AS, FIELDS, MBA_FIELDS, DAY, GRADES } from './taxonomy.js';
 import { parseAny } from './importer.js';
 import { CUTS, problem, pastScore } from './grading.js';
 import { curve, calc, gradeBlock, gradeForm } from './grading-view.js';
 
 const $ = s => document.querySelector(s), h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const view = $('#view'), sheet = $('#sheet'), T = ['DEL', 'HUEL', 'OPEL'], KEY = 'electiveiq.v2';
-const FRESH = { code: '', cgpa: '', career: '', goal: 'balanced', want: '', plan: '', field: '', good: [], done: false, base: null, picks: null, book: [], imported: null };
+const FRESH = { code: '', cgpa: '', career: '', goal: 'balanced', sem: '2-2', did: null, added: [], taken: [], proj: 'maybe', slots: null, mix: null, want: '', avoid: '', strong: '', plan: '', field: '', good: [], done: false, base: null, book: [], imported: null };
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-let S = { ...FRESH, ...read() }, db, book = [], M, openNo;
-const UI = { pi: 0, turned: {}, more: false, moref: false, edit: false, q: '', n: 5 };
+let S = { ...FRESH, ...read() }, all, odd, db, book = [], M, openNo;
+const UI = { turned: {}, rival: null, face: 0, drop: false, adding: false, aq: '', amsg: '', allMix: false, more: false, moref: false, edit: false, q: '', n: 5 };
+const said = () => E.readBlanks(S.want, S.avoid, marks() ? '' : S.strong), typed = () => (S.want + S.avoid + (marks() ? '' : S.strong)).trim();
 const marks = () => ['cgpa', 'light'].includes(S.goal);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage may be blocked */ } };
 const route = () => (['courses', 'data'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
 const byNo = n => M.map.get(n);
 
 /* ---------- model ---------- */
+const did = () => ({ ...E.EXPECT[S.sem], ...S.did }), nextSem = n => ['2-1', '2-2', '3-1', '3-2', '4-1', '4-2'][E.SEMS.indexOf(S.sem) + n];
+/** A first-year course being repeated: we know its units but not its hours. */
+const bare = n => ({ no: n, title: all.names[n], U: all.units[n], sections: [], midsem: '', compre: '', prereq: null, dept: n.split(' ')[0], bare: true, tags: { topics: [], skills: [], styles: [] } });
 function model() {
-  const code = E.branchOf(S.code, db), b = db.branches[code], courses = db.courses;
-  const map = new Map(courses.map(c => [c.no, c])), base = b ? (S.base || b.preset).map(n => map.get(n)).filter(Boolean) : [];
-  const p = { cgpa: S.cgpa, career: marks() ? '' : S.career, priority: S.goal, strengths: S.good, want: S.want.trim() ? E.readWant(S.want) : null, study: S.plan && S.field.trim() ? { plan: S.plan, field: S.field } : null }, inBase = new Set(base.map(c => c.no));
+  db = E.atSem(E.isOdd(S.sem) ? odd : all, S.sem);
+  const dual = /^(20\d\d)?B[1-5]A[1-9A-B]/i.test(S.code.replace(/[^0-9A-Za-z]/g, '')), code = E.branchOf(S.code, db), b = db.branches[code], courses = db.courses;
+  const map = new Map(courses.map(c => [c.no, c])), put = n => { if (!map.has(n) && all.first.includes(n)) map.set(n, bare(n)); return map.get(n); };
+  const cdc = b ? (S.base || b.preset).map(n => map.get(n)).filter(Boolean) : [], added = b ? S.added.map(put).filter(c => c && !cdc.includes(c)) : [], base = [...cdc, ...added];
+  const p = { cgpa: S.cgpa, year: +S.sem[0], career: marks() ? '' : S.career, priority: S.goal, strengths: marks() ? S.good : said().good, want: (S.want + S.avoid).trim() ? said() : null, study: S.plan && S.field.trim() ? { plan: S.plan, field: S.field } : null }, inBase = new Set(base.map(c => c.no));
   const curves = no => [...book.filter(r => r.no === no), ...S.book.map((r, i) => ({ ...r, mine: i })).filter(r => r.no === no)];
   const scored = new Map(courses.map(c => [c.no, E.scoreCourse(c, p, [], curves(c.no))]));
   const now = base.map(c => c.no), pre = c => E.prereqStatus(c, code, db, now);
   const type = c => c.project ? c.type : (inBase.has(c.no) ? null : E.electiveType(c, code, db)), by = { DEL: [], HUEL: [], OPEL: [] };
-  for (const c of courses) { const t = type(c); if (t && pre(c).state !== 'missing' && E.fits(base, c).ok) by[t].push(c); }
+  for (const c of courses) { const t = type(c); if (t && !S.taken.includes(c.no) && pre(c).state !== 'missing' && E.fits(base, c).ok) by[t].push(c); }
   for (const t of T) by[t].sort((x, y) => scored.get(y.no).score - scored.get(x.no).score);
-  const proj = E.projectsFor(code, db, p); for (const x of proj) { map.set(x.c.no, x.c); scored.set(x.c.no, x.s); }
-  M = { proj: proj.map(x => x.c), code, b, map, base, p, curves, scored, type, by, pre };
+  const proj = canProject() && b ? E.projectsFor(code, db, p) : []; for (const x of proj) { map.set(x.c.no, x.c); scored.set(x.c.no, x.s); }
+  const repeats = b ? added.filter(c => b.before.includes(c.no) || all.first.includes(c.no)) : [], untimed = b ? b.untimed.filter(n => !S.base?.length || b.untimed.includes(n)) : [];
+  M = { proj: proj.map(x => x.c), code, b, map, base, cdc, added, repeats, untimed, p, curves, scored, type, by, pre, dual, plan: b && !dual && E.creditPlan(b, db, S.sem, did()), cap: E.LIMIT - untimed.reduce((n, x) => n + all.units[x], 0) };
 }
-/** The three picks, plus the ranked alternatives for each that still sit with the other two. */
+/** Projects start in 2-2. */
+const canProject = () => S.sem !== '2-1';
+const mixes = () => M.mixes ||= E.mixes({ by: M.by, scored: M.scored, p: M.p, base: M.base, projects: M.proj, project: canProject() ? S.proj : 'no', plan: M.plan, cap: M.cap });
+const names = m => T.map(t => [t, m.slots.filter(x => x.t === t && !byNo(x.no).project).length]).filter(x => x[1]).map(([t, n]) => `${n} ${t}${n > 1 ? 's' : ''}`).concat(m.project ? [m.slots.find(x => byNo(x.no).project).t === 'DEL' ? 'a DEL project' : 'an OPEL project'] : []).join(' + ').replace(/^a/, 'A');
+/** The student's courses for this semester. Starts as the best mix without a project, unless they asked for one. */
 function picks() {
-  if (!S.picks || Object.values(S.picks).filter(n => byNo(n)?.project).length > 1 || Object.entries(S.picks).some(([t, n]) => byNo(n)?.project ? byNo(n).type !== t : !M.by[t].some(c => c.no === n))) {
-    const top = E.generateCombos(Object.fromEntries(T.map(t => [t, M.by[t].length ? 1 : 0])), M.by, M.scored, M.p, M.base, {}, 1).combos[0];
-    S.picks = Object.fromEntries((top?.courses || []).map(c => [M.type(c), c.no]));
-    if (!M.by.DEL.length) { const p = M.proj.find(c => c.type === 'DEL'); if (p) S.picks.DEL = p.no; } // no DEL course fits: a project can
-  }
-  return T.map(t => { const rest = T.filter(x => x !== t).map(x => byNo(S.picks[x])).filter(Boolean); return { t, c: byNo(S.picks[t]) || null, list: M.by[t].filter(c => E.fits([...M.base, ...rest], c).ok) }; });
+  const ok = S.slots?.length && S.slots.every(({ t, no }) => { const c = byNo(no); return c && (c.project ? c.type === t && S.proj !== 'no' : M.by[t].includes(c)); }) && E.solve([...M.base, ...S.slots.map(x => byNo(x.no))]).ok;
+  if (!ok) { const l = mixes(), top = l.find(m => !m.project) || l[0]; S.slots = top ? top.slots : []; S.mix = top?.key || null; UI.drop = true; }
+  return S.slots.map(({ t, no }, i) => { const rest = S.slots.filter((_, k) => k !== i).map(x => byNo(x.no)); return { t, i, c: byNo(no), list: M.by[t].filter(c => !rest.includes(c) && E.fits([...M.base, ...rest], c).ok) }; });
 }
+/** The chosen courses as a mix, so swapping one course updates the comparison. */
+const mine = () => { const cs = S.slots.map(x => byNo(x.no)), pr = cs.find(c => c.project), n = t => S.slots.filter(x => x.t === t).length; return E.mixStats({ key: `${n('DEL')}${n('HUEL')}${n('OPEL')}${pr ? { DEL: 'd', OPEL: 'o' }[pr.type] : ''}`, slots: S.slots, project: !!pr }, cs, { scored: M.scored, base: M.base, plan: M.plan, w: E.mixWeights(M.p), used: M.base.reduce((a, c) => a + (c.U || 0), 0) }); };
 
 /* ---------- pieces ---------- */
 const id = c => c.no.split(':')[0], hoursOf = c => db.projects.depts[c.dept].hours;
@@ -46,10 +56,11 @@ const needText = n => n.names.map(x => x.t).join(' or ');
 /** Electives that fit the week but need a course the student has not done. */
 const later = t => db.courses.filter(c => M.type(c) === t && M.pre(c).state === 'missing' && E.fits(M.base, c).ok);
 /** One short line for a pick. Picks never have a missing prerequisite. */
-const preLine = c => { const p = M.pre(c); return p.state === 'met' ? `Prerequisite done: ${p.needs.map(needText).join(', ')}` : 'No prerequisite listed'; };
+const preLine = c => { const p = M.pre(c); return p.state === 'met' ? `Prerequisite done: ${p.needs.map(needText).join(', ')}` : p.state === 'unread' ? 'Prerequisites not on our list yet' : 'No prerequisite listed'; };
+const runs = c => (c.both ? 'Runs in both semesters' : `Runs in ${E.isOdd(S.sem) ? 'odd' : 'even'} semesters only`);
 const WHEN = { FN: 'morning', AN: 'afternoon' }, half = t => WHEN[t.slice(0, 2)] || t, MON = ' Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 /** Exams that share a date with another course in the student's semester. */
-const dayLines = c => E.sameDay(c, [...M.base, ...T.map(t => byNo(S.picks?.[t])).filter(Boolean)]).map(d => {
+const dayLines = c => E.sameDay(c, [...M.base, ...(S.slots || []).map(x => byNo(x.no)).filter(Boolean)]).map(d => {
   const [a, b] = d.date.split('/'), x = d.kind === 'midsem' ? 'Midsem' : 'Compre';
   return `${x} is the same day as ${d.with.map(w => `${w.title} (${half(w.time) === half(d.time) ? w.time : half(w.time)})`).join(' and ')}: ${+a} ${MON[+b]}, ${d.with.some(w => half(w.time) === half(d.time)) ? d.time : half(d.time)}`;
 });
@@ -58,20 +69,10 @@ function pastBlock(c) {
   const link = `<a href="${h(db.curve.url)}/course/${h((c.same || c.no).replace(' ', '-'))}" target="_blank" rel="noopener">All cutoffs on ${h(db.curve.title)}</a>`;
   return `<div class="stats">${p.g ? `<div><b>${h(p.g)}</b><small>average grade</small></div>` : ''}${p.up != null ? `<div><b>${Math.abs(p.up)}%</b><small>an A began this far ${p.up < 0 ? 'below' : 'above'} the average</small></div>` : ''}<div><b>${p.n}</b><small>semester${p.n > 1 ? 's' : ''} on record</small></div></div><p>From the latest semester on record. ${link}.</p>`;
 }
-/** BITS allows up to 25 units a semester (ARCD). Over that, name the weakest pick to leave out. */
-function units(k, ps) {
-  if (k.units <= 25) return `${k.units} units in all, within the 25-unit limit.`;
-  // Leave a course that comes back next semester before one that does not; among equals, the weakest match.
-  const back = c => (c.project || c.odd ? 0 : 1), sc = c => M.scored.get(c.no).score;
-  let n = k.units; const skip = [], left = ps.filter(x => x.c).sort((a, b) => back(a.c) - back(b.c) || sc(a.c) - sc(b.c));
-  while (n > 25 && left.length) { const x = left.shift(); n -= x.c.U; skip.push(x); }
-  const names = skip.map(x => x.t).join(' and the '), all = skip.every(x => !back(x.c)), it = skip.length > 1 ? 'they' : 'it';
-  return `All together these are ${k.units} units, over the 25-unit limit. Leave the ${names} for now: ${all ? `${it} also run${skip.length > 1 ? '' : 's'} in the odd semester, so you can take ${skip.length > 1 ? 'them' : 'it'} in 3-1.` : `${it} match${skip.length > 1 ? '' : 'es'} you least.`}`;
-}
 function preBlock(c) {
   const p = M.pre(c), src = `<a href="${h(db.prereqs.url)}" target="_blank" rel="noopener">official list</a>`;
-  const says = n => (!M.b ? '' : n.ok ? (n.co ? 'done or taken alongside' : 'done') : n.doing ? 'you study this in 2-2, so take the course later' : n.co ? 'must be done before or alongside' : 'not done by 2-2');
-  return `<section><h2>Prerequisites</h2>${p.needs.length ? `<ul class="why">${p.needs.map(n => `<li${M.b && !n.ok ? ' class="w"' : ''}>${n.names.map(x => `${h(x.t)} (${h(x.no)})`).join(' or ')}${says(n) ? ': ' + says(n) : ''}</li>`).join('')}</ul>` : `<p>${p.state === 'none' ? 'None.' : 'This course has no entry in the ' + src + '.'}</p>`}</section>`;
+  const says = n => (!M.b ? '' : n.ok ? (n.co ? 'done or taken alongside' : 'done') : n.doing ? `you study this in ${S.sem}, so take the course later` : n.co ? 'must be done before or alongside' : `not done by ${S.sem}`);
+  return `<section><h2>Prerequisites</h2>${p.needs.length ? `<ul class="why">${p.needs.map(n => `<li${M.b && !n.ok ? ' class="w"' : ''}>${n.names.map(x => `${h(x.t)} (${h(x.no)})`).join(' or ')}${says(n) ? ': ' + says(n) : ''}</li>`).join('')}</ul>` : `<p>${p.state === 'none' ? 'None.' : p.state === 'unread' ? 'We have not read this course’s entry in the ' + src + ' yet, so look it up there before you register.' : 'This course has no entry in the ' + src + '.'}</p>`}</section>`;
 }
 const hours = s => { const by = {}; for (const x of s.slots) (by[x.d] ||= []).push(x.h); return Object.entries(by).map(([d, a]) => `${DAY[d]} ${a.join(', ')}`).join('; '); };
 function week(sol) {
@@ -80,10 +81,26 @@ function week(sol) {
   for (let r = 1; r <= max; r++) { o += `<span class="n">${r}</span>`; for (let d = 0; d < 6; d++) { const k = at[r + '-' + d], c = k && byNo(k.no); o += c ? `<span class="t on ${M.type(c) || 'CORE'}" title="${h(c.title)} ${h(k.section.id)}">${h(c.no).replace(' ', '<br>')}</span>` : '<span class="t"></span>'; } }
   return `<div class="week" role="group" aria-label="Weekly timetable">${o}</div>`;
 }
+/** Courses the student can add: repeats first, then anything else that runs this semester. */
+function addable(q) {
+  const code = q.replace(/\s+/g, '').toLowerCase(), hit = (n, t) => n.replace(' ', '').toLowerCase().includes(code) || t.toLowerCase().includes(q.trim().toLowerCase()), have = new Set(M.base.map(c => c.no));
+  const past = n => M.b.before.includes(n) || all.first.includes(n), a = [...db.courses.map(c => [c.no, c.title]), ...all.first.filter(n => !byNo(n)?.sections?.length).map(n => [n, all.names[n]])];
+  return a.filter(([n, t]) => !have.has(n) && !M.untimed.includes(n) && hit(n, t)).sort((x, y) => past(y[0]) - past(x[0])).slice(0, 5).map(([n, t]) => ({ n, t, past: past(n) }));
+}
+const addList = () => (UI.aq.trim().length < 2 ? '' : addable(UI.aq).map(x => `<button type="button" class="hit ${x.past ? 'OPEL' : 'CORE'}" data-a="add" data-v="${h(x.n)}"><b>${h(x.t)}</b><small>${h(x.n)}${x.past ? ', repeat' : ''}</small></button>`).join('') || `<small>No course like that runs in ${S.sem}${db.other.only.some(([n, t]) => (n + ' ' + t).toLowerCase().includes(UI.aq.trim().toLowerCase())) ? `. It runs in the ${E.isOdd(S.sem) ? 'even' : 'odd'} semester` : ''}.</small>`);
 function cdcBox() {
   if (!S.code.trim()) return '';
   if (!M.b) return S.code.trim().length < 2 ? '' : '<p class="note">No CDC list for that code yet. Codes that work: ' + Object.keys(db.branches).join(', ') + '.</p>';
-  return `<div class="note stackv"><div class="row between"><b>${h(M.b.name)}</b><button type="button" class="inl" data-a="edit">${UI.edit ? 'Done' : 'Edit'}</button></div><p>${M.base.length} CDCs added: ${M.base.map(c => UI.edit ? `<button type="button" class="tag" data-a="drop" data-v="${h(c.no)}" aria-label="Remove ${h(c.title)}">${h(c.no)} ×</button>` : h(c.no)).join(UI.edit ? ' ' : ', ')}</p>${UI.edit ? `<small>Remove any you have already finished. ECON F211 can be swapped with MGTS F211.</small><div class="row">${S.base ? '<button type="button" data-a="reset">Reset</button>' : ''}${['ECON F211', 'MGTS F211'].filter(n => !M.base.some(c => c.no === n)).map(n => `<button type="button" data-a="add" data-v="${n}">Add ${n}</button>`).join('')}</div>` : ''}${M.b.note ? `<small>${h(M.b.note)}</small>` : ''}</div>`;
+  const x = (c, on) => `<button type="button" class="tag" data-a="${on}" data-v="${h(c.no)}" aria-label="Remove ${h(c.title)}">${h(c.no)} ×</button>`, swap = M.b.sem[S.sem].some(n => ['ECON F211', 'MGTS F211'].includes(n));
+  return `<div class="note stackv"><div class="row between"><b>${h(M.b.name)}</b><button type="button" class="inl" data-a="edit">${UI.edit ? 'Done' : 'Edit'}</button></div><p>${M.cdc.length + M.untimed.length} CDCs in ${S.sem}: ${M.cdc.map(c => UI.edit ? x(c, 'drop') : h(c.no)).concat(M.untimed.map(h)).join(UI.edit ? ' ' : ', ')}</p>${M.untimed.length ? `<small>${h(M.untimed.join(', '))}: hours are not in the timetable we have, so clashes with ${M.untimed.length > 1 ? 'them' : 'it'} are not checked.</small>` : ''}${UI.edit ? `<small>Remove any you have already finished.${swap ? ' ECON F211 can be swapped with MGTS F211.' : ''}</small><div class="row">${S.base ? '<button type="button" data-a="reset">Reset</button>' : ''}${swap ? ['ECON F211', 'MGTS F211'].filter(n => byNo(n) && !M.base.some(c => c.no === n)).map(n => `<button type="button" data-a="swap" data-v="${n}">Add ${n}</button>`).join('') : ''}</div>` : ''}${M.b.note ? `<small>${h(M.b.note)}</small>` : ''}${M.dual ? `<small>These are your first degree’s CDCs. ${S.sem[0] === '3' ? 'In third year you also take CDCs of your second degree, so add those below.' : 'Add any others you have below.'} Credits left are worked out for single degrees only.</small>` : ''}
+${M.added.length ? `<p>You added: ${M.added.map(c => x(c, 'unadd') + (M.repeats.includes(c) ? ' <small>repeat</small>' : '')).join(' ')}</p>${M.added.some(c => c.bare) ? '<small>We do not have class hours for first-year courses, so check those against your timetable.</small>' : ''}` : ''}
+${UI.adding ? `<label class="add">Repeat or add a course<input id="f-add" data-add value="${h(UI.aq)}" type="search" placeholder="Course ID or name" autocomplete="off"></label><div id="addlist" class="stackv">${addList()}</div>` : `<div><button type="button" class="tag" data-a="adding">+ Repeat or add a course</button></div>`}${UI.amsg ? `<small class="warn" role="status">${h(UI.amsg)}</small>` : ''}</div>`;
+}
+/** Elective courses finished so far, and what that leaves in the degree. */
+function creditBox() {
+  if (!M.b || M.dual) return ''; // a second degree changes the count, and its chart is not loaded
+  const d = did(), p = M.plan, step = (k, t) => `<div class="step ${t}"><span>${t}s</span><div><button type="button" data-a="did" data-v="-1" data-k="${k}" aria-label="One fewer ${t}" ${d[k] ? '' : 'disabled'}>−</button><b>${d[k]}</b><button type="button" data-a="did" data-v="1" data-k="${k}" aria-label="One more ${t}" ${d[k] > 8 ? 'disabled' : ''}>+</button></div></div>`;
+  return `<div class="stackv" role="group" aria-labelledby="el"><span class="lab" id="el">Electives you have finished</span><div class="steps">${step('h', 'HUEL')}${step('d', 'DEL')}${step('o', 'OPEL')}</div><small>${p.left} of about ${p.total} credits left. That is ${p.cdc} in CDCs, ${3 * p.courses} in electives and ${p.ps} for Practice School II.${S.taken.length ? ` <button type="button" class="inl" data-a="untake">Show the ${S.taken.length} you marked as taken</button>` : ''}</small></div>`;
 }
 
 /* ---------- form pieces, each redrawn on its own so typing is never interrupted ---------- */
@@ -92,12 +109,19 @@ const chip = (a, v, t, on) => `<button type="button" data-a="${a}" data-v="${h(v
 const ranked = list => { const d = M.b?.depts || [], r = c => (c.d.some(x => d.includes(x)) ? 0 : COMMON.includes(c.name) ? 1 : 2); return [...list].sort((a, b) => r(a) - r(b)); };
 const few = (list, n, cur) => { const a = ranked(list), top = a.slice(0, n), on = a.find(c => c.name === cur); return on && !top.includes(on) ? [...top, on] : top; };
 const goalChips = () => GOALS.map(([k, t]) => chip('goal', k, t, S.goal === k)).join('');
+/** Shows how each blank was understood, so a misreading can be corrected. */
 function wantNote() {
-  if (S.want.trim().length < 3) return '';
-  const w = E.readWant(S.want), yes = [w.goal && GOALS.find(g => g[0] === w.goal)[1].replace(/^[A-Z]/, x => x.toLowerCase()), ...E.wantNames(w.like)].filter(Boolean), no = E.wantNames(w.avoid);
-  if (!yes.length && !no.length) return '<small>We could not match that yet. Name a subject, a skill, or something to avoid, such as “coding” or “no essays”.</small>';
-  return `<small>${yes.length ? `Looking for: ${h(yes.join(', '))}. ` : ''}${no.length ? `Avoiding: ${h(no.join(', '))}. ` : ''}${w.avoid.styles.includes('exams') ? 'A project with a professor has no midsem or compre.' : ''}</small>`;
+  if (typed().length < 3) return '';
+  const w = said(), yes = E.wantNames(w.like), no = E.wantNames(w.avoid), good = w.good.map(k => SKILLS[k].replace(/^[A-Z]/, x => x.toLowerCase())), out = [];
+  if (yes.length) out.push(`Looking for: ${yes.join(', ')}.`);
+  if (no.length) out.push(`Avoiding: ${no.join(', ')}.`);
+  if (good.length) out.push(`Good at: ${good.join(', ')}.`);
+  if (w.avoid.styles.includes('exams')) out.push('A project with a professor has no midsem or compre.');
+  const lost = [[S.want, (x => x.goal || E.wantNames(x.like).length || E.wantNames(x.avoid).length)(E.readWant(S.want))], [S.avoid, no.length || w.goal], [marks() ? '' : S.strong, good.length]].filter(([t, ok]) => t.trim().length > 2 && !ok).map(([t]) => `“${t.trim()}”`);
+  if (lost.length) out.push(`We could not match ${lost.join(' or ')}. Try a subject or skill, such as finance or coding.`);
+  return out.length ? `<small>${h(out.join(' '))}</small>` : '';
 }
+const blank = (k, t, eg) => `<label class="blank" id="b-${k}"><span>${t}</span><input id="f-${k}" data-f="${k}" value="${h(S[k])}" maxlength="100" placeholder="${eg}" autocomplete="off"></label>`;
 function fitBlock() {
   if (marks()) return `<div class="stackv" role="group" aria-labelledby="sl"><span class="lab" id="sl">What do you score well in?</span><div class="chips">${Object.entries(SKILLS).map(([k, t]) => chip('good', k, t, S.good.includes(k))).join('')}</div></div>`;
   const c = x => chip('career', x.name, x.name, S.career === x.name), groups = [...new Set(CAREERS.map(x => x.g))];
@@ -107,38 +131,71 @@ function studyBlock() {
   const list = S.plan === 'mba' ? MBA_FIELDS : FIELDS, all = UI.moref || S.plan === 'mba';
   return `<div class="stackv" role="group" aria-labelledby="pl"><span class="lab" id="pl">Studying further after BITS?</span><div class="chips">${PLANS.map(([k, t]) => chip('plan', k, t, S.plan === k)).join('')}</div></div>${S.plan ? `<div class="stackv"><label>In which field?<input id="f-field" data-f="field" value="${h(S.field)}" placeholder="Type yours, or pick one" autocomplete="off"></label><div class="chips">${(all ? ranked(list) : few(list, 5, S.field)).map(x => chip('field', x.name, x.name, S.field === x.name)).join('')}${all ? '' : '<button type="button" data-a="moref">More</button>'}</div></div>` : ''}`;
 }
+const PROJECT = [['yes', 'Yes'], ['no', 'No'], ['maybe', 'Show me both']];
+const semBlock = () => `<div class="stackv" role="group" aria-labelledby="sm"><span class="lab" id="sm">Which semester are you planning?</span><div class="chips">${E.SEMS.map(x => chip('sem', x, x, S.sem === x)).join('')}</div></div>`;
+const projectBlock = () => `<div class="stackv" role="group" aria-labelledby="pj"><span class="lab" id="pj">Taking a project (SOP)?</span>${canProject() ? `<div class="chips">${PROJECT.map(([k, t]) => chip('proj', k, t, S.proj === k)).join('')}</div><small>3 credits with a professor. No midsem or compre. One a semester.</small>` : '<small>Projects start from 2-2, so there are none this semester.</small>'}</div>`;
+/* ---------- comparing mixes ---------- */
+const PULL = { fit: 'Suits you', load: 'Lighter', exams: 'Exam gaps', grading: 'Grading', degree: 'Degree progress' };
+/** The average grade of the average student across a mix, as a letter. */
+const letter = m => { const g = m.courses.map(c => GRADES[c.past?.g]).filter(Boolean); if (!g.length) return 'No data'; const x = g.reduce((a, b) => a + b, 0) / g.length; return 'About ' + Object.entries(GRADES).sort((a, b) => Math.abs(a[1] - x) - Math.abs(b[1] - x))[0][0]; };
+const fact = (m, k) => ({ fit: Math.round(m.part.fit * 100) + '%', load: `${m.units + E.LIMIT - M.cap} units`, exams: m.same ? `${m.same} shared day${m.same > 1 ? 's' : ''}` : 'No shared day', grading: letter(m), degree: `${m.slots.length} course${m.slots.length > 1 ? 's' : ''}` })[k];
+/** A semester as a stack of blocks, one per course, as tall as its units, against the 25-unit line. */
+const tower = (m, cls) => `<div class="tower ${cls}"><div class="stack">${m.slots.map((x, i) => { const c = byNo(x.no); return `<span class="blk ${c.U < 3 ? 'slim ' : ''}${c.project ? 'PRJ' : x.t}" style="--u:${c.U};--i:${m.slots.length - i}"><b>${c.project ? 'Project' : x.t}</b><small>${h(id(c))}</small></span>`; }).reverse().join('')}<span class="blk CORE" style="--u:${m.units + E.LIMIT - M.cap - m.slots.reduce((n, x) => n + byNo(x.no).U, 0)};--i:0"><b>CDCs</b><small>${m.units + E.LIMIT - M.cap - m.slots.reduce((n, x) => n + byNo(x.no).U, 0)} units</small></span></div><i class="line"><small>25</small></i></div>`;
+/** Where the knot sits on a rope: 50 is level, lower is towards the left-hand mix. */
+const knot = (a, b) => (a == null || b == null ? 50 : Math.round(Math.max(12, Math.min(88, 50 + (b - a) * 130))));
+function duel(A, B, who = ['Yours', 'Rival']) {
+  const w = E.mixWeights(M.p), rows = E.MIXKEYS.map(k => [k, knot(A.part[k], B.part[k])]), top = rows.filter(([k, x]) => Math.abs(x - 50) > 2).sort((a, b) => Math.abs(b[1] - 50) * w[b[0]] - Math.abs(a[1] - 50) * w[a[0]]);
+  const say = { fit: 'suits you better', load: 'is lighter', exams: 'spreads exams out more', grading: 'has kinder past grading', degree: 'moves your degree on more' }, list = a => a.map(x => say[x[0]]).join(' and '), l = top.filter(x => x[1] < 50).slice(0, 2), rr = top.filter(x => x[1] > 50).slice(0, 2), win = A.score >= B.score;
+  const line = win ? `<b>${h(names(A))}</b> wins for you${l.length ? `: it ${list(l)}` : ''}.${rr.length ? ` The other ${list(rr)}.` : ''}` : `<b>${h(names(B))}</b> wins for you${rr.length ? `: it ${list(rr)}` : ''}.${l.length ? ` ${who[0] === 'Yours' ? 'Your current mix' : 'The holder'} ${list(l)}.` : ''}`;
+  return `<div class="arena"><div class="side"><b>${h(names(A))}</b><small>${who[0]}</small></div><div class="side r"><b>${h(names(B))}</b><small>${who[1]}</small></div>${tower(A, 'a' + (win ? ' win' : ''))}<div class="ropes">${rows.map(([k, x], i) => `<div class="rope" style="--p:${x}%;--i:${i}"><span>${PULL[k]}</span><div class="cord" aria-hidden="true"><i class="${x < 49 ? 'l' : x > 51 ? 'r' : ''}"></i></div><small>${fact(A, k)}</small><small>${fact(B, k)}</small></div>`).join('')}</div>${tower(B, 'b' + (win ? '' : ' win'))}</div><p class="verdict" aria-live="polite">${line}</p>`;
+}
+function arena() {
+  const l = mixes(), me = mine(), rest = l.filter(m => m.key !== me.key); if (!rest.length) return '';
+  const B = rest.find(m => m.key === UI.rival) || (S.proj === 'maybe' && !me.project && rest.find(m => m.project)) || rest[0], shown = UI.allMix ? rest : rest.slice(0, 6);
+  return `<h2>Is there a better mix?</h2>${duel(me, B)}<div class="row mid"><button class="pri" data-a="usemix" data-v="${B.key}">Switch to ${h(names(B).replace(/^A/, 'a'))}</button><button data-a="face">${UI.face ? 'Stop' : 'Run the face-off'}</button></div>
+<div class="minis" role="group" aria-label="Other mixes">${shown.map(m => `<button data-a="rival" data-v="${m.key}" aria-pressed="${m === B}"><span class="mini" aria-hidden="true">${m.slots.map(x => `<i class="${byNo(x.no).project ? 'PRJ' : x.t}"></i>`).join('')}</span>${h(names(m))}</button>`).join('')}${rest.length > 6 && !UI.allMix ? `<button data-a="allmix">${rest.length - 6} more</button>` : ''}</div>`;
+}
+/** The degree as tiles: finished, this semester, still to come. */
+function degree() {
+  if (!M.plan) return '';
+  const p = M.plan, d = did(), n = M.b.need, now = t => S.slots.filter(x => x.t === t).length, row = (t, k) => { const got = Math.min(d[k], n[k]), add = Math.min(now(t), n[k] - got); return `<div class="deg ${t}"><span>${t}s</span><div aria-hidden="true">${Array.from({ length: n[k] }, (_, i) => `<i class="${i < got ? 'done' : i < got + add ? 'now' : ''}" style="--i:${i}"></i>`).join('')}</div><small>${got + add} of ${n[k]}</small></div>`; };
+  const after = p.left - p.now - 3 * Math.min(S.slots.length, p.courses);
+  return `<section class="degree"><h2>${p.left} credits left in your degree</h2>${row('HUEL', 'h')}${row('DEL', 'd')}${row('OPEL', 'o')}<p>${p.courses ? `You have ${p.courses} elective${p.courses > 1 ? 's' : ''} left over ${p.sems} semester${p.sems > 1 ? 's' : ''}, counting this one. The official chart would have you take ${p.pace > 4 ? 'as many as fit' : p.pace} now${p.pace < 3 && p.courses > p.pace ? '. More now means a lighter third year' : ''}.` : 'You have finished your electives. Anything more is extra.'} After ${S.sem}, ${after} credits remain, including ${p.ps} for Practice School II.</p></section>`;
+}
 const put = (sel, html) => { const el = $(sel); if (el) el.innerHTML = html; };
 
 /* ---------- pages ---------- */
 const V = {
   home() {
-    if (!S.done || !M.b) return `<section class="page"><h1>Find electives that fit you</h1><form id="home" class="ask"><div class="stackv"><label>Branch code<input id="f-code" data-f="code" value="${h(S.code)}" placeholder="A4, A7, B4A7 or your BITS ID" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div id="cdc">${cdcBox()}</div></div>
+    if (!S.done || !M.b) return `<section class="page"><h1>Find electives that fit you</h1><form id="home" class="ask"><div id="sem">${semBlock()}</div><div class="stackv"><label>Branch code<input id="f-code" data-f="code" value="${h(S.code)}" placeholder="A4, A7, B4A7 or your BITS ID" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div id="cdc">${cdcBox()}</div></div>
 <label>CGPA<input id="f-cgpa" data-f="cgpa" value="${h(S.cgpa)}" inputmode="decimal" placeholder="Out of 10" autocomplete="off"></label>
-<div class="stackv" role="group" aria-labelledby="gl"><span class="lab" id="gl">What matters most?</span><div class="chips" id="goals">${goalChips()}</div><input id="f-want" data-f="want" value="${h(S.want)}" maxlength="160" placeholder="Or type it: coding, no essays" aria-label="What matters most, in your own words" autocomplete="off"><div id="want" aria-live="polite">${wantNote()}</div></div>
+<div id="credits">${creditBox()}</div>
+<div class="stackv" role="group" aria-labelledby="gl"><span class="lab" id="gl">What matters most?</span><div class="chips" id="goals">${goalChips()}</div><div class="blanks">${blank('want', 'I want to learn', 'coding, finance')}${blank('avoid', 'I want to avoid', 'essays, exams')}${blank('strong', 'I am good at', 'maths, writing')}</div><div id="want" aria-live="polite">${wantNote()}</div></div>
 <div id="fit">${fitBlock()}</div>
 <div id="study" class="ask">${studyBlock()}</div>
+<div id="project">${projectBlock()}</div>
 <div id="msg"></div><button class="pri big">Find my electives</button></form></section>`;
-    const ps = picks(), cs = ps.map(x => x.c).filter(Boolean), k = E.scoreCombo(cs, M.scored, M.p, M.base);
-    const taken = cs.find(c => c.project), offer = taken ? null : M.proj[UI.pi % M.proj.length];
-    const project = (c, t) => `<b>${t || 'Or a project'}</b><h2>${h(c.title)}</h2><p>${h(id(c))}, a study project with a ${h(db.projects.depts[c.dept].name)} professor. ${h(M.scored.get(c.no).why.find(w => ['career', 'study', 'want', 'strength'].includes(w.f))?.t || (c.type === 'DEL' ? 'In your own department' : 'Outside your department'))}.</p><p class="pre">3 credits. No midsem or compre. ${h(hoursOf(c)[0].toUpperCase() + hoursOf(c).slice(1))} hours a week.<br>One project a semester, and the professor must agree first.${['ms', 'phd'].includes(S.plan) ? `<br>Research work like this also helps ${PLAN_AS[S.plan]} application.` : ''}</p>`;
+    const ps = picks(), cs = ps.map(x => x.c), k = E.scoreCombo(cs, M.scored, M.p, M.base), n = k.units + E.LIMIT - M.cap, drop = UI.drop ? ' in' : ''; UI.drop = false;
     // Why the list is as short as it is, shown only once the student starts turning through it.
     const whyFew = (t, list) => {
-      const all = db.courses.filter(c => M.type(c) === t), clash = all.filter(c => !E.fits(M.base, c).ok).length, pre = all.filter(c => E.fits(M.base, c).ok && M.pre(c).state === 'missing').length, rest = all.length - clash - pre - list.length;
+      const a = db.courses.filter(c => M.type(c) === t && !S.taken.includes(c.no)), clash = a.filter(c => !E.fits(M.base, c).ok).length, pre = a.filter(c => E.fits(M.base, c).ok && M.pre(c).state === 'missing').length, rest = a.length - clash - pre - list.length;
       const bits = [clash && `${clash} clash${clash > 1 ? '' : 'es'} with your CDCs`, pre && `${pre} need${pre > 1 ? '' : 's'} a course you have not done`, rest > 0 && `${rest} clash${rest > 1 ? '' : 'es'} with your other picks`].filter(Boolean);
-      return bits.length ? `<small class="few">${all.length} ${t}s run in 2-2. ${bits.join(', ')}.</small>` : '';
+      return bits.length ? `<small class="few">${a.length} ${t}s run in ${S.sem}. ${bits.join(', ')}.</small>` : '';
     };
-    const card = ({ t, c, list }) => {
-      if (c?.project) return `<article class="pick ${t}">${project(c, t)}<div class="row"><button data-a="open" data-v="${h(c.no)}">Get this project</button><button data-a="pnext" data-t="${t}">Another area</button>${M.by[t].length ? `<button data-a="undo">Use a course</button>` : ''}</div></article>`;
-      if (!c) return `<article class="pick none"><b>${t}</b><p>${later(t).length ? `Every ${t} that fits your timetable needs a course you have not done yet: ${h(later(t).map(c => c.title).join(', '))}. Take a second HUEL or OPEL this time.` : 'Nothing fits your timetable.'}</p></article>`;
+    const card = ({ t, c, list, i }) => {
       const s = M.scored.get(c.no), at = list.indexOf(c) + 1;
-      return `<article class="pick ${t}"><b>${t}</b><h2>${h(c.title)}</h2><p>${h(c.no)}. ${h(s.why[0]?.t || (list.length < 2 ? `The only ${t} that fits with the other two` : marks() && c.past?.g ? `The average student got ${/^A/.test(c.past.g) ? 'an' : 'a'} ${c.past.g}` : 'Fits your timetable'))}.</p><p class="pre">${h(preLine(c))}<br>${c.odd ? 'Also runs in odd semesters' : 'Runs in even semesters only'}${dayLines(c).map(l => '<br>' + h(l)).join('')}</p><div class="row"><button data-a="open" data-v="${h(c.no)}">Details</button>${list.length < 2 ? '' : UI.turned[t] ? `<span class="pg"><button data-a="turn" data-t="${t}" data-v="-1" aria-label="Previous ${t}" ${at < 2 ? 'disabled' : ''}>‹</button>${at} of ${list.length}<button data-a="turn" data-t="${t}" data-v="1" aria-label="Next ${t}" ${at >= list.length ? 'disabled' : ''}>›</button></span>` : `<button data-a="turn" data-t="${t}" data-v="1">Show another</button>`}${UI.turned[t] ? whyFew(t, list) : ''}</div></article>`;
+      if (c.project) return `<article class="pick PROJ${drop}" style="--i:${i}"><b>Project, counts as ${t === 'DEL' ? 'a DEL' : 'an OPEL'}</b><h2>${h(c.title)}</h2><p>${h(id(c))}, with a ${h(db.projects.depts[c.dept].name)} professor. ${h(s.why.find(w => ['career', 'study', 'want', 'strength'].includes(w.f))?.t || (t === 'DEL' ? 'In your own department' : 'Outside your department'))}.</p><p class="pre">3 credits. No midsem or compre. ${h(hoursOf(c)[0].toUpperCase() + hoursOf(c).slice(1))} hours a week.<br>The professor must agree first.${['ms', 'phd'].includes(S.plan) ? `<br>Research work like this also helps ${PLAN_AS[S.plan]} application.` : ''}</p><div class="row"><button data-a="open" data-v="${h(c.no)}">Get this project</button><button data-a="pnext" data-v="${i}">Another area</button></div></article>`;
+      return `<article class="pick ${t}${drop}" style="--i:${i}"><b>${t}</b><h2>${h(c.title)}</h2><p>${h(c.no)}. ${h(s.why[0]?.t || (list.length < 2 ? `The only ${t} that fits with the rest` : marks() && c.past?.g ? `The average student got ${/^A/.test(c.past.g) ? 'an' : 'a'} ${c.past.g}` : 'Fits your timetable'))}.</p><p class="pre">${c.U} units<br>${h(preLine(c))}<br>${runs(c)}${dayLines(c).map(l => '<br>' + h(l)).join('')}</p><div class="row"><button data-a="open" data-v="${h(c.no)}">Details</button>${list.length < 2 ? '' : UI.turned[i] ? `<span class="pg"><button data-a="turn" data-t="${i}" data-v="-1" aria-label="Previous ${t}" ${at < 2 ? 'disabled' : ''}>‹</button>${at} of ${list.length}<button data-a="turn" data-t="${i}" data-v="1" aria-label="Next ${t}" ${at >= list.length ? 'disabled' : ''}>›</button></span>` : `<button data-a="turn" data-t="${i}" data-v="1">Show another</button>`}${UI.turned[i] ? whyFew(t, list) : ''}</div></article>`;
     };
-    return `<section class="page wide"><div class="intro"><h1>Your electives</h1><p>${h(M.code)}, CGPA ${h(S.cgpa)}, ${h([marks() ? GOALS.find(g => g[0] === S.goal)[1] : E.careerTopics(S.career).names[0] || S.career, ...(S.plan ? ['then ' + E.studyAs(S.plan, S.field)] : []), ...(S.want.trim() ? [`“${S.want.trim()}”`] : [])].join(', '))} <button class="inl" data-a="again">Change</button></p></div><div class="picks">${ps.map(card).join('')}${offer ? `<article class="pick PROJ">${project(offer)}<div class="row"><button data-a="take" data-v="${h(offer.no)}">Take it as my ${offer.type}</button><button data-a="open" data-v="${h(offer.no)}">Details</button><button data-a="pmore">Another area</button></div></article>` : ''}</div>
-<div class="intro"><p>${k.issues.length ? h(k.issues[0]) : `No classes or exams at the same time. ${units(k, ps)}`} Slots and exam dates are from last year’s timetable.${marks() ? ' Grading is from past semesters and can change.' + (cs.some(c => !c.past && !c.project) ? ` No grading on record for ${h(cs.filter(c => !c.past && !c.project).map(c => c.no).join(', '))}.` : '') : ''}</p><div class="row"><button class="pri" data-a="copy">Copy my electives</button></div></div>
+    const you = [h(M.code) + ' in ' + S.sem, 'CGPA ' + h(S.cgpa), h(marks() ? GOALS.find(g => g[0] === S.goal)[1] : E.careerTopics(S.career).names[0] || S.career), ...(S.plan ? ['then ' + h(E.studyAs(S.plan, S.field))] : []), ...(S.want.trim() ? ['learn ' + h(S.want.trim())] : []), ...(S.avoid.trim() ? ['avoid ' + h(S.avoid.trim())] : [])].join(', ');
+    const none = `<p class="note">Nothing more fits. Your CDCs${M.added.length ? ' and added courses' : ''} take ${n} of the ${E.LIMIT} units a semester allows${S.proj === 'yes' ? ', which leaves no room for a project' : ''}.</p>`, ungraded = cs.filter(c => !c.past && !c.project).map(c => c.no);
+    return `<section class="page wide"><div class="intro"><h1>Your electives</h1><p>${you} <button class="inl" data-a="again">Change</button></p></div>${cs.length ? `<div class="picks n${cs.length}">${ps.map(card).join('')}</div>` : none}
+<div class="intro"><p>${k.issues.length ? h(k.issues[0]) + '.' : `No classes or exams at the same time. ${n > E.LIMIT ? `But ${n} units is over the ${E.LIMIT}-unit limit, so drop an added course.` : `${n} units in all, within the ${E.LIMIT}-unit limit.`}`} Slots and exam dates are from the ${h(db.semester.toLowerCase().replace(' semester', '-semester'))} timetable.${marks() && ungraded.length ? ` Grading is from past semesters and can change. No grading on record for ${h(ungraded.join(', '))}.` : ''}</p>${cs.length ? '<div class="row mid"><button class="pri" data-a="copy">Copy my electives</button></div>' : ''}</div>
+${cs.length ? `<section id="arena" class="versus">${arena()}</section>` : ''}${degree()}
 <details class="fold"><summary>See my week</summary>${k.timetable.ok ? week(k.timetable.picks) : ''}</details></section>`;
   },
   courses: () => `<section class="page"><h1>Look up a course</h1><input id="q" class="bigq" type="search" data-q value="${h(UI.q)}" placeholder="Course ID or name, such as GS F232" aria-label="Course ID or name" autocomplete="off"><div id="list" class="stackv">${found()}</div></section>`,
-  data: () => `<section class="page"><h1>About the data</h1><div class="stackv prose"><p><b>Official:</b> course names, units, faculty, slots and exam dates come from the <a href="${h(db.source.url)}" target="_blank" rel="noopener">${h(db.source.title)}</a>. CDC lists come from <a href="${h(db.structure.url)}" target="_blank" rel="noopener">${h(db.structure.title)}</a>. Prerequisites come from the <a href="${h(db.prereqs.url)}" target="_blank" rel="noopener">${h(db.prereqs.title)}</a>. ${db.courses.length} courses are loaded.</p><p><b>Even and odd semesters:</b> 2-2 is an even semester, so picks come from the even-semester timetable. We compare it with the <a href="${h(db.odd.url)}" target="_blank" rel="noopener">odd-semester one</a> to say which courses come back in 3-1. That is one year of each, and departments can change it.</p><p><b>Prerequisites:</b> we assume you passed first year and your branch’s 2-1 CDCs, and leave out any elective that needs more. ${db.courses.filter(c => !c.prereq).length} loaded courses have no entry in the official list, and their pages say so.</p><p><b>Projects:</b> rules come from the <a href="${h(db.projects.rules)}" target="_blank" rel="noopener">ARCD questions page</a>, areas and hours from the <a href="${h(db.projects.guide)}" target="_blank" rel="noopener">Students’ Academic Cell guide</a> of 2023, and Mechanical professors from the <a href="${h(db.projects.faculty)}" target="_blank" rel="noopener">department</a>. Other departments’ professors are not loaded yet.</p><p><b>Our judgement:</b> how a course links to a career or a field of study, its likely assessment and its workload. These come from course titles and class hours, not handouts. </p><p><b>DEL or OPEL:</b> your own department’s electives count as DELs, plus the courses from other departments in the <a href="${h(db.dels.url)}" target="_blank" rel="noopener">official course lists</a>. Newer courses may not be in those lists yet, so confirm in the ERP.</p><p><b>Grading:</b> the average grade and how far an A sat above it come from <a href="${h(db.curve.url)}" target="_blank" rel="noopener">${h(db.curve.title)}</a>, for the latest semester it has. ${db.courses.filter(c => c.past).length} of our courses have this. It shows the past, not a promise.</p><p><b>Missing:</b> the ${h(db.target)} timetable and third-year core courses of other branches.</p></div><details class="fold"><summary>Load a new timetable</summary><div class="stackv"><p>One section per line: <code>GS F232|Introductory Psychology|3 - 3|L1|Faculty|6155|M W F 8|10/03 FN1|05/05 FN</code>. JSON from a timetable generator may also work. It changes the slots on this device only.</p><textarea id="imp" rows="5" aria-label="Timetable rows"></textarea><div class="row"><button data-a="import">Load</button>${S.imported ? '<button data-a="unimport">Go back to the built-in timetable</button>' : ''}</div><div id="impmsg"></div></div></details></section>`
+  data: () => `<section class="page"><h1>About the data</h1><div class="stackv prose"><p><b>Official:</b> course names, units, faculty, slots and exam dates come from the <a href="${h(db.source.url)}" target="_blank" rel="noopener">${h(db.source.title)}</a>. CDC lists come from <a href="${h(db.structure.url)}" target="_blank" rel="noopener">${h(db.structure.title)}</a>. Prerequisites come from the <a href="${h(db.prereqs.url)}" target="_blank" rel="noopener">${h(db.prereqs.title)}</a>. ${db.courses.length} courses are loaded for ${S.sem}.</p><p><b>Semesters:</b> 2-1 and 3-1 use the <a href="${h(E.isOdd(S.sem) ? db.source.url : db.other.url)}" target="_blank" rel="noopener">odd-semester timetable</a>, and 2-2 and 3-2 use the <a href="${h(E.isOdd(S.sem) ? db.other.url : db.source.url)}" target="_blank" rel="noopener">even-semester one</a>. That is one year of each, and departments can change it.</p><p><b>Credits left:</b> added up from the same charts: your CDCs, 3 HUELs, 4 to 6 DELs, 5 open electives and Practice School II (20 credits; a thesis is 16). Electives are counted at 3 credits each, so it is an estimate. Your ERP performance sheet has the exact number.</p><p><b>Comparing mixes:</b> each mix is filled with its best courses for you, then compared on five things. What you said matters most decides how much each one counts. That scoring is ours.</p><p><b>Prerequisites:</b> we assume you passed every CDC before the semester you pick, and leave out any elective that needs more. ${db.courses.filter(c => !c.prereq && !c.unread).length} loaded courses have no entry in the official list${db.courses.some(c => c.unread) ? `, and we have not read the entries of ${db.courses.filter(c => c.unread).length} courses that only run in odd semesters` : ''}. Their pages say so.</p><p><b>Projects:</b> rules come from the <a href="${h(db.projects.rules)}" target="_blank" rel="noopener">ARCD questions page</a>, areas and hours from the <a href="${h(db.projects.guide)}" target="_blank" rel="noopener">Students’ Academic Cell guide</a> of 2023, and Mechanical professors from the <a href="${h(db.projects.faculty)}" target="_blank" rel="noopener">department</a>. Other departments’ professors are not loaded yet.</p><p><b>Our judgement:</b> how a course links to a career or a field of study, its likely assessment and its workload. These come from course titles and class hours, not handouts. </p><p><b>DEL or OPEL:</b> your own department’s electives count as DELs, plus the courses from other departments in the <a href="${h(db.dels.url)}" target="_blank" rel="noopener">official course lists</a>. Newer courses may not be in those lists yet, so confirm in the ERP.</p><p><b>Grading:</b> the average grade and how far an A sat above it come from <a href="${h(db.curve.url)}" target="_blank" rel="noopener">${h(db.curve.title)}</a>, for the latest semester it has. ${db.courses.filter(c => c.past).length} of our courses have this. It shows the past, not a promise.</p><p><b>Missing:</b> the Second Semester 2026-27 timetable, which is not out yet, class hours of first-year courses, and 4-1.</p></div><details class="fold"><summary>Load a new timetable</summary><div class="stackv"><p>One section per line: <code>GS F232|Introductory Psychology|3 - 3|L1|Faculty|6155|M W F 8|10/03 FN1|05/05 FN</code>. JSON from a timetable generator may also work. It changes the slots on this device only.</p><textarea id="imp" rows="5" aria-label="Timetable rows"></textarea><div class="row"><button data-a="import">Load</button>${S.imported ? '<button data-a="unimport">Go back to the built-in timetable</button>' : ''}</div><div id="impmsg"></div></div></details></section>`
 };
 function found() {
   const q = UI.q.trim().toLowerCase().replace(/^([a-z]{2,5})\s*(f\d*)$/, '$1 $2'); if (q.length < 2) {
@@ -147,12 +204,12 @@ function found() {
     return `<h2>Best graded HUELs</h2>` + a.slice(0, UI.n).map(([c]) => `<button class="hit HUEL" data-a="open" data-v="${h(c.no)}"><b>${h(c.title)}</b><small>${h(c.no)}: average grade ${h(c.past.g)}${c.past.up > 0 ? `, and an A began ${c.past.up}% above the average` : ''}</small></button>`).join('') + (a.length > UI.n ? '<div><button data-a="moreHits">Show more</button></div>' : '') + `<small>From past semesters, so it can change. Source: <a href="${h(db.curve.url)}" target="_blank" rel="noopener">${h(db.curve.title)}</a>.</small>`;
   }
   const a = db.courses.filter(c => (c.no + ' ' + c.title).toLowerCase().includes(q) && !(c.same && !c.no.toLowerCase().startsWith(q)));
-  return a.slice(0, UI.n).map(c => `<button class="hit ${M.type(c) || 'CORE'}" data-a="open" data-v="${h(c.no)}"><b>${h(c.title)}</b><small>${h(c.no)}${M.type(c) ? ', ' + M.type(c) : ''}</small></button>`).join('') + (a.length > UI.n ? '<div><button data-a="moreHits">Show more</button></div>' : '') + db.odd.only.filter(([n, t]) => (n + ' ' + t).toLowerCase().includes(q)).slice(0, UI.n).map(([n, t]) => `<div class="hit CORE"><b>${h(t)}</b><small>${h(n)}. Odd semesters only</small></div>`).join('') || '<p class="note">No course found with that ID or name.</p>';
+  return a.slice(0, UI.n).map(c => `<button class="hit ${M.type(c) || 'CORE'}" data-a="open" data-v="${h(c.no)}"><b>${h(c.title)}</b><small>${h(c.no)}${M.type(c) ? ', ' + M.type(c) : ''}</small></button>`).join('') + (a.length > UI.n ? '<div><button data-a="moreHits">Show more</button></div>' : '') + db.other.only.filter(([n, t]) => (n + ' ' + t).toLowerCase().includes(q)).slice(0, UI.n).map(([n, t]) => `<div class="hit CORE"><b>${h(t)}</b><small>${h(n)}. ${E.isOdd(S.sem) ? 'Even' : 'Odd'} semesters only</small></div>`).join('') || '<p class="note">No course found with that ID or name.</p>';
 }
 /** Everything needed to get a project: who to ask, what to write, and the rules. */
 function mail(c, prof) {
   const goal = marks() ? '' : ` I want to work in ${E.low(E.careerTopics(S.career).names[0] || S.career)}, and this area is close to that.`, study = ['ms', 'phd'].includes(S.plan) ? ` I also plan to apply for ${E.studyAs(S.plan, S.field)}.` : '';
-  return `Subject: Request for a study project (${id(c)}) next semester\n\nDear Prof. ${prof || '[name]'},\n\nI am a second-year ${M.b.name} student with a CGPA of ${S.cgpa}. I would like to do a study project with you next semester on ${c.title.replace(/^[A-Z](?=[a-z])/, x => x.toLowerCase())}.${goal}${study}\n\nI read [one paper or project of theirs] and was interested in [what caught your attention]. I can give it steady time every week.\n\nCould I meet you for ten minutes this week to discuss it?\n\nRegards,\n[Your name]\n[BITS ID]`;
+  return `Subject: Request for a study project (${id(c)}) next semester\n\nDear Prof. ${prof || '[name]'},\n\nI am a ${S.sem[0] === '3' ? 'third' : 'second'}-year ${M.b.name} student with a CGPA of ${S.cgpa}. I would like to do a study project with you next semester on ${c.title.replace(/^[A-Z](?=[a-z])/, x => x.toLowerCase())}.${goal}${study}\n\nI read [one paper or project of theirs] and was interested in [what caught your attention]. I can give it steady time every week.\n\nCould I meet you for ten minutes this week to discuss it?\n\nRegards,\n[Your name]\n[BITS ID]`;
 }
 function openProject(c) {
   const d = db.projects.depts[c.dept], a = c.project, s = M.scored.get(c.no), L = (u, t) => `<a href="${h(u)}" target="_blank" rel="noopener">${t}</a>`;
@@ -161,7 +218,7 @@ ${s.why.filter(w => w.f !== 'workload').length ? `<section><h2>Why it suits you<
 <section><h2>Who to ask</h2>${a.profs.length ? `<p>These professors list work in this area:</p><ul class="why">${a.profs.map(n => `<li>Prof. ${h(n)}</li>`).join('')}</ul><p>From the ${L(db.projects.faculty, 'department’s list')}. Newer professors may be missing.</p>` : `<p>The ${L(d.url, h(d.name) + ' department')} works in this area. Its faculty pages show who does what.</p>`}</section>
 <section><h2>What to write</h2><pre class="mail" id="mail">${h(mail(c, a.profs[0]))}</pre><div><button class="pri" data-a="mail" data-v="${h(c.no)}">Copy email</button></div><p>Fill in the brackets. Professors reply more often to someone who has read their work.</p></section>
 <section><h2>How to get it</h2><ul class="why"><li>Email two or three professors now. Places fill first come, first served in many departments.</li><li>Once one agrees, apply for ${h(id(c))} on the ERP.</li><li>Also register for it as a course, or it will not count.</li></ul></section>
-<section><h2>Before you decide</h2><ul class="why"><li>Expect ${h(d.hours)} hours a week, by the student guide.</li><li>It is not an automatic A. Your professor grades your work.</li><li>One project a semester until final year, and only one study project in your degree.</li><li>Projects run in both semesters, so you can also do one in 3-1.</li><li>Up to 3 projects count as DELs, and 5 in all.</li></ul><p>Sources: ${L(db.projects.rules, 'ARCD questions')} and the ${L(db.projects.guide, 'Students’ Academic Cell guide, 2023')}.</p></section></div>`;
+<section><h2>Before you decide</h2><ul class="why"><li>Expect ${h(d.hours)} hours a week, by the student guide.</li><li>It is not an automatic A. Your professor grades your work.</li><li>One project a semester until final year, and only one study project in your degree.</li><li>Projects run in both semesters, so you can also do one in ${nextSem(1)}.</li><li>Up to 3 projects count as DELs, and 5 in all.</li></ul><p>Sources: ${L(db.projects.rules, 'ARCD questions')} and the ${L(db.projects.guide, 'Students’ Academic Cell guide, 2023')}.</p></section></div>`;
   if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;
 }
 function openCourse(no) {
@@ -170,7 +227,7 @@ function openCourse(no) {
 ${t && S.done && s.why.length ? `<section><h2>Why it suits you</h2><ul class="why">${s.why.map(w => `<li>${h(w.t)}</li>`).join('')}${s.watch.map(w => `<li class="w">${h(w)}</li>`).join('')}</ul></section>` : ''}
 ${preBlock(c)}
 <section><h2>Grades</h2>${rs.length ? gradeBlock(rs, h) : pastBlock(c)}<details class="fold"><summary>Add grade data</summary>${gradeForm()}</details></section>
-<section><h2>Classes and exams</h2><ul class="secs">${c.sections.map(x => `<li><b>${h(x.id)}</b> ${h(hours(x))}<small>${h(x.instructor)}${x.room ? ', room ' + h(x.room) : ''}</small></li>`).join('')}</ul><p>${c.odd ? 'Runs in both semesters, so you can also take it in 3-1.' : 'Runs in even semesters only. After 2-2, the next chance is 3-2.'}</p><p>Midsem ${h(c.midsem || 'not listed')}. Compre ${h(c.compre || 'not listed')}.</p>${M.b ? dayLines(c).map(l => `<p>${h(l)}.</p>`).join('') : ''}${c.tags.styles.length ? `<small>Likely assessment, judged from the title: ${c.tags.styles.map(x => STYLES[x].toLowerCase()).join(', ')}.</small>` : ''}</section></div>`;
+<section><h2>Classes and exams</h2><ul class="secs">${c.sections.map(x => `<li><b>${h(x.id)}</b> ${h(hours(x))}<small>${h(x.instructor)}${x.room ? ', room ' + h(x.room) : ''}</small></li>`).join('')}</ul><p>${c.both ? `Runs in both semesters, so you can also take it in ${nextSem(1)}.` : S.sem === '3-2' ? 'Runs in even semesters only, so this is likely your last chance before Practice School or a thesis.' : `Runs in ${E.isOdd(S.sem) ? 'odd' : 'even'} semesters only. After ${S.sem}, the next chance is ${nextSem(2)}.`}</p><p>Midsem ${h(c.midsem || 'not listed')}. Compre ${h(c.compre || 'not listed')}.</p>${t && S.done ? `<div><button data-a="tookit" data-v="${h(no)}">I have already taken this</button></div>` : ''}${M.b ? dayLines(c).map(l => `<p>${h(l)}.</p>`).join('') : ''}${c.tags.styles.length ? `<small>Likely assessment, judged from the title: ${c.tags.styles.map(x => STYLES[x].toLowerCase()).join(', ')}.</small>` : ''}</section></div>`;
   if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;
 }
 
@@ -182,39 +239,69 @@ function render() {
 }
 const redo = fn => { fn(); model(); save(); render(); };
 let tt; const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 3000); };
-const setBase = fn => redo(() => { S.base = fn(M.base.map(c => c.no)); S.picks = null; });
+const setBase = fn => redo(() => { S.base = fn(M.cdc.map(c => c.no)); S.slots = null; });
+const reset = () => { S.slots = null; UI.rival = null; UI.turned = {}; };
+/** Puts one more course beside the CDCs, if its classes and exams allow it. */
+function addCourse(v) {
+  const c = byNo(v) || bare(v), fit = E.fits(M.base, c), n = M.base.reduce((a, x) => a + (x.U || 0), 0) + (c.U || 0);
+  UI.amsg = !fit.ok ? `${c.title} cannot be added. ${fit.reason}.` : n > M.cap ? `${c.title} would take you to ${n + E.LIMIT - M.cap} units. The limit is ${E.LIMIT}.` : '';
+  if (UI.amsg) return put('#cdc', cdcBox());
+  UI.adding = false; UI.aq = ''; redo(() => { S.added = [...S.added, v]; reset(); });
+}
+let timer;
+const stopFace = () => { clearTimeout(timer); UI.face = 0; };
+/** Mixes take turns against the holder. The winner stays on, and the last one standing is the best mix for this student. */
+function faceOff() {
+  const l = mixes().slice(0, 6), order = [4, 5, 2, 3, 1, 0].map(i => l[i]).filter(Boolean); let hold = order.shift(); UI.face = 1;
+  const quick = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const round = () => {
+    const box = $('#duelbox'); if (!UI.face || !box) return stopFace();
+    const next = quick ? null : order.shift();
+    if (!next) { const best = l[0]; stopFace(); redo(() => { S.slots = best.slots; S.mix = best.key; UI.rival = l[1]?.key; UI.turned = {}; UI.drop = true; }); return toast(`Winner: ${names(best)}`); }
+    box.innerHTML = duel(hold, next, ['Holder', 'Challenger']); if (next.score > hold.score) hold = next; timer = setTimeout(round, 2100);
+  };
+  put('#arena', `<h2>Which mix wins?</h2><div id="duelbox"></div><div class="row mid"><button data-a="face">Stop</button></div>`); round();
+}
+/** The odd semester's courses load the first time they are needed. */
+async function needOdd() { if (odd) return true; try { const r = await fetch($('link[data-odd]').href); if (!r.ok) throw 0; odd = { ...all, ...(await r.json()) }; return true; } catch { toast('The odd-semester courses did not load. Check your connection'); return false; } }
 const A = {
   open: openCourse, close: () => sheet.close(), edit: () => { UI.edit = !UI.edit; $('#cdc').innerHTML = cdcBox(); },
-  drop: v => setBase(a => a.filter(x => x !== v)), add: v => setBase(a => [...a, v]), reset: () => redo(() => { S.base = null; S.picks = null; }),
-  goal: v => redo(() => { S.goal = v; S.picks = null; }), good: v => redo(() => { S.good = S.good.includes(v) ? S.good.filter(x => x !== v) : [...S.good, v]; S.picks = null; }),
-  career: v => redo(() => { S.career = v; S.picks = null; }), more: () => { UI.more = true; put('#fit', fitBlock()); },
-  plan: v => redo(() => { if ((v === 'mba') !== (S.plan === 'mba')) S.field = ''; S.plan = v; S.picks = null; }), field: v => redo(() => { S.field = v; S.picks = null; }), moref: () => { UI.moref = true; put('#study', studyBlock()); },
-  again: () => { redo(() => { S.done = false; }); scrollTo(0, 0); },
-  turn: (v, el) => { const t = el.dataset.t, x = picks().find(p => p.t === t), n = x.list[x.list.indexOf(x.c) + +v]; if (n) { UI.turned[t] = true; S.picks = { ...S.picks, [t]: n.no }; const was = $('.fold')?.open; save(); render(); if (was) $('.fold').open = true; } },
-  take: v => { const c = byNo(v); if (Object.entries(S.picks).some(([t, n]) => t !== c.type && byNo(n)?.project)) return toast('Only one project a semester'); redo(() => { S.picks = { ...S.picks, [c.type]: c.no }; }); toast(`Added as your ${c.type}`); },
-  undo: () => redo(() => { S.picks = null; UI.pi = 0; }),
-  pmore: () => { UI.pi++; render(); },
-  pnext: (_, el) => { const t = el.dataset.t, a = M.proj.filter(c => c.type === t), i = a.findIndex(c => c.no === S.picks[t]); redo(() => { S.picks = { ...S.picks, [t]: a[(i + 1) % a.length].no }; }); },
+  sem: async v => { if (E.isOdd(v) && !(await needOdd())) return; redo(() => { S.sem = v; S.base = null; S.added = []; S.did = null; UI.amsg = ''; UI.adding = false; reset(); }); },
+  drop: v => setBase(a => a.filter(x => x !== v)), swap: v => setBase(a => [...a, v]), reset: () => redo(() => { S.base = null; S.slots = null; }),
+  adding: () => { UI.adding = true; UI.amsg = ''; put('#cdc', cdcBox()); $('#f-add').focus(); }, add: addCourse, unadd: v => redo(() => { S.added = S.added.filter(x => x !== v); reset(); }),
+  did: (v, el) => redo(() => { const k = el.dataset.k, d = did(); S.did = { ...d, [k]: Math.max(0, d[k] + +v) }; reset(); }),
+  tookit: v => { sheet.close(); redo(() => { S.taken = [...S.taken, v]; reset(); }); toast('Hidden from your picks'); }, untake: () => redo(() => { S.taken = []; reset(); }),
+  proj: v => redo(() => { S.proj = v; reset(); }),
+  rival: v => { stopFace(); UI.rival = v; put('#arena', arena()); }, allmix: () => { UI.allMix = true; put('#arena', arena()); },
+  usemix: v => { const m = mixes().find(x => x.key === v), was = mine().key; if (m) { redo(() => { S.slots = m.slots; S.mix = m.key; UI.rival = was; UI.turned = {}; UI.drop = true; }); $('.picks').scrollIntoView({ block: 'center', behavior: 'smooth' }); } },
+  face: () => { if (UI.face) { stopFace(); put('#arena', arena()); } else faceOff(); },
+  goal: v => redo(() => { S.goal = v; S.slots = null; }), good: v => redo(() => { S.good = S.good.includes(v) ? S.good.filter(x => x !== v) : [...S.good, v]; S.slots = null; }),
+  career: v => redo(() => { S.career = v; S.slots = null; }), more: () => { UI.more = true; put('#fit', fitBlock()); },
+  plan: v => redo(() => { if ((v === 'mba') !== (S.plan === 'mba')) S.field = ''; S.plan = v; S.slots = null; }), field: v => redo(() => { S.field = v; S.slots = null; }), moref: () => { UI.moref = true; put('#study', studyBlock()); },
+  again: () => { stopFace(); redo(() => { S.done = false; }); scrollTo(0, 0); },
+  turn: (v, el) => { const i = +el.dataset.t, x = picks()[i], n = x.list[x.list.indexOf(x.c) + +v]; if (n) { UI.turned[i] = true; S.slots = S.slots.map((s, k) => (k === i ? { ...s, no: n.no } : s)); const was = $('.fold')?.open; save(); render(); if (was) $('.fold').open = true; } },
+  pnext: v => { const x = S.slots[+v], a = M.proj.filter(c => c.type === x.t), i = a.findIndex(c => c.no === x.no); S.slots = S.slots.map((s, k) => (k === +v ? { ...s, no: a[(i + 1) % a.length].no } : s)); save(); render(); },
   mail: async v => { const c = byNo(v); try { await navigator.clipboard.writeText(mail(c, c.project.profs[0])); toast('Email copied'); } catch { toast('Your browser blocked copying'); } },
-  copy: async () => { const t = 'My electives\n' + picks().filter(x => x.c).map(x => `${x.t}: ${id(x.c)} ${x.c.project ? 'Study Project, ' : ''}${x.c.title}`).join('\n') + '\n' + location.href.split('#')[0]; try { await navigator.clipboard.writeText(t); toast('Copied'); } catch { toast('Your browser blocked copying'); } },
+  copy: async () => { const t = `My electives for ${S.sem}\n` + picks().map(x => `${x.t}: ${id(x.c)} ${x.c.project ? 'Study Project, ' : ''}${x.c.title}`).join('\n') + '\n' + location.href.split('#')[0]; try { await navigator.clipboard.writeText(t); toast('Copied'); } catch { toast('Your browser blocked copying'); } },
   top: () => { UI.top = true; UI.n = 5; $('#list').innerHTML = found(); },
   moreHits: () => { UI.n += 5; $('#list').innerHTML = found(); },
   gdel: v => { redo(() => { S.book = S.book.filter((_, i) => i !== +v); }); openCourse(openNo); },
   theme: () => { const e = document.documentElement, t = e.dataset.theme === 'light' ? 'dark' : 'light'; e.dataset.theme = t; try { localStorage.setItem('electiveiq.theme', t); } catch { /* not saved */ } },
-  import: () => { const r = parseAny($('#imp').value), n = applyImport(r.courses); if (!n) { $('#impmsg').innerHTML = `<p class="note no">Nothing loaded. ${h(r.errors[0] || 'No line matched a known course')}.</p>`; return; } redo(() => { S.imported = r.courses; S.picks = null; }); toast(`${n} course${n > 1 ? 's' : ''} updated`); },
-  unimport: () => { S.imported = null; S.picks = null; save(); location.reload(); }
+  import: () => { const r = parseAny($('#imp').value), n = applyImport(r.courses); if (!n) { $('#impmsg').innerHTML = `<p class="note no">Nothing loaded. ${h(r.errors[0] || 'No line matched a known course')}.</p>`; return; } redo(() => { S.imported = r.courses; S.slots = null; }); toast(`${n} course${n > 1 ? 's' : ''} updated`); },
+  unimport: () => { S.imported = null; S.slots = null; save(); location.reload(); }
 };
 /** Replaces slots, faculty and exam dates of courses we know. Returns how many changed. */
-function applyImport(list) { let n = 0; for (const c of list || []) { const i = db.courses.findIndex(x => x.no === c.no); if (i >= 0) { const o = db.courses[i]; db.courses[i] = { ...o, sections: c.sections, midsem: c.midsem, compre: c.compre }; n++; } } return n; }
+function applyImport(list) { let n = 0; const into = E.isOdd(S.sem) ? odd : all; for (const c of list || []) { const i = into.courses.findIndex(x => x.no === c.no); if (i >= 0) { const o = into.courses[i]; into.courses[i] = { ...o, sections: c.sections, midsem: c.midsem, compre: c.compre }; n++; } } return n; }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && (db || b.dataset.a === 'theme')) A[b.dataset.a]?.(b.dataset.v, b); else if (e.target === sheet) sheet.close(); });
 document.addEventListener('input', e => {
   if (!db) return;
   const el = e.target, d = el.dataset;
-  if (d.f) { S[d.f] = el.value; if (d.f === 'want') S.goal = E.readWant(S.want).goal || S.goal; if (d.f === 'code') { S.base = null; UI.edit = false; } S.picks = null; model(); save(); 
-    if (d.f === 'code') { put('#cdc', cdcBox()); put('#fit', fitBlock()); put('#study', studyBlock()); }
-    if (d.f === 'want') { put('#goals', goalChips()); put('#want', wantNote()); put('#fit', fitBlock()); }
+  if (d.f) { S[d.f] = el.value; const words = ['want', 'avoid', 'strong'].includes(d.f); if (words && d.f !== 'strong') S.goal = E.readBlanks(d.f === 'want' ? S.want : '', d.f === 'avoid' ? S.avoid : '').goal || S.goal; if (d.f === 'code') { S.base = null; S.added = []; UI.edit = false; UI.adding = false; UI.amsg = ''; } S.slots = null; model(); save(); 
+    if (d.f === 'code') { put('#cdc', cdcBox()); put('#credits', creditBox()); put('#fit', fitBlock()); put('#study', studyBlock()); }
+    if (words) { put('#goals', goalChips()); put('#want', wantNote()); put('#fit', fitBlock()); }
     if (d.f === 'career' || d.f === 'field') for (const b of document.querySelectorAll(`[data-a=${d.f}]`)) b.setAttribute('aria-pressed', b.dataset.v === el.value.trim());
   }
+  else if ('add' in d) { UI.aq = el.value; put('#addlist', addList()); }
   else if ('q' in d) { UI.q = el.value; UI.n = 5; $('#list').innerHTML = found(); }
   else if (d.calc) { const r = M.curves(openNo)[+d.calc], v = el.value.trim(); $('#gc' + d.calc).innerHTML = calc(r, h, v); $('#cv' + d.calc).innerHTML = curve(r, h, v !== '' && +v >= 0 && +v <= r.max ? +v : null); }
 });
@@ -224,7 +311,7 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'home') {
     const g = +S.cgpa, m = !M.b ? 'Enter your branch code, such as A4 or A7.' : !(g > 0 && g <= 10) ? 'Enter your CGPA, up to 10.' : marks() && !S.good.length ? 'Pick at least one thing you score well in.' : !marks() && !E.careerTopics(S.career).main.length ? 'Pick a career path, or name a field such as finance or robotics.' : S.plan && !E.studyTopics(S.plan, S.field).main.length ? 'Pick the field you want to study further, or type a subject such as robotics.' : '';
     if (m) { $('#msg').innerHTML = `<p class="note no">${m}</p>`; return; }
-    UI.turned = {}; UI.pi = 0; redo(() => { S.done = true; S.picks = null; }); scrollTo(0, 0);
+    UI.turned = {}; UI.rival = null; redo(() => { S.done = true; S.slots = null; }); scrollTo(0, 0);
   }
   if (e.target.id === 'gform') {
     const n = id => { const v = $(id).value.trim(); return v === '' ? null : +v; };
@@ -236,10 +323,12 @@ document.addEventListener('submit', e => {
 addEventListener('hashchange', () => { if (!db) return; if (location.hash === '#main-start') return; if (sheet.open) sheet.close(); render(); scrollTo(0, 0); });
 async function start() {
   // The page already shows the form (index.html), so this only has to bring it to life.
-  try { const r = await fetch($('link[as=fetch]').href); if (!r.ok) throw new Error(r.status); db = await r.json(); }
+  try { const r = await fetch($('link[rel=preload][as=fetch]').href); if (!r.ok) throw new Error(r.status); all = await r.json(); }
   catch { document.documentElement.className = ''; view.innerHTML = '<section class="page"><h1>The course data did not load</h1><p>Check your connection and reload the page.</p></section>'; return; }
   for (const el of document.querySelectorAll('#home [data-f]')) if (el.value) S[el.dataset.f] = el.value; // typed before we were ready
-  S.goal = ($('#f-want')?.value && E.readWant(S.want).goal) || S.goal;
+  if ($('#f-want')?.value || $('#f-avoid')?.value) S.goal = said().goal || S.goal;
+  if (!E.SEMS.includes(S.sem)) S.sem = '2-2';
+  if (E.isOdd(S.sem) && !(await needOdd())) S.sem = '2-2';
   applyImport(S.imported); model(); render(); document.documentElement.className = '';
   try { book = (await (await fetch('data/grading.json', { cache: 'no-cache' })).json()).records; if (book.length) { model(); if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render(); } } catch { /* grades are optional */ }
 }

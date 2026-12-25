@@ -1,0 +1,428 @@
+# Odd semester: courses F2xx to F4xx, First Semester 2026-27, timetable of 17 August 2026, read 25 December 2026.
+# https://academic.bits-pilani.ac.in/Downloads/Time-Table/Timetable_17_Aug_2026_4fdfacd4-f4d2-4008-b8d7-5f9f8de95a1e.pdf
+# Parallel tutorials and labs at the same hour are kept as one row. Projects and thesis are left out.
+AN F314|Introduction to Flight|3 - 3|L1|Biswadip Shome|1226|M W F 10||
+BIO F211|Biological Chemistry|3 - 3|L1|Meghana Tare|6102|M W 5 Th 10|07/10 FN1|08/12 FN
+BIO F211|Biological Chemistry|3 - 3|T1|Meghana Tare|1232|F 2||
+BIO F212|Microbiology|3 1 4|L1|Prabhat Nath Jha|6152|T Th F 3|10/10 AN1|16/12 FN
+BIO F213|Cell Biology|3 - 3|L1|Syamantak Majumder|6163|T Th 2 F 9|08/10 AN1|12/12 FN
+BIO F213|Cell Biology|3 - 3|T1|Syamantak Majumder|1231|M 9||
+BIO F214|Integrated Biology|3 - 3|L1|Pankaj Kumar Sharma|6156|M W 4 T 10|05/10 AN1|03/12 FN
+BIO F214|Integrated Biology|3 - 3|T1|Pankaj Kumar Sharma|6155|F 1||
+BIO F311|Recombinant DNA Technology|3 - 3|L1|Soumitra Ghosh|6105|M W 2 T 9|08/10 FN1|01/12 FN
+BIO F311|Recombinant DNA Technology|3 - 3|T1|Soumitra Ghosh|1231|Th 1||
+BIO F312|Plant Physiology|3 - 3|L1|Jitendra Panwar|1234|M W 3 Th 9|07/10 AN1|10/12 FN
+BIO F312|Plant Physiology|3 - 3|T1|Jitendra Panwar|6101|W 1||
+BIO F313|Animal Physiology|3 - 3|L1|Shilpi Garg|1231|T Th F 4|10/10 FN1|15/12 FN
+BIO F313|Animal Physiology|3 - 3|T1|Shilpi Garg|6101|T 1||
+BIO F417|Biomolecular Modeling|3 - 3|L1|Shibasish Chowdhury|6159|M W F 8|06/10 AN1|07/12 FN
+BIO F418|Genetic Engineering Techniques|3 - 4|L1|Sandhya Amol Marathe|6154|M 2|08/10 FN1|01/12 FN
+BIO F418|Genetic Engineering Techniques|3 - 4|P1|Sandhya Amol Marathe|3222|T Th 7 8 9||
+BIO F421|Enzymology|3 - 3|L1|P R Deepa|6158|M W F 7|05/10 FN1|11/12 FN
+BIOT F424|Food Biotechnology|3 - 3|L1|Shilpi Garg|2204|M W F 9|09/10 FN1|13/12 FN
+BITS F214|Science, Technology and Modernity|3 - 3|L1|Natasha Hazarika|6152|M W F 8|06/10 AN1|07/12 FN
+BITS F219|Process Engineering|2 1 3|L1|Jindal Anil Brijbhushan|6154|T Th 2|08/10 AN1|12/12 FN
+BITS F219|Process Engineering|2 1 3|T1|Jindal Anil Brijbhushan|6159|F 2||
+BITS F219|Process Engineering|2 1 3|P1|Rashmi Ghosh|3116|T 7 8||
+BITS F219|Process Engineering|2 1 3|P2|Rashmi Ghosh|3116|Th 7 8||
+BITS F225|Environmental Studies|3 - 3|L1|B Vani|5102|M W F 10||30/11 FN
+BITS F232|Foundations of Data Structures and Algorithms|3 1 4|L1|Veena Prabhakaran|6159|M W F 9|09/10 FN2|13/12 AN
+BITS F232|Foundations of Data Structures and Algorithms|3 1 4|P1|Veena Prabhakaran|6114|T 7 8||
+BITS F232|Foundations of Data Structures and Algorithms|3 1 4|P2|Neha Sangwan|6018|S 3 4||
+BITS F314|Game Theory and Its Applications|3 - 3|L1|Balakrushna Padhi|6163|M W F 8|06/10 AN1|07/12 FN
+BITS F327|Artificial Intelligence for Robotics|2 1 3|L1|Yogesh Singh|6162|M W F 8|06/10 AN1|07/12 FN
+BITS F332|Social Venture Creation|- - 3|L1|Rajesh Kumar|5103|W 11 12||
+BITS F343|Fuzzy Logic and Applications|3 - 3|L1|Chandra Shekhar|6151|M W F 7|05/10 FN1|11/12 FN
+BITS F364|Human Computer Interaction|3 - 3|L1|Siddharth Mehrotra|6101|M W F 9|09/10 FN1|13/12 FN
+BITS F385|Introduction to Gender Studies|3 - 3|L1|Madhurima Das|6152|M W F 7|05/10 FN1|11/12 FN
+BITS F415|Introduction to MEMS|3 1 4|L1|Venkatesh Kadbur Prabhakar|1232|M W F 7|05/10 FN1|11/12 FN
+BITS F416|Introduction to Nanoscience|3 - 3|L1|Sarbani Ghosh|1223|M W 5 Th 10|07/10 FN1|08/12 FN
+BITS F428|Essentials of Strategic Management|3 - 3|L1|Praveen Goyal|6154|M W F 9|09/10 FN1|13/12 FN
+BITS F429|Nanotechnology for Renewable Energy and Environment|3 1 4|L1|Aditya Singh|1222|M W F 8|06/10 AN1|07/12 FN
+BITS F431|Flexible Manufacturing Systems|3 2 4|L1|Tufan Chandra Bera|1233|M W 3 Th 9|07/10 AN1|10/12 FN
+BITS F437|Technical Communication|3 1 3|L1|Gajendra Singh Chauhan|6151|T F 10 11||
+BITS F446|Pattern Recognition|- - 3|L1|Raj Kumar Gupta|6154|M W 4 T 10|05/10 AN1|03/12 FN
+BITS F462|Renewable Energy|3 - 3|L1|Manoj Kumar Soni|1231|M W F 8|06/10 AN1|07/12 FN
+BITS F463|Cryptography|3 - 3|L1|Ankan Pal|6105|M W 5 Th 10|07/10 FN1|08/12 FN
+BITS F464|Machine Learning|3 - 3|L1|Rakhi Agrawal|6101|T Th F 3|10/10 AN1|16/12 FN
+BITS F464|Machine Learning|3 - 3|P1|Priyanka Jain|6017|S 3 4||
+BITS F464|Machine Learning|3 - 3|P2|Priyanka Jain|6019|Th 7 8||
+BITS F467|Bioethics and Biosafety|3 - 3|L1|R Mahesh|6162|M W 3 Th 9|07/10 AN1|10/12 FN
+BITS F468|New Venture Creation|3 - 3|L1|Jyoti|5103|Th 11 12||
+BITS F469|Financing Infrastructure Projects|3 - 3|L1|Ajit Pratap Singh|6161|T Th 4|10/10 FN2|15/12 AN
+BITS F471|Introduction to Large Language Models|- - 3|L1|Dhruv Kumar|6105|M W F 7|05/10 FN1|11/12 FN
+BITS F471|Introduction to Large Language Models|- - 3|P1|Shivam Lahoria|6017|T 7 8||
+BITS F471|Introduction to Large Language Models|- - 3|P2|Shivam Lahoria|6017|Th 7 8||
+BITS F482|Creating and Leading Entrepreneurial Organisations|3 - 3|L1|Jyoti|6156|T Th F 2|08/10 AN1|12/12 FN
+BITS F494|Environmental Impact Assessment|- - 4|L1|Pubali Mandal|1226|T Th F 2|08/10 AN1|12/12 FN
+CE F211|Mechanics of Solids|3 - 3|L1|Muthukumar G|1203|T Th F 2|08/10 AN1|12/12 FN
+CE F211|Mechanics of Solids|3 - 3|T1|Anshuman Kumar Rishabh|1204|M 9||
+CE F213|Surveying|3 1 4|L1|Selva Balaji|1232|T Th F 3|10/10 AN1|16/12 FN
+CE F213|Surveying|3 1 4|T1|Selva Balaji|1204|W 9||
+CE F213|Surveying|3 1 4|P1|Pratik Shashwat|1127|T 7 8||
+CE F213|Surveying|3 1 4|P2|Pratik Shashwat|1127|Th 7 8||
+CE F230|Civil Engineering Materials|3 2 4|L1|Mukund Lahoti|1232|M W 4 T 10|05/10 AN1|03/12 FN
+CE F230|Civil Engineering Materials|3 2 4|T1|Mukund Lahoti|6103|F 9||
+CE F230|Civil Engineering Materials|3 2 4|P1|Daltej Singh|1124|Th 7 8||
+CE F230|Civil Engineering Materials|3 2 4|P2|Daltej Singh|1124|T 7 8||
+CE F231|Fluid Mechanics|3 - 3|L1|Ravikumar Guntu|1201|M W 5 Th 10|07/10 FN1|08/12 FN
+CE F231|Fluid Mechanics|3 - 3|T1|Ravikumar Guntu|1231|F 1||
+CE F242|Construction Planning and Technology|3 - 3|L1|Ravindra Dwivedi|1201|T Th F 3|10/10 AN1|16/12 FN
+CE F312|Hydraulic Engineering|3 1 4|L1|Shibani Khanra Jha|1232|M W 3 Th 9|07/10 AN1|10/12 FN
+CE F312|Hydraulic Engineering|3 1 4|T1|Shibani Khanra Jha|1220|T 8||
+CE F312|Hydraulic Engineering|3 1 4|P1|Utkarsh Chaudhry|1114|Th 7 8||
+CE F312|Hydraulic Engineering|3 1 4|P2|Rahul|1114|F 1 2||
+CE F313|Foundation Engineering|3 - 3|L1|Ravi Kant Mittal|1231|T Th F 5|06/10 FN1|05/12 FN
+CE F313|Foundation Engineering|3 - 3|T1|Ravi Kant Mittal|1223|M 1||
+CE F320|Design of Reinforced Concrete Structures|3 - 3|L1|Manoj Kumar|1203|M W 2 T 9|08/10 FN1|01/12 FN
+CE F320|Design of Reinforced Concrete Structures|3 - 3|T1|Rajesh Kumar|1202|W 1||
+CE F331|In-situ Test Methods in Geotechnical Engineering|- - 3|L1|Sayantan Chakraborty|1202|T Th F 3|10/10 AN1|16/12 FN
+CE F417|Applications of AI in Civil Engineering|3 - 3|L1|Rajiv Gupta|1201|M W F 9|09/10 FN1|13/12 FN
+CE F423|Green Buildings and Energy Conservation|3 - 3|L1|Rajiv Gupta|1222|M W 4 T 10|05/10 AN1|03/12 FN
+CE F434|Environmental Impact Assessment|3 - 3|L1|Pubali Mandal|1226|T Th F 2|08/10 AN1|12/12 FN
+CHE F211|Chemical Process Calculations|3 - 3|L1|Hare Krishna Mohanta|1223|M W 4 T 10|05/10 AN1|03/12 FN
+CHE F211|Chemical Process Calculations|3 - 3|T1|Srinivas Appari|6105|M 9||
+CHE F212|Fluid Mechanics|3 - 3|L1|Sheth Pratik Nitinchandra|1202|M W 5 Th 10|07/10 FN1|08/12 FN
+CHE F212|Fluid Mechanics|3 - 3|T1|Sheth Pratik Nitinchandra|1232|F 9||
+CHE F213|Chemical Engineering Thermodynamics|3 - 3|L1|Mohit Garg|1202|T Th F 2|08/10 AN1|12/12 FN
+CHE F213|Chemical Engineering Thermodynamics|3 - 3|T1|Pradipta Chattopadhyay|1219|W 9||
+CHE F214|Engineering Chemistry|3 - 3|L1|Etika Krishna Chaitanya|1203|T Th F 3|10/10 AN1|16/12 FN
+CHE F214|Engineering Chemistry|3 - 3|T1|Etika Krishna Chaitanya|1232|F 1||
+CHE F311|Kinetics and Reactor Design|3 - 3|L1|Bhanu Vardhan Reddy K|1223|M W 2 T 9|08/10 FN1|01/12 FN
+CHE F311|Kinetics and Reactor Design|3 - 3|T1|Metta Ravi Kiran|1231|T 1||
+CHE F312|Chemical Engineering Laboratory I|- 3 3|P1|Pradipta Chattopadhyay|1117|M W 3 4||
+CHE F312|Chemical Engineering Laboratory I|- 3 3|P2|Jay Pandey|1117|T Th 7 8||
+CHE F313|Separation Processes II|3 - 3|L1|Somak Chatterjee|1223|T Th F 5|06/10 FN1|05/12 FN
+CHE F313|Separation Processes II|3 - 3|T1|Muddu Shashank Venkat|1231|M 1||
+CHE F314|Process Design Principles I|3 - 3|L1|Suresh Gupta|1223|T Th F 4|10/10 FN1|15/12 FN
+CHE F314|Process Design Principles I|3 - 3|T1|Aditya Singh|6114|F 10||
+CHE F411|Environmental Pollution Control|3 - 3|L1|Banasri Roy|1220|M W F 7|05/10 FN1|11/12 FN
+CHE F415|Molecular and Statistical Thermodynamics|3 - 3|L1|Mohit Garg|1203|M W 10 W 11|09/10 AN1|14/12 FN
+CHE F422|Petroleum Refining Technology|3 - 3|L1|Priya Christina Sande|1220|M W F 8|06/10 AN2|07/12 AN
+CHE F425|Environmental Management Systems|- - 3|L1|Smita Raghuvanshi|1222|M W 5 Th 10|07/10 FN1|08/12 FN
+CHE F497|Atomic and Molecular Simulation|- 3 3|L1|Sarbani Ghosh|1219|T Th F 3|10/10 AN1|16/12 FN
+CHEM F212|Organic Chemistry I|3 - 3|L1|Paritosh Shukla|6155|M W 4 T 10|05/10 AN1|03/12 FN
+CHEM F212|Organic Chemistry I|3 - 3|T1|Paritosh Shukla|6156|F 9||
+CHEM F213|Physical Chemistry II|3 - 3|L1|Avik Kumar Pati|6105|T Th F 2|08/10 AN1|12/12 FN
+CHEM F213|Physical Chemistry II|3 - 3|T1|Avik Kumar Pati|6155|W 9||
+CHEM F214|Inorganic Chemistry I|3 - 3|L1|Surojit Pande|6152|M W 5 Th 10|07/10 FN1|08/12 FN
+CHEM F214|Inorganic Chemistry I|3 - 3|T1|Surojit Pande|6164|M 9||
+CHEM F311|Organic Chemistry III|3 - 3|L1|Anil Kumar|6105|M W F 10|09/10 AN1|14/12 FN
+CHEM F311|Organic Chemistry III|3 - 3|T1|Anil Kumar|1203|Th 9||
+CHEM F312|Physical Chemistry IV|3 - 3|L1|Shamik Chakraborty|6101|T Th F 6|06/10 FN2|05/12 AN
+CHEM F312|Physical Chemistry IV|3 - 3|T1|Shamik Chakraborty|6105|Th 1||
+CHEM F313|Instrumental Methods of Analysis|3 1 4|L1|Ajay Kumar Sah|1203|T Th F 4|10/10 FN1|15/12 FN
+CHEM F313|Instrumental Methods of Analysis|3 1 4|T1|Ajay Kumar Sah|6164|T 9||
+CHEM F313|Instrumental Methods of Analysis|3 1 4|P1|Ajay Kumar Sah|3155|M 1 2 3||
+CHEM F313|Instrumental Methods of Analysis|3 1 4|P2|Mrinmoyee Basu|3155|W 1 2 3||
+CHEM F320|Introductory Computational Chemistry Laboratory|- 4 2|P1|Prashant Uday Manohar|3163|M W 7 8||
+CHEM F330|Photophysical Chemistry|3 1 4|L1|Inamur Rahaman Laskar|6160|M W 5 Th 10|07/10 FN1|08/12 FN
+CHEM F333|Chemistry of Materials|3 - 3|L1|Madhushree Sarkar|1227|M W F 9|09/10 FN1|13/12 FN
+CHEM F335|Organic Chemistry and Drug Design|3 - 3|L1|Dalip Kumar|6161|M W 4 T 10|05/10 AN1|03/12 FN
+CHEM F337|Green Chemistry and Catalysis|3 - 3|L1|Partha Sarathi Addy|6104|M W F 7|05/10 FN1|11/12 FN
+CS F213|Object Oriented Programming|3 1 4|L1|Pratik Narang|6109|T Th F 3|10/10 AN1|16/12 FN
+CS F213|Object Oriented Programming|3 1 4|P1|Anukriti Pandey|6016|M 1 2||
+CS F213|Object Oriented Programming|3 1 4|P4|Pratik Narang|6117|T 7 8||
+CS F213|Object Oriented Programming|3 1 4|P6|Shreya Gupta|6016|Th 7 8||
+CS F213|Object Oriented Programming|3 1 4|P7|Subhajit Roy|6017|W 1 2||
+CS F213|Object Oriented Programming|3 1 4|P9|Subhajit Roy|6119|W 10 11||
+CS F214|Logic in Computer Science|3 - 3|L1|Jagat Sesh Challa|6163|T Th F 2|08/10 AN1|12/12 FN
+CS F214|Logic in Computer Science|3 - 3|T1|Tulika Tewari|6108|F 1||
+CS F214|Logic in Computer Science|3 - 3|T4|Kamran Ahmad Abbasi|6103|W 9||
+CS F222|Discrete Structures for Computer Science|3 - 3|L1|L Rajya Lakshmi|6163|M W 4 T 10|05/10 AN1|03/12 FN
+CS F222|Discrete Structures for Computer Science|3 - 3|T1|Prashant Umrao|6103|F 1||
+CS F222|Discrete Structures for Computer Science|3 - 3|T4|Prashant Umrao|6107|M 1||
+CS F301|Principles of Programming Languages|2 - 2|L1|Amit Dua|6163|M W 2|08/10 FN1|01/12 FN
+CS F301|Principles of Programming Languages|2 - 2|T1|Amit Dua|6104|T 9||
+CS F301|Principles of Programming Languages|2 - 2|T4|Rudresh Pillai|6103|Th 1||
+CS F303|Computer Networks|3 1 4|L1|Virendra Singh Shekhawat|6103|T 8 W 11 S 5|08/10 AN1|12/12 FN
+CS F303|Computer Networks|3 1 4|P1|Virendra Singh Shekhawat|6013|F 1 2||
+CS F317|Reinforcement Learning|3 - 3|L1|Prashant Trivedi|6157|M W 10 F 11|09/10 AN1|14/12 FN
+CS F320|Foundations of Data Science|3 - 3|L1|Navneet Goyal|6102|M W F 9|09/10 FN1|13/12 FN
+CS F320|Foundations of Data Science|3 - 3|P1|Soumya R Saju|6017|S 1 2||
+CS F320|Foundations of Data Science|3 - 3|P2|Soumya R Saju|6019|S 8 9||
+CS F342|Computer Architecture|3 1 4|L1|Virendra Singh Shekhawat|6163|M W 3 Th 9|07/10 AN1|10/12 FN
+CS F342|Computer Architecture|3 1 4|P1|Virendra Singh Shekhawat|6017|T 1 2||
+CS F342|Computer Architecture|3 1 4|P4|Aniket Upadhyay|6013|T 7 8||
+CS F342|Computer Architecture|3 1 4|P5|Niharika Shekhawat|6013|Th 1 2||
+CS F342|Computer Architecture|3 1 4|P7|Aniket Upadhyay|6013|Th 7 8||
+CS F351|Theory of Computation|3 - 3|L1|Vishal Gupta|6163|T Th F 4|10/10 FN1|15/12 FN
+CS F351|Theory of Computation|3 - 3|T1|Nidhi Agrawal|6108|M 1||
+CS F351|Theory of Computation|3 - 3|T4|Nidhi Agrawal|6108|W 1||
+CS F363|Compiler Construction|2 1 3|L1|Shashank Gupta|1234|M T F 1||30/11 FN
+CS F372|Operating Systems|3 - 3|L1|Avinash Gautam|6109|T Th F 5|06/10 FN1|05/12 FN
+CS F372|Operating Systems|3 - 3|T1|Avinash Gautam|6103|M 1||
+CS F372|Operating Systems|3 - 3|T3|Yashvardhan Sharma|6103|W 1||
+CS F407|Artificial Intelligence|3 - 3|L1|Gopal Singh Phartiyal|6101|M W F 7|05/10 FN1|11/12 FN
+CS F415|Data Mining|3 - 3|L1|Yashvardhan Sharma|6101|M W F 10|09/10 AN1|14/12 FN
+CS F415|Data Mining|3 - 3|P1|Anubhav Pandey|6019|W 1 2||
+CS F425|Deep Learning|3 - 3|L1|Bharat Richhariya|6101|M W 5 Th 10|07/10 FN1|08/12 FN
+CS F425|Deep Learning|3 - 3|P1|Ghufran Alam Siddiqui|6117|F 1 2||
+CS F425|Deep Learning|3 - 3|P2|Ghufran Alam Siddiqui|6018|S 10 11||
+CS F429|Natural Language Processing|3 - 3|L1|Poonam Goyal|6102|M W 4 T 10|05/10 AN1|03/12 FN
+CS F429|Natural Language Processing|3 - 3|P1|Yadav Sunil Kailash|6013|S 1 2||
+CS F446|Data Storage Technologies and Networks|3 - 3|L1|Janardan Prasad Misra|6103|M W 5 Th 10|07/10 FN1|08/12 FN
+CS F469|Information Retrieval|3 - 3|L1|Rakhi Agrawal|6105|M W F 8|06/10 AN1|07/12 FN
+ECE F314|Electromagnetic Fields and Microwave Engineering|3 - 3|L1|Pankaj Arora|1219|M W F 10|09/10 AN1|14/12 FN
+ECE F331|Microwave Engineering|- - 4|L1|Dinesh Rano|1231|M W F 10|09/10 AN1|14/12 FN
+ECE F331|Microwave Engineering|- - 4|T1|Praveen Kumar A.V.|1219|Th 7||
+ECE F331|Microwave Engineering|- - 4|P1|Abhishek Karwa||S 3 4||
+ECE F331|Microwave Engineering|- - 4|P2|Abhishek Karwa||F 1 2||
+ECE F331|Microwave Engineering|- - 4|P3|Pradeep Verma||T 7 8||
+ECON F211|Principles of Economics|3 - 3|L1|Geetilaxmi Mohapatra|6151|T Th F 3|10/10 AN1|16/12 FN
+ECON F211|Principles of Economics|3 - 3|T1|Geetilaxmi Mohapatra|6151|W 9||
+ECON F212|Fundamentals of Finance and Accounting|3 - 3|L1|Krishna M|1201|M W 4 T 10|05/10 FN2|11/12 AN
+ECON F212|Fundamentals of Finance and Accounting|3 - 3|L2|Krishna M|1223|M W F 7||
+ECON F213|Mathematical and Statistical Methods|3 - 3|L1|Rahul Arora|6151|T Th F 2|08/10 AN1|12/12 FN
+ECON F213|Mathematical and Statistical Methods|3 - 3|T1|Rahul Arora|6151|T 8||
+ECON F214|Economic Environment of Business|3 - 3|L1|Suruchi Shrimali|6151|M W 5 Th 10|07/10 FN1|08/12 FN
+ECON F214|Economic Environment of Business|3 - 3|T1|Suruchi Shrimali|6151|F 9||
+ECON F311|International Economics|3 - 3|L1|Geetilaxmi Mohapatra|6155|M W 2 T 9|08/10 FN1|01/12 FN
+ECON F311|International Economics|3 - 3|T1|Geetilaxmi Mohapatra|6156|F 5||
+ECON F312|Money, Banking and Financial Markets|3 - 3|L1|Arun Kumar Giri|6102|M W F 10|09/10 AN1|14/12 FN
+ECON F312|Money, Banking and Financial Markets|3 - 3|T1|Arun Kumar Giri|1201|Th 9||
+ECON F313|Issues in Economic Development|3 - 3|L1|Balakrushna Padhi|6105|T Th F 4|06/10 FN2|05/12 AN
+ECON F313|Issues in Economic Development|3 - 3|T1|Balakrushna Padhi|6151|Th 1||
+ECON F315|Financial Management|3 - 3|L1|Rajan Pandey|6163|T Th F 3|10/10 AN1|16/12 FN
+ECON F354|Derivatives and Risk Management|3 - 3|L1|Aditya Sharma|6109|M W F 8|06/10 AN1|07/12 FN
+ECON F355|Business Analysis and Valuation|3 - 3|L1|Aprajita Pandey|6109|M W F 9|09/10 FN1|13/12 FN
+ECON F412|Security Analysis and Portfolio Management|3 - 3|L1|Arya Kumar|6109|M W F 7|05/10 FN1|11/12 FN
+ECON F413|Financial Engineering|3 - 3|L1|Aditya Sharma|6158|T Th F 6|08/10 AN2|12/12 AN
+ECON F414|Creating and Leading Entrepreneurial Organizations|3 - 3|L1|Jyoti|6156|T Th F 2|08/10 AN1|12/12 FN
+ECON F415|New Venture Creation|3 - 3|L1|Jyoti|5103|Th 11 12||
+ECON F417|Risk Management and Insurance|3 - 3|L1|Muralidhar Rao N V|6157|M W 4 T 10|05/10 AN1|03/12 FN
+FIN F414|Financial Risk Analytics and Management|3 - 3|L1|Byomakesh Debata|6101|M W F 8|06/10 AN1|07/12 FN
+EEE F211|Electrical Machines|3 1 4|L1|Hari Om Bansal|5105|M W 5 Th 10|10/10 AN1|16/12 FN
+EEE F211|Electrical Machines|3 1 4|T1|Hari Om Bansal|1226|W 9||
+EEE F211|Electrical Machines|3 1 4|P1|Ankiet Saxena|2119|F 7 8||
+EEE F211|Electrical Machines|3 1 4|P2|Vikrant Singh|2119|T 4 5||
+EEE F211|Electrical Machines|3 1 4|P3|Shubham Tiwary|2119|T 7 8||
+EEE F211|Electrical Machines|3 1 4|P4|Shivangi Kaushik|2119|W 7 8||
+EEE F211|Electrical Machines|3 1 4|P5|Ujjwala Rai|2119|Th 4 5||
+EEE F211|Electrical Machines|3 1 4|P6|Manmahendra Singh Daksh|2119|Th 7 8||
+EEE F211|Electrical Machines|3 1 4|P7|Vikrant Singh|2119|W 1 2||
+EEE F212|Electromagnetic Theory|3 - 3|L1|Praveen Kumar A.V.|5101|T Th F 2|08/10 AN1|12/12 FN
+EEE F212|Electromagnetic Theory|3 - 3|T1|Praveen Kumar A.V.|6151|M 9||
+EEE F214|Electronic Devices|3 - 3|L1|Navneet Gupta|5101|M W 4 T 10|05/10 AN1|03/12 FN
+EEE F214|Electronic Devices|3 - 3|T1|Sandeep Joshi|1204|F 1||
+EEE F215|Digital Design|3 1 4|L1|Sai Sesha Chalapathi Ganti|5102|M W 5 Th 10|07/10 FN2|08/12 AN
+EEE F215|Digital Design|3 1 4|L2|Saurabh Gandhi|5106|T Th F 3||
+EEE F215|Digital Design|3 1 4|T1|Saurabh Gandhi|6107|F 9||
+EEE F215|Digital Design|3 1 4|T7|Pranjal Vyas|6105|T 1||
+EEE F215|Digital Design|3 1 4|P1|Shreya Chandravanshi|2241|F 7 8||
+EEE F215|Digital Design|3 1 4|P2|Balamurugan P|2241|F 9 10||
+EEE F215|Digital Design|3 1 4|P3|Suvrojyoti Biswas|2241|M 1 2||
+EEE F215|Digital Design|3 1 4|P4|Nilesh Jaiswal|2241|M 7 8||
+EEE F215|Digital Design|3 1 4|P5|Aniket Kumar|2241|M 9 10||
+EEE F215|Digital Design|3 1 4|P6|Nimish Kumar|2241|T 4 5||
+EEE F215|Digital Design|3 1 4|P7|Rohit Kumar|2241|T 7 8||
+EEE F215|Digital Design|3 1 4|P8|Harshita Goyal|2241|Th 4 5||
+EEE F215|Digital Design|3 1 4|P9|Nimish Kumar|2241|Th 7 8||
+EEE F215|Digital Design|3 1 4|P10|Parmod|2241|W 1 2||
+EEE F215|Digital Design|3 1 4|P11|Raman|2241|W 9 10||
+EEE F244|Microelectronic Circuits|3 - 3|L1|Anu Gupta|1205|M W F 10|09/10 AN2|14/12 AN
+EEE F311|Communication Systems|3 1 4|L1|Syed Mohammad Zafaruddin|5105|T Th F 5|06/10 FN1|05/12 FN
+EEE F311|Communication Systems|3 1 4|T1|Syed Mohammad Zafaruddin|1234|W 2||
+EEE F311|Communication Systems|3 1 4|P1|Ananya Garg|6119|M 4 5||
+EEE F311|Communication Systems|3 1 4|P2|Rayees Ahmad Wani|6119|M 1 2||
+EEE F311|Communication Systems|3 1 4|P4|Tejas Sharma|6119|S 1 2||
+EEE F311|Communication Systems|3 1 4|P5|Zarna Dinesh Solanki|6119|T 1 2||
+EEE F313|Analog and Digital VLSI Design|3 - 3|L1|Anu Gupta|1233|T Th F 4|10/10 FN1|15/12 FN
+EEE F313|Analog and Digital VLSI Design|3 - 3|T1|Govind Prasad|1219|W 1||
+EEE F314|FPGA Based System Design|1 2 3|L1|Govind Prasad|1219|Th 8|09/10 AN2|14/12 AN
+EEE F314|FPGA Based System Design|1 2 3|P1|Laxmi||M W 7 8||
+EEE F314|FPGA Based System Design|1 2 3|P2|Divya Vyas||Th 6 7 S 1 2||
+EEE F346|Data Communication and Networks|2 - 2|L1|Rahul Singhal|1204|T Th 8 W 11|06/10 AN2|07/12 AN
+EEE F411|Internet of Things|3 1 4|L1|Vinay Chamola|1204|M W 5 Th 10|07/10 FN1|08/12 FN
+EEE F411|Internet of Things|3 1 4|P1|Manvendra Singh Yadav|6117|S 3 4||
+EEE F411|Internet of Things|3 1 4|P2|Manvendra Singh Yadav|6117|Th 7 8||
+EEE F422|Modern Control Systems|3 - 3|L1|Dheerendra Singh|1232|M W 5 Th 10|07/10 FN1|08/12 FN
+EEE F426|Fibre Optics and Optoelectronics|3 - 3|L1|V K Chaubey|1203|M W F 8|06/10 AN1|07/12 FN
+EEE F434|Digital Signal Processing|3 1 4|L1|Sandeep Joshi|1227|M W 3 Th 9|07/10 AN1|10/12 FN
+EEE F434|Digital Signal Processing|3 1 4|T1|Sandeep Joshi|1223|Th 1||
+EEE F434|Digital Signal Processing|3 1 4|P1|Aniket Kumar|6016|T 1 2||
+EEE F434|Digital Signal Processing|3 1 4|P2|Sudhir Kumar|6117|M 1 2||
+EEE F434|Digital Signal Processing|3 1 4|P3|Rahul Runthala|6116|T 7 8||
+EEE F435|Digital Image Processing|3 - 3|L1|Pawan Kamalkishor Ajmera|1201|M W F 7|05/10 FN1|11/12 FN
+EEE F437|Semiconductor Fabrication Technology|- - 4|L1|Pankaj Arora|1222|M W F 7|05/10 FN1|11/12 FN
+EEE F437|Semiconductor Fabrication Technology|- - 4|P1|Khichar Anita Omprakash||T 7 8||
+EEE F472|Satellite Communication|3 - 3|L1|Sainath Bitragunta|1203|M W F 9|09/10 FN1|13/12 FN
+GS F211|Modern Political Concepts|3 - 3|L1|Veena R|6153|M W 3 Th 9|07/10 AN1|10/12 FN
+GS F212|Environment, Development and Climate Change|3 - 3|L1|Sailaja Nandigama|6154|T Th F 4|10/10 FN1|15/12 FN
+GS F213|Development Theories|3 - 3|L1|Sailaja Nandigama|6108|M W F 8|06/10 AN1|07/12 FN
+GS F221|Business Communication|3 - 3|L1|Sushila Shekhawat|6155|T Th F 4|10/10 FN1|15/12 FN
+GS F222|Language Lab Practice|- 3 3|P1|Chintalapalli Vijayakumar|6169|T Th 7 8||
+GS F223|Introduction to Mass Communication|3 - 3|L1|Sushila Shekhawat|6151|M W 2 T 9|08/10 FN1|01/12 FN
+GS F224|Print and Audio-Visual Advertisement|2 1 3|L1|Sangeeta Sharma|6151|M W 3 Th 9|07/10 AN1|10/12 FN
+GS F232|Introductory Psychology|3 - 3|L1|Tanu Shukla|6102|M W 3 Th 9|07/10 AN1|10/12 FN
+GS F233|Public Policy|3 - 3|L1|Natasha Hazarika|6152|M W 2 T 9|08/10 FN1|01/12 FN
+GS F241|Creative Writing|2 1 3|L1|Devika|6152|T Th F 5|06/10 FN1|05/12 FN
+GS F243|Current Affairs|3 - 3|L1|Sanjiv Kumar Choudhary|6156|M W 3 Th 9|07/10 AN1|10/12 FN
+GS F245|Effective Public Speaking|2 1 3|L1|Pushp Lata|6151|M W F 8|06/10 AN1|07/12 FN
+GS F311|Introduction to Conflict Management|3 - 3|L1|Madhurima Das|6153|T Th F 4|10/10 FN1|15/12 FN
+GS F312|Applied Philosophy|3 - 3|L1|Rasleen Kour|6155|T Th F 5|06/10 FN1|05/12 FN
+GS F313|Marxian Thoughts|3 - 3|L1|Paul Mathew|6102|T Th F 5|06/10 FN1|05/12 FN
+GS F321|Mass Media Content and Design|2 1 3|L1|Virendra Singh Nirban|6151|T 4|10/10 FN1|15/12 FN
+GS F321|Mass Media Content and Design|2 1 3|P1|Virendra Singh Nirban|6013|Th 4 5||
+GS F322|Critical Analysis of Literature and Cinema|3 - 3|L1|Prateek|6162|M W 2 T 9|08/10 FN1|01/12 FN
+GS F331|Techniques in Social Research|3 - 3|L1|Tanu Shukla|6102|T Th F 4|10/10 FN1|15/12 FN
+GS F342|Computer Mediated Communication|3 - 3|L1|Virendra Singh Nirban|6101|M W 3 Th 9|07/10 AN1|10/12 FN
+GS F344|Copywriting|2 - 2|L1|Gajendra Singh Chauhan|6151|M W 10|09/10 AN1|14/12 FN
+HSS F221|Readings from Drama|3 - 3|L1|Prateek|6156|M W F 8|06/10 AN1|07/12 FN
+HSS F222|Linguistics|3 - 3|L1|Sanjiv Kumar Choudhary|6164|M W F 8|06/10 AN1|07/12 FN
+HSS F223|Appreciation of Indian Music|3 - 3|L1|Hricha Rashmi||M W F 7|05/10 FN1|11/12 FN
+HSS F227|Cross Cultural Skills|3 - 3|L1|Pushp Lata|6156|T Th F 4|10/10 FN1|15/12 FN
+HSS F235|Introductory Philosophy|3 - 3|L1|Anupam Yadav|1202|T Th F 4|10/10 FN1|15/12 FN
+HSS F316|Popular Literature and Culture of South Asia|3 - 3|L1|Shriya Raina|6152|T Th F 2|08/10 AN1|12/12 FN
+HSS F323|Organizational Psychology|3 - 3|L1|Rajneesh Choubisa|6109|T Th F 4|10/10 FN1|15/12 FN
+HSS F324|Science Fiction|- - 3|L1|Susan Haris|6159|M W 3 Th 9|07/10 AN1|10/12 FN
+HSS F328|Human Resource Development|3 - 3|L1|Rajneesh Choubisa|6156|M W F 7|05/10 FN1|11/12 FN
+HSS F329|Musicology: An Introduction|3 - 3|L1|Hricha Rashmi||T Th F 4|10/10 FN1|15/12 FN
+HSS F332|Cinematic Art|- - 3|L1|Paul Mathew|6155|M W F 8|06/10 AN1|07/12 FN
+HSS F334|Srimad Bhagavad Gita|3 - 3|L1|Vinay Chamola|5106|T Th F 5|06/10 FN1|05/12 FN
+HSS F334|Srimad Bhagavad Gita|3 - 3|L2|Pratik Narang|6103|M W F 8||
+HSS F343|Professional Ethics|3 - 3|L1|Anupam Yadav|6164|M W F 7|05/10 FN1|11/12 FN
+HSS F346|International Relations|3 - 3|L1|Veena R|6102|M W F 8|06/10 AN1|07/12 FN
+HSS F349|Ecocriticism|3 - 3|L1|Susan Haris|6102|M W F 7|05/10 FN1|11/12 FN
+INSTR F311|Electronic Instruments and Instrumentation Technology|3 1 4|L1|Yenuganti Sujan|1205|M W 2 T 9|08/10 FN1|01/12 FN
+INSTR F311|Electronic Instruments and Instrumentation Technology|3 1 4|P1|Nimisha Bharti|2139|T 7 8||
+INSTR F311|Electronic Instruments and Instrumentation Technology|3 1 4|P2|Kadam Aparajita|2139|Th 7 8||
+INSTR F311|Electronic Instruments and Instrumentation Technology|3 1 4|P3|Kadam Aparajita|2139|F 1 2||
+INSTR F312|Transducers and Measurement Systems|3 - 3|L1|Karunesh K R Gupta|1205|T Th F 5|06/10 FN1|05/12 FN
+INSTR F312|Transducers and Measurement Systems|3 - 3|T1|Karunesh K R Gupta|1219|T 1||
+MATH F211|Mathematics III|3 - 3|L1|Ankan Pal|6156|M W 2 T 9|08/10 FN2|01/12 AN
+MATH F211|Mathematics III|3 - 3|L3|Chandra Shekhar|6105|M W 3 Th 9||
+MATH F211|Mathematics III|3 - 3|L5|Ashish Tiwari|1202|M W F 7||
+MATH F211|Mathematics III|3 - 3|L7|Shailesh Trivedi|1204|M W F 8||
+MATH F211|Mathematics III|3 - 3|L9|Krishnendra Shekhawat|1204|T Th F 4||
+MATH F211|Mathematics III|3 - 3|L11|Vaidya Rishikesh D|1202|T Th F 5||
+MATH F211|Mathematics III|3 - 3|T1|Ankan Pal|6151|T 1||
+MATH F211|Mathematics III|3 - 3|T7|Shailesh Trivedi|6152|Th 1||
+MATH F212|Optimization|3 - 3|L1|Rajesh Kumar|6163|M W F 7|08/10 AN2|12/12 AN
+MATH F212|Optimization|3 - 3|L2|Shivi Agarwal|6109|T Th F 2||
+MATH F212|Optimization|3 - 3|T1|Shivi Agarwal|6163|M 9||
+MATH F212|Optimization|3 - 3|T2|Rajesh Kumar|6163|Th 7||
+MATH F213|Discrete Mathematics|3 - 3|L1|Divyum Sharma|6107|M W 3 Th 9|05/10 AN2|03/12 AN
+MATH F213|Discrete Mathematics|3 - 3|L2|Trilok Mathur|6109|M W 4 T 10||
+MATH F213|Discrete Mathematics|3 - 3|T1|Divyum Sharma|6163|F 1||
+MATH F213|Discrete Mathematics|3 - 3|T2|Trilok Mathur|6163|T 7||
+MATH F214|Elementary Real Analysis|3 - 3|L1|Sangita Yadav|6156|M W 5 Th 10|07/10 FN1|08/12 FN
+MATH F214|Elementary Real Analysis|3 - 3|T1|Sangita Yadav|6164|F 9||
+MATH F215|Algebra I|3 - 3|L1|Rahul Kumar|6158|M W 2 T 9|10/10 AN2|16/12 AN
+MATH F215|Algebra I|3 - 3|L2|Rijubrata Kundu|6159|T Th F 3||
+MATH F215|Algebra I|3 - 3|T1|Rahul Kumar|6105|F 1||
+MATH F215|Algebra I|3 - 3|T2|Rahul Kumar|6158|W 9||
+MATH F311|Introduction to Topology|3 - 3|L1|Shuchita Goyal|6101|T Th F 4|10/10 FN1|15/12 FN
+MATH F311|Introduction to Topology|3 - 3|T1|Shuchita Goyal|6102|Th 1||
+MATH F312|Ordinary Differential Equations|3 - 3|L1|Balram Dubey|6152|M W 3 Th 9|07/10 AN1|10/12 FN
+MATH F312|Ordinary Differential Equations|3 - 3|T1|Balram Dubey|6163|T 9||
+MATH F313|Numerical Analysis|3 - 3|L1|Devendra Kumar|6101|T Th F 5|06/10 FN2|05/12 AN
+MATH F313|Numerical Analysis|3 - 3|T1|Devendra Kumar|6151|W 1||
+MATH F421|Combinatorial Mathematics|3 - 3|L1|Krishnendra Shekhawat|6154|M W F 8|06/10 AN1|07/12 FN
+MATH F428|Time Series Analysis and Forecasting|3 1 4|L1|Sumanta Pasari|6157|T Th F 3|10/10 AN1|16/12 FN
+MATH F428|Time Series Analysis and Forecasting|3 1 4|P1|Ravi Kumar|6162|Th 7||
+MATH F428|Time Series Analysis and Forecasting|3 1 4|P2|Sonu Devi|6162|T 7||
+MATH F432|Applied Statistical Methods|3 - 3|L1|Sumanta Pasari|6154|M W 5 Th 10|07/10 FN1|08/12 FN
+MATH F444|Numerical Solutions of ODE|3 - 3|L1|Anirudh Singh Rana|6153|T Th F 2|08/10 AN1|12/12 FN
+ME F211|Mechanics of Solids|3 - 3|L1|Sharad Shrivastava|1223|T Th F 3|10/10 AN1|16/12 FN
+ME F211|Mechanics of Solids|3 - 3|T1|Sachin Ulhasrao Belgamwar|1222|W 9||
+ME F212|Fluid Mechanics|3 - 3|L1|Shyam Sunder Yadav|1203|M W 4 T 10|05/10 AN1|03/12 FN
+ME F212|Fluid Mechanics|3 - 3|T1|Shyam Sunder Yadav|1219|F 1||
+ME F216|Materials Science and Engineering|2 1 3|L1|Sachin Ulhasrao Belgamwar|1223|T Th 2|08/10 AN1|12/12 FN
+ME F216|Materials Science and Engineering|2 1 3|T1|Sachin Ulhasrao Belgamwar|1219|F 9||
+ME F216|Materials Science and Engineering|2 1 3|P1|Yash Pratap Singh|2104|M 1 2||
+ME F216|Materials Science and Engineering|2 1 3|P2|Saket Singh|2104|T 7 8||
+ME F216|Materials Science and Engineering|2 1 3|P3|Riya Sharma|2104|Th 7 8||
+ME F216|Materials Science and Engineering|2 1 3|P4|Anuj Anil Deshpande|2104|W 1 2||
+ME F217|Applied Thermodynamics|3 1 4|L1|Suvanjan Bhattacharyya|1203|M W 5 Th 10|07/10 FN1|08/12 FN
+ME F217|Applied Thermodynamics|3 1 4|T1|C Ranganayakulu|1219|M 9||
+ME F217|Applied Thermodynamics|3 1 4|P1|Pawan Kumar|2123|M 1 2||
+ME F217|Applied Thermodynamics|3 1 4|P2|Naveen Kumar Sain|2123|M 7 8||
+ME F217|Applied Thermodynamics|3 1 4|P3|Dannana Sri Harsha|2123|T 7 8||
+ME F217|Applied Thermodynamics|3 1 4|P4|Manisha|2123|W 1 2||
+ME F217|Applied Thermodynamics|3 1 4|P5|Suvanjan Bhattacharyya|2123|S 1 2||
+ME F314|Design of Machine Elements|3 - 3|L1|Mani Sankar Dasgupta|5101|T Th F 5|06/10 FN1|05/12 FN
+ME F314|Design of Machine Elements|3 - 3|T1|Amit Kumar|1227|M 1||
+ME F315|Advanced Manufacturing Processes|2 1 3|L1|Tufan Chandra Bera|1201|T Th 4|10/10 FN1|15/12 FN
+ME F315|Advanced Manufacturing Processes|2 1 3|T1|Amit Kumar|1201|W 1||
+ME F315|Advanced Manufacturing Processes|2 1 3|P1|Pardeep Kumar|7101|T 7 8||
+ME F315|Advanced Manufacturing Processes|2 1 3|P2|Aashutosh Kumar|7101|Th 7 8||
+ME F315|Advanced Manufacturing Processes|2 1 3|P3|Pradeep Shukla|7101|F 3 4||
+ME F315|Advanced Manufacturing Processes|2 1 3|P4|Swastik Kulkarni|7101|F 1 2||
+ME F316|Manufacturing Management|2 - 2|L1|Girish Kant Garg|5106|M W 2|08/10 FN1|01/12 FN
+ME F316|Manufacturing Management|2 - 2|T1|Abhishek Tandey|1202|T 1||
+ME F317|Engines, Motors and Mobility|2 - 2|L1|A R Harikrishnan|1201|M W 3|07/10 AN1|10/12 FN
+ME F317|Engines, Motors and Mobility|2 - 2|T1|C Ranganayakulu|1219|T 9||
+ME F321|Data Mining in Mechanical Sciences|2 1 3|L1|Madhurjya Dev Choudhury|1231|M W 4|05/10 AN1|03/12 FN
+ME F321|Data Mining in Mechanical Sciences|2 1 3|P1|Archie Sharma|6118|T 10 11||
+ME F323|Energy Storage Technologies|3 - 3|L1|Srinibas Tripathy|1205|M W F 7|05/10 FN1|11/12 FN
+ME F340|Introduction to Sports Engineering|3 - 3|L1|Mani Sankar Dasgupta|1202|M W F 9|09/10 FN1|13/12 FN
+ME F415|Gas Dynamics|3 - 3|L1|Biswadip Shome|1231|M W F 7|05/10 FN1|11/12 FN
+ME F423|Microfluidics and Its Applications|- - 3|L1|A R Harikrishnan|1203|M W F 7|05/10 FN1|11/12 FN
+ME F427|Continuum Mechanics|3 1 4|L1|Amit Rajnarayan Singh|6153|M W F 8|06/10 AN1|07/12 FN
+ME F428|Smart Materials|3 1 4|L1|Hemant Sharma|1205|M W F 8|06/10 AN1|07/12 FN
+ME F443|Quality Control, Assurance and Reliability|3 - 3|L1|Tribeni Roy|1205|T Th F 2|08/10 AN1|12/12 FN
+ME F461|Refrigeration and Air Conditioning|3 - 3|L1|Manoj Kumar Soni|1231|T Th F 2|08/10 AN1|12/12 FN
+MF F217|Machine Drawing|- 2 2|P1|Amit Rajnarayan Singh|6114|Th 7 8 F 1 2||
+MF F218|Transport Phenomena in Manufacturing|3 1 4|L1|Aneesh A M|1226|T Th 10 W 5|07/10 FN1|08/12 FN
+MF F218|Transport Phenomena in Manufacturing|3 1 4|T1|Aneesh A M|1226|W 4||
+MF F218|Transport Phenomena in Manufacturing|3 1 4|P1|Sourabh Jain|2123|M 4 5||
+MF F315|Automation and Control|3 1 4|L1|Prateek Kala|1219|T Th F 4|10/10 FN1|15/12 FN
+MF F315|Automation and Control|3 1 4|T1|Prateek Kala|1201|T 1||
+MF F315|Automation and Control|3 1 4|P1|R Vignesh|2143|Th 7 8||
+MF F315|Automation and Control|3 1 4|P2|Yash Raj Singh|2143|F 1 2||
+MF F316|Machining and Machine Tools|3 1 4|L1|Tribeni Roy|1219|M W 3 Th 9|07/10 AN1|10/12 FN
+MF F316|Machining and Machine Tools|3 1 4|P1|Astha Pujara|7102|T 7 8||
+MF F316|Machining and Machine Tools|3 1 4|P2|Astha Pujara|7102|W 1 2||
+MF F418|Lean Manufacturing|3 - 3|L1|Abhijeet Keshaorao Digalwar|1231|T Th F 3|10/10 AN1|16/12 FN
+MF F422|Supply Chain Modelling and Empirical Analysis|3 1 4|L1|Srikanta Routroy|1231|M W 5 Th 10|07/10 FN2|08/12 AN
+PHA F211|Pharmaceutical Analysis|2 1 3|L1|Sandeep Sundriyal|6159|M W 4|05/10 AN1|03/12 FN
+PHA F211|Pharmaceutical Analysis|2 1 3|T1|Sandeep Sundriyal|6160|T 10||
+PHA F211|Pharmaceutical Analysis|2 1 3|P1|Ankita Kumari|3149|S 4 5||
+PHA F211|Pharmaceutical Analysis|2 1 3|P2|Ankita Kumari|3149|Th 7 8||
+PHA F242|Biological Chemistry|2 1 3|L1|Richa Shrivastava|6158|M W 5|07/10 FN1|08/12 FN
+PHA F242|Biological Chemistry|2 1 3|T1|Richa Shrivastava|6158|Th 10||
+PHA F242|Biological Chemistry|2 1 3|P1|Simranjeet Walia|3149|S 1 2||
+PHA F242|Biological Chemistry|2 1 3|P2|Aditi Pandey|3149|W 1 2||
+PHA F311|Pharmacology I|2 1 3|L1|Rajeev Taliyan|6158|M W 3|07/10 AN1|10/12 FN
+PHA F311|Pharmacology I|2 1 3|T1|Rajeev Taliyan|6159|T 10||
+PHA F311|Pharmacology I|2 1 3|P1|Jayant Singh Bhardwaj|3124|S 1 2||
+PHA F311|Pharmacology I|2 1 3|P2|Jayant Singh Bhardwaj|3124|W 1 2||
+PHA F312|Medicinal Chemistry I|2 1 3|L1|R Mahesh|6160|T Th 4|08/10 FN1|01/12 FN
+PHA F312|Medicinal Chemistry I|2 1 3|T1|R Mahesh|6160|F 4||
+PHA F312|Medicinal Chemistry I|2 1 3|P1|Samarth Dwivedi|3150|T 7 8 9||
+PHA F312|Medicinal Chemistry I|2 1 3|P2|Samarth Dwivedi|3150|Th 7 8 9||
+PHA F313|Instrumental Methods of Analysis|3 1 4|L1|Jagpreet Singh Sidhu|6159|T Th 5|06/10 FN1|05/12 FN
+PHA F313|Instrumental Methods of Analysis|3 1 4|T1|Jagpreet Singh Sidhu|6159|F 5||
+PHA F313|Instrumental Methods of Analysis|3 1 4|P1|Sagar Joshi|3155|T 7 8 9||
+PHA F313|Instrumental Methods of Analysis|3 1 4|P2|Sagar Joshi|3155|Th 7 8 9||
+PHA F315|Pharmaceutical Formulations II|2 1 3|L1|Ankit Jain|6153|M W 10|10/10 FN1|15/12 FN
+PHA F315|Pharmaceutical Formulations II|2 1 3|T1|Ankit Jain|6153|F 10||
+PHA F315|Pharmaceutical Formulations II|2 1 3|P1|Sweta Acharya|3116|M 1 2||
+PHA F315|Pharmaceutical Formulations II|2 1 3|P2|Sweta Acharya|3116|W 1 2||
+PHA F342|Medicinal Chemistry II|2 1 3|L1|Jagpreet Singh Sidhu|6154|M W F 10|09/10 AN1|14/12 FN
+PHA F342|Medicinal Chemistry II|2 1 3|T1|Jagpreet Singh Sidhu|6161|Th 1||
+PHA F342|Medicinal Chemistry II|2 1 3|P1|Jagpreet Singh Sidhu|3150|S 3 4 5||
+PHA F413|Pharmaceutical Management and Quality Control|3 - 3|L1|Murali M Pandey|6104|T Th F 3|10/10 AN1|16/12 FN
+PHA F415|Pathophysiology|3 - 3|L1|Rajeev Taliyan|6161|T Th F 2|08/10 AN1|12/12 FN
+PHA F419|Herbal Drug Technology|3 - 3|L1|Atish Paul|6159|M W F 7|05/10 FN1|11/12 FN
+PHY F211|Classical Mechanics|3 1 4|L1|Biswanath Layek|6102|T Th F 2|08/10 AN1|12/12 FN
+PHY F211|Classical Mechanics|3 1 4|T1|Biswanath Layek|6156|M 9||
+PHY F212|Electromagnetic Theory I|3 - 3|L1|Sandipan Dutta|6155|M W 5 Th 10|09/10 AN2|14/12 AN
+PHY F212|Electromagnetic Theory I|3 - 3|L2|Rakesh Choubisa|6152|M W F 10||
+PHY F212|Electromagnetic Theory I|3 - 3|T1|Rakesh Choubisa|6151|F 1||
+PHY F213|Optics|3 - 3|L1|Niladri Sarkar|6152|M W 4 T 10|05/10 AN1|03/12 FN
+PHY F213|Optics|3 - 3|T1|Niladri Sarkar|6155|F 9||
+PHY F214|Electricity, Magnetism and Optics Laboratory|- 2 2|P1|Sajal Mukherjee||M W 1 2||
+PHY F214|Electricity, Magnetism and Optics Laboratory|- 2 2|P2|Debi Datt Pant||T Th 7 8||
+PHY F311|Quantum Mechanics II|3 - 3|L1|Arpan Das|6152|T Th F 4|10/10 FN1|15/12 FN
+PHY F311|Quantum Mechanics II|3 - 3|T1|Arpan Das|6102|T 9||
+PHY F312|Statistical Mechanics|3 - 3|L1|Tapomoy Guha Sarkar|6105|T Th F 5|06/10 FN1|05/12 FN
+PHY F312|Statistical Mechanics|3 - 3|T1|Tapomoy Guha Sarkar|6152|W 1||
+PHY F313|Computational Physics|3 - 3|L1|Tanmoy Mondal|6155|M W 3 Th 9|07/10 AN1|10/12 FN
+PHY F313|Computational Physics|3 - 3|T1|Tanmoy Mondal|6109|Th 1||
+PHY F318|Atoms and Photons|- - 3|L1|Amol Holkundkar|5105|M W F 9|09/10 FN1|13/12 FN
+PHY F413|Particle Physics|3 1 4|L1|Vaidya Rishikesh D|6153|M W F 9|09/10 FN1|13/12 FN
+PHY F416|Soft Condensed Matter Physics|3 1 4|L1|Navin Singh|1220|M W 5 Th 10|07/10 FN1|08/12 FN
+PHY F422|Group Theory and Applications|3 1 4|L1|Bhavesh Chauhan|6153|M W F 7|05/10 FN1|11/12 FN
+PHY F426|Physics of Semiconductor Devices|3 1 4|L1|V Manjuladevi|6162|T Th F 2|08/10 AN1|12/12 FN

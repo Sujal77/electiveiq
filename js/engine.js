@@ -1,6 +1,6 @@
 // ElectiveIQ recommendation engine. Pure functions on structured data: no AI, no network, no DOM.
 import { curveScore, pastScore } from './grading.js';
-import { CAREERS, FIELDS, MBA_FIELDS, PLAN_AS, WANTS, LEXICON, PRIORITIES, GRADES, TOPICS, SKILLS, STYLES, FACTORS } from './taxonomy.js';
+import { CAREERS, FIELDS, MBA_FIELDS, PLAN_AS, WANTS, USES, LEXICON, PRIORITIES, GRADES, TOPICS, SKILLS, STYLES, FACTORS } from './taxonomy.js';
 
 export const MIN_REPORTS = 5; // below this, student reports are shown but never affect a score
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -43,6 +43,14 @@ export function readWant(text) {
   for (const s of ['like', 'avoid']) for (const k in out[s]) out[s][k] = [...new Set(out[s][k])];
   return out;
 }
+/** The three blanks: "I want to learn", "I want to avoid" and "I am good at". Everything in the second is a refusal. */
+export function readBlanks(learn, avoid, good) {
+  const a = readWant(learn), n = readWant(String(avoid || '').replace(new RegExp(NOT, 'gi'), ' ')), g = readWant(good), merge = (x, y) => [...new Set([...x, ...y])];
+  for (const k in a.avoid) { a.avoid[k] = merge(a.avoid[k], merge(n.like[k], n.avoid[k])); a.like[k] = a.like[k].filter(x => !a.avoid[k].includes(x)); }
+  a.goal ||= n.goal || (/\b(heavy|tough|hard|difficult|stress|pressure)/i.test(avoid || '') ? 'light' : null);
+  a.good = merge(g.like.skills, Object.keys(USES).filter(s => USES[s].some(t => g.like.topics.includes(t))));
+  return a;
+}
 /** The readable names of one side of readWant. */
 export const wantNames = side => [...new Set([...side.topics.map(t => TOPICS[t]), ...side.skills.map(t => SKILLS[t]), ...side.styles.map(t => STYLES[t])].map(low))].filter((x, _, a) => !(x === 'essays and papers' && a.includes('writing')) && !(x === 'software' && a.includes('coding')));
 /** How a CGPA shifts the workload that suits a student: down when there is ground to make up, up when there is room. */
@@ -69,6 +77,11 @@ export function skillEvidence(p) {
 const OPEN_CORE = ['CS', 'ECON', 'MATH']; // other branches' core courses worth taking as open electives
 export function electiveType(c, code, db) {
   const b = db.branches[code]; if (!b || c.institute || b.preset.includes(c.no)) return null;
+  if (b.sem) { // a CDC of this branch in any semester, or the same subject under another code, is never an elective
+    const cdc = b.cdc ||= new Set(Object.values(b.sem).flat().flatMap(n => [n, ...(db.equal.find(g => g.includes(n)) || [])]));
+    if (cdc.has(c.no)) return null;
+  }
+  if (!c.tags.topics.length) return null;
   if (c.humanities) return 'HUEL';
   if (b.depts.some(d => db.dels?.[d]?.includes(c.no))) return 'DEL'; // another department's course on this branch's official list
   if (c.own && !b.depts.includes(c.dept)) return null; // written for one department's students
@@ -86,7 +99,7 @@ export function branchOf(text, db) {
 /** Prerequisites judged for one student. state: 'unlisted' | 'none' | 'met' | 'missing'.
  *  before = finished before this semester; now = taken this semester, which only satisfies a "~" (co-requisite). */
 export function prereqStatus(c, code, db, now = db.branches[code]?.preset || []) {
-  if (!c.prereq) return { state: 'unlisted', needs: [] };
+  if (!c.prereq) return { state: c.unread ? 'unread' : 'unlisted', needs: [] };
   if (!c.prereq.length) return { state: 'none', needs: [] };
   const b = db.branches[code], widen = a => new Set(a.flatMap(n => [n, ...(db.equal.find(g => g.includes(n)) || [])]));
   // A CDC the student removed counts as finished, except when Economics was only swapped with Management.
@@ -181,9 +194,9 @@ export function scoreCourse(c, p, reports, curves) {
   let sum = 0, tot = 0, all = 0;
   for (const k in w) { all += w[k]; if (f[k] != null) { sum += w[k] * f[k]; tot += w[k]; } }
   if (marks && f.grading == null) { sum += w.grading * .4; tot += w.grading; } // unknown grading is a small risk, never a plus
-  if (/ F4\d\d/.test(c.no) && !c.prereq?.length) watch.unshift('A 400-level course, usually taken later. No prerequisite is listed for it');
+  if (/ F4\d\d/.test(c.no) && !c.prereq?.length && !(p.year > 2)) watch.unshift('A 400-level course, usually taken later. No prerequisite is listed for it');
   why.sort((a, b) => w[b.f] * (f[b.f] || 0) - w[a.f] * (f[a.f] || 0));
-  const early = level > 3 ? (marks ? .14 : .06) : level > 2 && marks ? .05 : 0; // higher levels come later, and are a risk when marks matter most
+  const early = (p.year > 2 ? (level > 3 && marks ? .05 : 0) : level > 3 ? (marks ? .16 : p.year ? .12 : .06) : level > 2 && marks ? .05 : 0) + (c.unread && !c.humanities ? (p.year > 2 ? .05 : .12) : 0); // higher levels come later, and are a risk when marks matter most
   return { score: Math.round(100 * clamp((tot ? sum / tot : 0) - early)), factors: f, weights: w, coverage: all ? tot / all : 0, why, watch, load, grading: g };
 }
 
@@ -201,6 +214,72 @@ export function projectsFor(code, db, p) {
     return { c, s, rank: match + (own ? .12 : 0) - Math.max(0, hours - 6) * (marks ? .03 : .01) };
   }).sort((x, y) => y.rank - x.rank);
 }
+
+/* ---------- semesters and credits ---------- */
+export const SEMS = ['2-1', '2-2', '3-1', '3-2'];
+export const isOdd = sem => sem.endsWith('1');
+/** The same data seen from one semester: that semester's CDCs, and everything before it as finished. */
+export function atSem(db, sem) {
+  const have = new Set(db.courses.map(c => c.no)), i = SEMS.indexOf(sem);
+  return { ...db, sem, branches: Object.fromEntries(Object.entries(db.branches).map(([k, b]) => [k, { ...b, cdc: undefined, preset: b.sem[sem].filter(n => have.has(n)), untimed: b.sem[sem].filter(n => !have.has(n)), before: SEMS.slice(0, i).flatMap(s => b.sem[s]) }])) };
+}
+export const LIMIT = 25; // units a semester
+/** Electives a semester on the official charts, 2-1 to 4-1. Nearly the same for every branch. */
+const CHART = [1, 1, 3, 3, 4];
+const PS = 20; // Practice School II. A thesis is 16.
+/** What is left in the degree from the start of `sem`. did = elective courses already finished, {h, d, o}. Electives are counted at 3 credits. */
+export function creditPlan(b, db, sem, did = {}) {
+  const sum = a => a.reduce((n, x) => n + (db.units[x] || 0), 0), i = SEMS.indexOf(sem), all = SEMS.flatMap(s => b.sem[s]);
+  const done = sum(db.first.filter(n => !all.includes(n))) + sum(SEMS.slice(0, i).flatMap(s => b.sem[s])), cdc = sum(SEMS.slice(i).flatMap(s => b.sem[s])), now = sum(b.sem[sem]);
+  const got = { h: +did.h || 0, d: +did.d || 0, o: +did.o || 0 }, extra = Math.max(0, got.h - b.need.h) + Math.max(0, got.d - b.need.d); // extra HUELs and DELs count as open electives
+  const left = { h: Math.max(0, b.need.h - got.h), d: Math.max(0, b.need.d - got.d), o: Math.max(0, b.need.o - got.o - extra) }, courses = left.h + left.d + left.o, sems = 5 - i; // this semester up to 4-1
+  const need = b.need.h + b.need.d + b.need.o, credits = cdc + 3 * courses + PS, total = done + cdc + 3 * need + PS;
+  return { total, left: credits, done: total - credits, cdc, now, electives: left, courses, sems, pace: courses && Math.min(courses, CHART[i] + Math.max(0, courses - CHART.slice(i).reduce((a, x) => a + x, 0))), ps: PS };
+}
+
+/* ---------- mixes: how many of each type to take ---------- */
+/** What each student weighs when two mixes are compared. */
+const MIXW = { cgpa: { fit: 28, load: 22, exams: 14, grading: 26, degree: 10 }, light: { fit: 18, load: 42, exams: 18, grading: 14, degree: 8 }, skills: { fit: 46, load: 8, exams: 8, grading: 6, degree: 32 }, balanced: { fit: 34, load: 14, exams: 12, grading: 10, degree: 30 } };
+export const MIXKEYS = ['fit', 'load', 'exams', 'grading', 'degree'];
+/** Every mix of DEL, HUEL and OPEL that fits under the unit limit, each filled with its best courses, best mix first.
+ *  project: 'yes' (only mixes with one), 'no', or 'maybe' (both). `cap` is the room left in units after CDCs whose hours are unknown. */
+export function mixes({ by, scored, p, base, projects = [], project = 'maybe', plan, cap = LIMIT }) {
+  const used = base.reduce((n, c) => n + (c.U || 0), 0), room = cap - used, out = [], T = ['DEL', 'HUEL', 'OPEL'], K = { DEL: 'd', HUEL: 'h', OPEL: 'o' };
+  const own = projects.find(c => c.type === 'DEL'), other = projects.find(c => c.type === 'OPEL'), options = [...(project === 'yes' ? [] : [null]), ...(project === 'no' ? [] : [own, other].filter(Boolean))];
+  const w = MIXW[p.priority] || MIXW.balanced, most = Math.min(4, Math.floor((room + 1) / 3));
+  for (const pr of options) for (let d = 0; d <= most; d++) for (let h = 0; h + d <= most; h++) for (let o = 0; o + h + d <= most; o++) {
+    const n = d + h + o, all = { DEL: d + (pr?.type === 'DEL'), HUEL: h, OPEL: o + (pr?.type === 'OPEL') }, size = n + (pr ? 1 : 0);
+    if (!size || size > 4) continue;
+    if (plan?.courses) { // each course should still count towards the degree
+      const over = Math.max(0, all.HUEL - plan.electives.h) + Math.max(0, all.DEL - plan.electives.d) + all.OPEL;
+      if (over > plan.electives.o) continue;
+    }
+    const q = { ...p, maxUnits: cap - (pr ? 3 : 0) }, r = n ? generateCombos({ DEL: d, HUEL: h, OPEL: o }, by, scored, q, base, {}, 1, n > 2 ? 7 : n > 1 ? 12 : 18).combos[0] : scoreCombo([], scored, q, base);
+    if (!r || (n && !r.ok) || used + (pr ? 3 : 0) + r.courses.reduce((a, c) => a + c.U, 0) > cap) continue;
+    const slots = [...r.courses.map(c => ({ t: T.find(t => by[t].includes(c)), no: c.no })), ...(pr ? [{ t: pr.type, no: pr.no }] : [])].sort((a, b) => T.indexOf(a.t) - T.indexOf(b.t));
+    out.push(mixStats({ key: `${all.DEL}${all.HUEL}${all.OPEL}${pr ? K[pr.type] : ''}`, slots, project: !!pr }, [...r.courses, ...(pr ? [pr] : [])], { scored, base, plan, w, used }));
+    if (pr?.type === 'OPEL') out.at(-1).score -= .03; // a professor in your own department is easier to reach
+  }
+  const full = out.filter(m => m.units + (LIMIT - cap) >= 16); // 16 is the least a semester normally holds
+  return (full.length ? full : out).sort((a, b) => b.score - a.score || a.units - b.units);
+}
+/** How well a mix moves the degree on: enough courses for the pace needed, more than one type, and HUELs in second year as on the official chart. */
+function degreeFit(m, n, plan) {
+  if (!plan?.courses) return clamp(n / 3);
+  const types = new Set(m.slots.map(x => x.t)), open = Object.values(plan.electives).filter(Boolean).length;
+  return clamp(.75 * clamp(n / Math.min(plan.courses, Math.max(2, Math.min(4, plan.pace)))) + .25 * types.size / Math.max(1, Math.min(open, n)) - (plan.sems > 3 && plan.electives.h && !types.has('HUEL') ? .25 : 0));
+}
+/** Elective courses the official chart expects to be finished before each semester. A starting guess the student can correct. */
+export const EXPECT = { '2-1': { h: 0, d: 0, o: 0 }, '2-2': { h: 1, d: 0, o: 0 }, '3-1': { h: 2, d: 0, o: 0 }, '3-2': { h: 2, d: 2, o: 1 } };
+/** The five things two mixes are compared on, each 0 to 1, with the plain fact behind it. */
+export function mixStats(m, courses, { scored, base, plan, w, used }) {
+  const s = courses.map(c => scored.get(c.no)), units = used + courses.reduce((n, c) => n + (c.U || 0), 0), all = [...base, ...courses];
+  const same = courses.reduce((n, c) => n + sameDay(c, all).length, 0), g = courses.map((c, i) => (c.past || s[i].factors.grading != null ? s[i].factors.grading : null)).filter(x => x != null);
+  const part = { fit: avg(s.map(x => x.score)) / 100, load: clamp((27 - units) / 14 - avg(s.map(x => x.load.value)) * .15 + .1), exams: clamp(1 - same * .2), grading: g.length ? avg(g) : null, degree: degreeFit(m, courses.length, plan) };
+  let sum = 0, tot = 0; for (const k of MIXKEYS) if (part[k] != null) { sum += w[k] * part[k]; tot += w[k]; }
+  return { ...m, courses, units, same, part, score: sum / tot, graded: g.length };
+}
+export const mixWeights = p => MIXW[p.priority] || MIXW.balanced;
 
 /* ---------- timetable ---------- */
 const masks = slots => { const m = [0, 0, 0, 0, 0, 0]; for (const s of slots) m[s.d] |= 1 << s.h; return m; };
@@ -285,10 +364,10 @@ export function scoreCombo(courses, scored, p, base = [], pins = {}) {
   return { courses, score: Math.round(100 * sum / tot), parts, units, doubled, timetable: tt, exams, issues, ok: tt.ok && !exams.length && units <= cap };
 }
 /** Ranks combinations for a pattern such as {DEL:1,HUEL:2,OPEL:0}. */
-export function generateCombos(pattern, byType, scored, p, base = [], pins = {}, limit = 20) {
+export function generateCombos(pattern, byType, scored, p, base = [], pins = {}, limit = 20, size = 18) {
   const pool = {};
   for (const t of Object.keys(pattern)) if (pattern[t]) {
-    pool[t] = (byType[t] || []).filter(c => !c.demo && fits(base, c, pins).ok).sort((a, b) => scored.get(b.no).score - scored.get(a.no).score).slice(0, 18);
+    pool[t] = (byType[t] || []).filter(c => !c.demo && fits(base, c, pins).ok).sort((a, b) => scored.get(b.no).score - scored.get(a.no).score).slice(0, size);
     if (pool[t].length < pattern[t]) return { combos: [], short: t, have: pool[t].length };
   }
   const pick = (a, n, i = 0) => n === 0 ? [[]] : a.slice(i).flatMap((x, k) => pick(a, n - 1, i + k + 1).map(r => [x, ...r]));

@@ -2,34 +2,46 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseRows } from '../js/importer.js';
 const here = new URL('.', import.meta.url);
-const { courses, errors } = parseRows(['timetable-rows.txt', 'more-rows.txt'].map(f => readFileSync(new URL(f, here), 'utf8')).join('\n'));
-if (errors.length) throw new Error(errors.join('\n'));
-const tags = new Map(readFileSync(new URL('tags.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => { const [n, t, s, y] = l.split('|'); return [n, { topics: t.split(' '), skills: s.split(' '), styles: y.split(' ') }]; }));
+const load = (...files) => { const { courses, errors } = parseRows(files.map(f => readFileSync(new URL(f, here), 'utf8')).join('\n')); if (errors.length) throw new Error(errors.join('\n')); return courses; };
+const courses = load('timetable-rows.txt', 'more-rows.txt', 'even-3-2.txt'), odd = load('odd-rows.txt');
+const tags = new Map(['tags.txt', 'tags-odd.txt'].flatMap(f => readFileSync(new URL(f, here), 'utf8').split('\n')).filter(l => l && l[0] !== '#').map(l => { const [n, t, s, y] = l.split('|'); return [n, { topics: t.split(' '), skills: s.split(' '), styles: y.split(' ') }]; }));
 // GS F342 runs in this timetable but is missing from the document's Pool of Humanities courses.
 const notInPool = new Set(['GS F342']);
-const required = new Set(['BITS F225', 'ECON F211', 'MGTS F211']);
-// The same class is listed again under these codes. Copied so that each branch sees its own code.
-for (const [dept, nums] of [['ECE', ['F241', 'F242', 'F243', 'F244']], ['INSTR', ['F241', 'F242', 'F243', 'F244', 'F424', 'F432']]]) for (const n of nums) courses.push({ ...courses.find(c => c.no === 'EEE ' + n), no: `${dept} ${n}`, same: 'EEE ' + n });
-for (const [a, b] of [['MF F221', 'ME F221'], ['CS F241', 'EEE F241']]) courses.find(c => c.no === a).same = b;
-const PRESET = {
-  A1: ['B.E. Chemical', ['CHE'], 'CHE F241,CHE F242,CHE F243,CHE F244,ECON F211'], A2: ['B.E. Civil', ['CE'], 'CE F241,CE F242,CE F243,CE F244,ECON F211'],
-  A3: ['B.E. Electrical and Electronics', ['EEE'], 'EEE F241,EEE F242,EEE F243,EEE F244,ECON F211'], A4: ['B.E. Mechanical', ['ME'], 'ME F218,ME F219,ME F220,ME F221,ECON F211,BITS F225'],
-  A5: ['B.Pharm.', ['PHA'], 'PHA F215,PHA F241,PHA F244', 'The pattern may have changed for your batch, so check this list.'], A7: ['B.E. Computer Science', ['CS'], 'CS F211,CS F212,CS F241,ECON F211,BITS F225'],
-  A8: ['B.E. Electronics and Instrumentation', ['INSTR', 'EEE'], 'INSTR F241,INSTR F242,INSTR F243,INSTR F244,ECON F211'], AA: ['B.E. Electronics and Communication', ['ECE', 'EEE'], 'ECE F241,ECE F242,ECE F243,ECE F244,ECON F211'],
-  AB: ['B.E. Manufacturing', ['MF'], 'MF F219,MF F220,MF F221,MF F222,ECON F211,BITS F225'],
-  B1: ['M.Sc. Biological Sciences', ['BIO'], 'BIO F241,BIO F242,BIO F243,BIO F244,ECON F211'], B2: ['M.Sc. Chemistry', ['CHEM'], 'CHEM F241,CHEM F243,CHEM F244,ECON F211', 'CHEM F242 is also a CDC, but it is missing from the timetable data, so its hours are not checked.'],
-  B3: ['M.Sc. Economics', ['ECON', 'FIN'], 'ECON F241,ECON F242,ECON F243,ECON F244,MGTS F211'], B4: ['M.Sc. Mathematics', ['MATH'], 'MATH F241,MATH F242,MATH F243,MATH F244,ECON F211'], B5: ['M.Sc. Physics', ['PHY'], 'PHY F241,PHY F242,PHY F243,PHY F244,ECON F211']
+const required = new Set(['BITS F225', 'ECON F211', 'MGTS F211', 'MATH F211']);
+// The same class listed again under other codes. Copied, or marked, so that each branch sees its own code and nobody is offered it twice.
+const alias = (list, dept, from, nums) => { for (const n of nums) list.push({ ...list.find(c => c.no === `${from} ${n}`), no: `${dept} ${n}`, same: `${from} ${n}` }); };
+const mark = (list, pairs) => { for (const [a, b] of pairs) list.find(c => c.no === a).same = b; };
+alias(courses, 'ECE', 'EEE', ['F241', 'F242', 'F243', 'F244', 'F341']); alias(courses, 'INSTR', 'EEE', ['F241', 'F242', 'F243', 'F244', 'F341', 'F342', 'F424', 'F432']); alias(courses, 'MF', 'ME', ['F320']);
+mark(courses, [['MF F221', 'ME F221'], ['CS F241', 'EEE F241']]);
+alias(odd, 'ECE', 'EEE', ['F211', 'F212', 'F214', 'F215', 'F311', 'F434']); alias(odd, 'INSTR', 'EEE', ['F211', 'F212', 'F214', 'F215', 'F313']); alias(odd, 'CS', 'EEE', ['F215']); alias(odd, 'MF', 'ME', ['F211', 'F216', 'F314']);
+mark(odd, [['BITS F482', 'ECON F414'], ['BITS F468', 'ECON F415'], ['BITS F494', 'CE F434']]);
+// Name, departments, then the CDCs of 2-1, 2-2, 3-1 and 3-2, from the semester charts in Details of Programmes. Last: DEL courses needed, and a note.
+const S21 = 'MATH F211', E = 'BITS F225';
+const PLAN = {
+  A1: ['B.E. Chemical', ['CHE'], [`CHE F211,CHE F212,CHE F213,CHE F214,${S21},${E}`, 'CHE F241,CHE F242,CHE F243,CHE F244,ECON F211', 'CHE F311,CHE F312,CHE F313,CHE F314', 'CHE F341,CHE F342,CHE F343'], 5],
+  A2: ['B.E. Civil', ['CE'], [`CE F211,CE F231,CE F213,CE F230,${S21}`, `CE F241,CE F242,CE F243,CE F244,ECON F211,${E}`, 'CE F312,CE F313,CE F320', 'CE F321,CE F342,CE F343'], 4],
+  A3: ['B.E. Electrical and Electronics', ['EEE'], [`EEE F211,EEE F212,EEE F214,EEE F215,${S21}`, `EEE F241,EEE F242,EEE F243,EEE F244,ECON F211,${E}`, 'EEE F311,EEE F313,MATH F212', 'EEE F312,EEE F341,EEE F342'], 4],
+  A4: ['B.E. Mechanical', ['ME'], [`ME F211,ME F212,ME F216,ME F217,${S21}`, `ME F218,ME F219,ME F220,ME F221,ECON F211,${E}`, 'ME F314,ME F315,ME F316,ME F317', 'ME F318,ME F319,ME F320,ME F341'], 4],
+  A5: ['B.Pharm.', ['PHA'], [`PHA F211,PHA F217,PHA F242,BITS F219,${S21},${E}`, 'PHA F215,PHA F241,PHA F244,BITS F111,MATH F113', 'PHA F311,PHA F312,PHA F313,PHA F315', 'PHA F341,PHA F342,PHA F343,PHA F344'], 4, 'The pattern may have changed for your batch, so check this list.'],
+  A7: ['B.E. Computer Science', ['CS'], [`CS F213,CS F214,CS F215,CS F222,${S21}`, `CS F211,CS F212,CS F241,ECON F211,${E}`, 'CS F301,CS F342,CS F351,CS F372', 'CS F303,CS F363,CS F364'], 4],
+  A8: ['B.E. Electronics and Instrumentation', ['INSTR', 'EEE'], [`INSTR F211,INSTR F212,INSTR F214,INSTR F215,${S21}`, `INSTR F241,INSTR F242,INSTR F243,INSTR F244,ECON F211,${E}`, 'INSTR F311,INSTR F312,INSTR F313', 'INSTR F341,INSTR F342,INSTR F343'], 4],
+  AA: ['B.E. Electronics and Communication', ['ECE', 'EEE'], [`ECE F211,ECE F212,ECE F214,ECE F215,${S21}`, `ECE F241,ECE F242,ECE F243,ECE F244,ECON F211,${E}`, 'ECE F311,ECE F314,ECE F434', 'ECE F341,ECE F343,ECE F344'], 4],
+  AB: ['B.E. Manufacturing', ['MF'], [`MF F211,MF F216,MF F217,MF F218,${S21}`, `MF F219,MF F220,MF F221,MF F222,ECON F211,${E}`, 'MF F314,MF F315,MF F316', 'MF F317,MF F318,MF F319,MF F320'], 4],
+  B1: ['M.Sc. Biological Sciences', ['BIO'], [`BIO F211,BIO F212,BIO F213,BIO F214,${S21},${E}`, 'BIO F241,BIO F242,BIO F243,BIO F244,ECON F211', 'BIO F311,BIO F312,BIO F313', 'BIO F215,BIO F341,BIO F342'], 5],
+  B2: ['M.Sc. Chemistry', ['CHEM'], [`CHEM F211,CHEM F212,CHEM F213,CHEM F214,PHY F212,${S21}`, `CHEM F241,CHEM F242,CHEM F243,CHEM F244,ECON F211,${E}`, 'CHEM F311,CHEM F312,CHEM F313', 'CHEM F341,CHEM F342,CHEM F343'], 4],
+  B3: ['M.Sc. Economics', ['ECON', 'FIN'], [`ECON F211,ECON F212,ECON F213,ECON F214,${S21},${E}`, 'ECON F241,ECON F242,ECON F243,ECON F244,MGTS F211', 'ECON F311,ECON F312,ECON F313', 'ECON F341,ECON F342,ECON F343'], 6],
+  B4: ['M.Sc. Mathematics', ['MATH'], [`MATH F212,MATH F213,MATH F214,MATH F215,${S21},${E}`, 'MATH F241,MATH F242,MATH F243,MATH F244,ECON F211', 'MATH F311,MATH F312,MATH F313', 'MATH F341,MATH F342,MATH F343'], 5],
+  B5: ['M.Sc. Physics', ['PHY'], [`PHY F211,PHY F212,PHY F213,PHY F214,${S21},${E}`, 'PHY F241,PHY F242,PHY F243,PHY F244,ECON F211', 'PHY F311,PHY F312,PHY F313', 'PHY F341,PHY F342,PHY F343,PHY F344'], 5]
 };
-// What a student has finished before 2-2, from Details of Programmes: first year, then the branch's 2-1 CDCs.
-const FIRST = 'BIO F110,BIO F111,CHEM F110,CHEM F111,MATH F111,MATH F112,MATH F113,PHY F110,PHY F111,BITS F110,BITS F111,BITS F112,ME F112,CS F111,EEE F111';
-const SECOND = {
-  A1: 'CHE F211,CHE F212,CHE F213,CHE F214', A2: 'CE F211,CE F231,CE F213,CE F230', A3: 'EEE F211,EEE F212,EEE F214,EEE F215', A4: 'ME F211,ME F212,ME F216,ME F217',
-  A5: 'PHA F211,PHA F217,PHA F242', A7: 'CS F214,CS F222,CS F213,CS F215', A8: 'INSTR F211,INSTR F212,INSTR F214,INSTR F215', AA: 'ECE F211,ECE F212,ECE F214,ECE F215', AB: 'MF F211,MF F216,MF F217,MF F218',
-  B1: 'BIO F211,BIO F212,BIO F213,BIO F214', B2: 'CHEM F211,CHEM F212,CHEM F213,CHEM F214,PHY F212', B3: 'ECON F211,ECON F212,ECON F213,ECON F214', B4: 'MATH F212,MATH F213,MATH F214,MATH F215', B5: 'PHY F211,PHY F212,PHY F213,PHY F214'
-};
+const SEMS = ['2-1', '2-2', '3-1', '3-2'];
+// First year, which a student has finished before 2-1: code, title, units.
+const FIRST = [['BIO F110', 'Biology Laboratory', 1], ['BIO F111', 'General Biology', 3], ['CHEM F110', 'Chemistry Laboratory', 1], ['CHEM F111', 'General Chemistry', 3], ['MATH F111', 'Mathematics I', 3], ['MATH F112', 'Mathematics II', 3], ['MATH F113', 'Probability and Statistics', 3], ['PHY F110', 'Physics Laboratory', 1], ['PHY F111', 'Mechanics, Oscillations and Waves', 3], ['BITS F110', 'Engineering Graphics', 2], ['BITS F111', 'Thermodynamics', 3], ['BITS F112', 'Technical Report Writing', 2], ['ME F112', 'Workshop Practice', 2], ['CS F111', 'Computer Programming', 4], ['EEE F111', 'Electrical Sciences', 3]];
+// CDCs on a chart that its timetable does not list, so their hours cannot be checked.
+const NOHOURS = [['CHEM F211', 'Physical Chemistry I', 3], ['CHEM F242', 'Chemical Experimentation I', 3], ['PHA F217', 'Pharmaceutical Microbiology', 3]];
 // The same subject taught under each branch's own code.
 const EQUAL = [['EEE F211', 'ECE F211', 'INSTR F211'], ['EEE F214', 'ECE F214', 'INSTR F214'], ['EEE F212', 'ECE F212', 'INSTR F212', 'PHY F212'], ['ME F211', 'MF F211', 'CE F211'], ['ME F212', 'CHE F212', 'CE F231', 'MF F218'],
-  ['EEE F241', 'CS F241', 'ECE F241', 'INSTR F241'], ['EEE F242', 'ECE F242', 'INSTR F242'], ['EEE F243', 'ECE F243', 'INSTR F243'], ['CS F222', 'MATH F213'], ['ECON F212', 'FIN F212']];
+  ['EEE F241', 'CS F241', 'ECE F241', 'INSTR F241'], ['EEE F242', 'ECE F242', 'INSTR F242'], ['EEE F243', 'ECE F243', 'INSTR F243'], ['CS F222', 'MATH F213'], ['ECON F212', 'FIN F212'],
+  ['CS F215', 'EEE F215', 'ECE F215', 'INSTR F215'], ['EEE F311', 'ECE F311'], ['EEE F434', 'ECE F434'], ['EEE F313', 'INSTR F313'], ['ME F314', 'MF F314'], ['ME F320', 'MF F320'], ['EEE F341', 'ECE F341', 'INSTR F341'], ['EEE F342', 'INSTR F342'], ['ECON F414', 'BITS F482'], ['ECON F415', 'BITS F468'], ['CE F434', 'BITS F494']];
 // Titles of prerequisites that are not in the loaded timetable.
 const NAMES = { 'BIO F110': 'Biology Laboratory', 'BIO F111': 'General Biology', 'MATH F111': 'Mathematics I', 'MATH F112': 'Mathematics II', 'MATH F113': 'Probability and Statistics', 'MATH F211': 'Mathematics III', 'PHY F111': 'Mechanics, Oscillations and Waves', 'CS F111': 'Computer Programming',
   'CS F222': 'Discrete Structures', 'CS F429': 'Natural Language Processing', 'BITS F464': 'Machine Learning', 'ME F211': 'Mechanics of Solids', 'ME F212': 'Fluid Mechanics', 'MATH F313': 'Numerical Analysis', 'MATH F214': 'Elementary Real Analysis', 'CHE F341': 'Chemical Engineering Laboratory II', 'CHE F212': 'Fluid Mechanics', 'CHE F311': 'Kinetics and Reactor Design',
@@ -47,39 +59,45 @@ for (const l of readFileSync(new URL('projects.txt', here), 'utf8').split('\n').
   if (l[0] === '@') projects.depts[f[0].slice(1)] = { name: f[1], hours: f[2], url: `https://www.bits-pilani.ac.in/pilani/${f[3]}/` };
   else { if (!projects.depts[f[0]] || f.length !== 6) throw new Error('Bad project line: ' + l); projects.areas.push({ dept: f[0], id: f[1], title: f[2], topics: f[3].split(' '), skills: f[4].split(' '), profs: f[5] ? f[5].split('; ') : [] }); }
 }
-// Which courses also ran in the odd semester, and which ran only there.
-const both = new Set(), oddOnly = [];
-for (const l of readFileSync(new URL('odd.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#')) {
-  if (!l.includes('|')) { for (const n of l.match(/[A-Z]+ F\d+/g)) { if (!courses.some(c => c.no === n)) throw new Error('Not an even-semester course: ' + n); both.add(n); } continue; }
-  const [no, title] = l.split('|'); if (courses.some(c => c.no === no)) throw new Error('Also in the even semester: ' + no); oddOnly.push([no, title]);
-}
+const evenNo = new Set(courses.map(c => c.no)), oddNo = new Set(odd.map(c => c.no));
 // Courses of another department that the official lists count as a discipline elective.
 const dels = {};
 for (const l of readFileSync(new URL('del.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#')) {
   const [d, list] = l.split('|'); dels[d] = list.match(/[A-Z]+ F\d+/g);
-  for (const n of dels[d]) if (!courses.some(c => c.no === n)) throw new Error('Not loaded: ' + n);
+  for (const n of dels[d]) if (!evenNo.has(n) && !oddNo.has(n)) throw new Error('Not loaded: ' + n);
 }
-const allCore = new Set(Object.values(PRESET).flatMap(p => p[2].split(',')));
-const out = courses.map(c => {
-  const dept = c.no.split(' ')[0], t = tags.get(c.no) || tags.get(c.same) || (allCore.has(c.no) ? { topics: [], skills: [], styles: [] } : null);
-  if (!t) throw new Error('No tags for ' + c.no);
+// Second-year CDCs are offered to other branches only from CS, ECON and MATH. Third-year ones only where tags.txt judges them a sensible elective.
+const cdcs = i => new Set(Object.values(PLAN).flatMap(p => p[2][i].split(','))), second = new Set([...cdcs(0), ...cdcs(1)]), third = new Set([...cdcs(2), ...cdcs(3)]);
+const finish = (list, other) => list.map(c => {
+  const dept = c.no.split(' ')[0], own = tags.get(c.no) || tags.get(c.same), cdc = second.has(c.no) || third.has(c.no);
+  if (!own && !cdc) throw new Error('No tags for ' + c.no);
   const humanities = (['GS', 'HSS'].includes(dept) || ['BITS F214', 'BITS F226', 'BITS F385'].includes(c.no)) && !notInPool.has(c.no);
-  return { ...c, dept, humanities, institute: required.has(c.no), core: allCore.has(c.no), own: ['CHE F315', 'CE F416'].includes(c.no) || undefined, odd: both.has(c.no) || both.has(c.same) || undefined, past: past.get(c.no) ?? past.get(c.same), prereq: pre.get(c.no) ?? pre.get(c.same) ?? null, tags: t };
+  const seen = evenNo.has(c.no) || evenNo.has(c.same); // the prerequisites list was read for the even-semester courses
+  return { ...c, dept, humanities, institute: required.has(c.no), core: second.has(c.no) || (third.has(c.no) && !own), own: ['CHE F315', 'CE F416', 'BITS F218', 'BITS F219', 'PHY F214'].includes(c.no) || undefined, both: other.has(c.no) || other.has(c.same) || undefined, past: past.get(c.no) ?? past.get(c.same), prereq: pre.get(c.no) ?? pre.get(c.same) ?? null, unread: (!seen && !cdc) || undefined, tags: own || { topics: [], skills: [], styles: [] } };
 });
+const out = finish(courses, oddNo), oddOut = finish(odd, evenNo);
+const known = new Map([...FIRST, ...NOHOURS].map(([n, t, u]) => [n, { t, u }])); for (const c of [...oddOut, ...out]) known.set(c.no, { t: c.title, u: c.U });
+const units = {}, titles = {};
+for (const n of new Set([...FIRST.map(f => f[0]), ...Object.values(PLAN).flatMap(p => p[2].flatMap(x => x.split(',')))])) { const k = known.get(n); if (!k?.u) throw new Error('No units for ' + n); units[n] = k.u; titles[n] = k.t; }
+const only = (list, other) => list.filter(c => !other.has(c.no)).map(c => [c.no, c.title]);
+const EVEN = { title: 'Timetable, Second Semester 2025-26 (3 March 2026)', url: 'https://academic.bits-pilani.ac.in/Downloads/Time-Table/Timetable_03_Mar_2026.pdf' };
+const ODD = { title: 'Timetable, First Semester 2026-27 (17 August 2026)', url: 'https://academic.bits-pilani.ac.in/Downloads/Time-Table/Timetable_17_Aug_2026_4fdfacd4-f4d2-4008-b8d7-5f9f8de95a1e.pdf' };
 const db = {
-  id: 'pilani-2025-26-2', campus: 'Pilani', semester: 'Second Semester 2025-26', target: 'Second Semester 2026-27',
-  source: { title: 'Timetable, Second Semester 2025-26 (3 March 2026)', url: 'https://academic.bits-pilani.ac.in/Downloads/Time-Table/Timetable_03_Mar_2026.pdf' },
+  id: 'pilani-2025-26-2', campus: 'Pilani', semester: 'Second Semester 2025-26', parity: 'even', source: EVEN, other: { ...ODD, only: only(oddOut, evenNo) },
   structure: { title: 'Details of Programmes', url: 'https://www.bits-pilani.ac.in/wp-content/uploads/DETAILS_OF_PROGRAMMES.pdf' },
   prereqs: { title: 'Prerequisites list (22 November 2025)', url: 'https://academic.bits-pilani.ac.in/Downloads/Pre-requisite_Website_22-11-2025.pdf' },
   curve: { title: 'The Curve', url: 'https://curve.thepilani.online' },
-  odd: { title: 'Timetable, First Semester 2026-27 (17 August 2026)', url: 'https://academic.bits-pilani.ac.in/Downloads/Time-Table/Timetable_17_Aug_2026_4fdfacd4-f4d2-4008-b8d7-5f9f8de95a1e.pdf', only: oddOnly },
   dels: { url: 'https://www.bits-pilani.ac.in/wp-content/uploads/DETAILS_OF_PROGRAMMES.pdf', ...dels },
   projects,
-  names: NAMES, equal: EQUAL, first: FIRST.split(','),
-  branches: Object.fromEntries(Object.entries(PRESET).map(([k, [name, depts, preset, note]]) => [k, { name, depts, preset: preset.split(','), before: ['MATH F211', ...SECOND[k].split(',')], ...(note && { note }) }])),
+  names: { ...NAMES, ...titles }, units, equal: EQUAL, first: FIRST.map(f => f[0]),
+  branches: Object.fromEntries(Object.entries(PLAN).map(([k, [name, depts, sems, del, note]]) => {
+    const sem = Object.fromEntries(SEMS.map((s, i) => [s, sems[i].split(',')]));
+    return [k, { name, depts, sem, preset: sem['2-2'].filter(n => evenNo.has(n)), before: sem['2-1'], need: { h: 3, d: del, o: 5 }, ...(note && { note }) }];
+  })),
   courses: out
 };
 // One course per line keeps diffs readable.
-const { courses: cs, ...rest } = db;
-writeFileSync(new URL('../data/pilani-2025-26-2.json', here), JSON.stringify(rest).slice(0, -1) + ',"courses":[\n' + cs.map(c => JSON.stringify(c)).join(',\n') + '\n]}\n');
-console.log(out.length, 'courses,', out.reduce((n, c) => n + c.sections.length, 0), 'sections');
+const write = (name, { courses: cs, ...rest }) => { writeFileSync(new URL(`../data/${name}.json`, here), JSON.stringify(rest).slice(0, -1) + ',"courses":[\n' + cs.map(c => JSON.stringify(c)).join(',\n') + '\n]}\n'); console.log(name, cs.length, 'courses,', cs.reduce((n, c) => n + c.sections.length, 0), 'sections'); };
+write('pilani-2025-26-2', db);
+// The odd semester loads only when a student picks 2-1 or 3-1. Everything it does not name comes from the file above.
+write('pilani-2026-27-1', { id: 'pilani-2026-27-1', semester: 'First Semester 2026-27', parity: 'odd', source: ODD, other: { ...EVEN, only: only(out, oddNo) }, courses: oddOut });
