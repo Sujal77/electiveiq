@@ -38,13 +38,21 @@ export function skillEvidence(p) {
 }
 
 /* ---------- course classification ---------- */
-export function electiveType(c, branchId, db) {
-  const b = db.branches[branchId] || db.branches.OTHER;
-  if (c.demo) return c.demoType;
-  if (c.institute || b.core.includes(c.no)) return null;
+const OPEN_CORE = ['CS', 'ECON', 'MATH']; // other branches' core courses worth taking as open electives
+export function electiveType(c, code, db) {
+  const b = db.branches[code]; if (!b || c.institute || b.preset.includes(c.no)) return null;
   if (c.humanities) return 'HUEL';
-  if (b.depts.includes(c.dept)) return 'DEL';
-  return 'OPEL';
+  if (c.own && !b.depts.includes(c.dept)) return null; // written for one department's students
+  if (c.core && !(OPEN_CORE.includes(c.dept) && !b.depts.includes(c.dept))) return null;
+  // One class can be listed under several codes: keep the student's own, or the main one.
+  if (c.same && !(b.depts[0] === c.dept)) return null;
+  if (db.courses.some(x => x.same === c.no && b.depts[0] === x.dept)) return null;
+  return b.depts.includes(c.dept) ? 'DEL' : 'OPEL';
+}
+/** "A4", "b4a7" or a full ID such as 2025A7PS0001P. Dual-degree students follow the first code in 2-2. */
+export function branchOf(text, db) {
+  const m = /^(?:20\d\d)?([AB][0-9A-Z])([AB][0-9A-Z])?(?=PS|TS|\d|$)/.exec(String(text || '').toUpperCase().replace(/[^0-9A-Z]/g, ''));
+  return m && db.branches[m[1]] ? m[1] : null;
 }
 /** 0 (light) to 1 (heavy), from units, class hours and practicals. Student reports take over once there are enough. */
 export function loadOf(c, reports) {
@@ -105,7 +113,8 @@ export function scoreCourse(c, p, reports, curves) {
   for (const k in w) { all += w[k]; if (f[k] != null) { sum += w[k] * f[k]; tot += w[k]; } }
   if (/ F4\d\d/.test(c.no)) watch.unshift('A 400-level course, usually taken later. Prerequisites are not in this data, so check them first');
   why.sort((a, b) => w[b.f] * (f[b.f] || 0) - w[a.f] * (f[a.f] || 0));
-  return { score: Math.round(100 * (tot ? sum / tot : 0)), factors: f, weights: w, coverage: all ? tot / all : 0, why, watch, load, grading: g };
+  const early = / F4\d\d/.test(c.no) ? .06 : 0; // 400-level courses usually come later
+  return { score: Math.round(100 * clamp((tot ? sum / tot : 0) - early)), factors: f, weights: w, coverage: all ? tot / all : 0, why, watch, load, grading: g };
 }
 
 /* ---------- timetable ---------- */

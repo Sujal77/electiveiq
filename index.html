@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ElectiveIQ</title>
-<meta name="claude:search" content="A personalised elective advisor for BITS Pilani students choosing DEL, HUEL and OPEL courses. Students enter their branch, CGPA and career path and get one course of each type with reasons, rank and compare elective combinations, check class and exam clashes on a week grid, and ask an advisor questions. Dark slate app with bright timetable tiles, a menu along the top and a floating bar on phones. Also shows grade cutoffs with a marks calculator. Also known as a course recommender or timetable checker.">
+<meta name="claude:search" content="A simple elective finder for BITS Pilani students in 2-2. Enter a branch code, CGPA and career path to get one DEL, one HUEL and one OPEL that do not clash with the CDCs. Also looks up any course by ID for its slots, exams and grade data. Dark slate page with three bright course cards. Also known as a course recommender.">
 <meta name="theme-color" content="#1a1b25">
 <script>try{const t=localStorage.getItem("electiveiq.theme");if(t&&!window.claude)document.documentElement.dataset.theme=t}catch{}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,11 +13,10 @@
 </head>
 <body>
 <a class="skip" href="#main-start">Skip to content</a>
-<header id="top"><a class="brand" href="#overview" aria-label="ElectiveIQ overview"><svg viewBox="0 0 28 28" aria-hidden="true"><rect class="c1" x="1" y="1" width="12" height="12" rx="4"/><rect class="c2" x="15" y="1" width="12" height="12" rx="4"/><rect class="c3" x="1" y="15" width="12" height="12" rx="4"/><rect class="c4" x="15" y="15" width="12" height="12" rx="4"/></svg>ElectiveIQ</a><nav id="nav" aria-label="Main"></nav><div id="tools"></div></header>
+<header id="top"><a class="brand" href="#home" aria-label="ElectiveIQ home"><svg viewBox="0 0 28 28" aria-hidden="true"><rect class="c1" x="1" y="1" width="12" height="12" rx="4"/><rect class="c2" x="15" y="1" width="12" height="12" rx="4"/><rect class="c3" x="1" y="15" width="12" height="12" rx="4"/><rect class="c4" x="15" y="15" width="12" height="12" rx="4"/></svg>ElectiveIQ</a><nav id="nav" aria-label="Main"></nav></header>
 <main id="main" tabindex="-1"><span id="main-start"></span><div id="view"><p class="loading">Loading the Pilani course data…</p></div></main>
-<nav id="tabs" aria-label="Pages"></nav>
+<footer><a href="#data">About the data</a><button data-a="theme">Light or dark</button></footer>
 <dialog id="sheet" aria-label="Course details"></dialog>
-<div id="setbar" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="js/app.js"></script>
 </body>

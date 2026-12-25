@@ -70,3 +70,70 @@ MF F220|manufacturing materials|handson quant|labs exams
 MF F318|manufacturing materials|reading|exams
 MF F319|operations management data|quant analysis|exams presentations
 MF F473|design entrepreneurship manufacturing|creative handson|projects presentations
+CHE F315|ai data chemistry|coding quant|projects exams
+CHE F413|operations chemistry environment|analysis reading|exams projects
+CHE F414|fluids thermal chemistry|quant|exams
+CHE F418|simulation chemistry data|quant coding|projects exams
+CHE F419|chemistry operations manufacturing|reading|exams
+CHE F423|chemistry materials environment|quant reading|exams
+CE F323|environment infrastructure policy|reading quant|exams
+CE F331|infrastructure solids research|handson analysis|exams labs
+CE F415|infrastructure design solids|quant|exams
+CE F416|infrastructure software simulation|coding quant|labs exams
+CE F419|infrastructure solids|quant|exams
+CE F422|environment infrastructure simulation|quant analysis|exams projects
+CE F425|infrastructure operations policy|reading|exams
+CE F429|infrastructure design solids|quant|exams
+CE F431|data environment infrastructure|coding analysis|labs projects
+CE F432|solids infrastructure simulation|quant|exams
+CE F435|simulation solids design|quant coding|exams projects
+EEE F416|electronics systems math|quant|exams
+EEE F419|electronics materials design|handson reading|labs exams
+EEE F424|energy electronics environment|quant reading|exams
+EEE F430|electronics environment systems|quant analysis|exams
+EEE F431|electronics systems technology|reading quant|exams
+EEE F432|electronics health|reading handson|exams
+EEE F437|electronics materials manufacturing|handson reading|labs exams
+EEE F438|automotive energy electronics|analysis quant|exams projects
+EEE F439|systems electronics ai|coding handson|labs projects
+EEE F477|electronics physics materials|quant|exams
+BIO F215|biology physics|quant reading|exams
+BIO F314|biology environment|reading handson|exams labs
+BIO F315|health biology|reading|exams
+CHEM F323|chemistry biology|reading quant|exams
+CHEM F325|chemistry materials|reading|exams
+CHEM F336|chemistry materials research|reading handson|exams
+CHEM F415|chemistry research health|reading|exams
+CHEM F422|chemistry physics thermal|quant|exams
+CHEM F430|environment chemistry|reading|exams
+PHA F316|health policy|reading|exams
+PHA F417|health economics policy|analysis reading|exams
+PHA F418|health biology chemistry|quant reading|exams
+ECON F212|finance economics management|quant analysis|exams quizzes
+ECON F215|economics data simulation|coding quant|projects exams
+ECON F241|economics data math|quant coding|exams projects
+ECON F242|economics math|quant analysis|exams quizzes
+ECON F243|economics policy finance|quant analysis|exams quizzes
+ECON F244|economics policy society|analysis reading|exams writing
+ECON F315|finance management economics|quant analysis|exams quizzes
+ECON F353|energy economics policy environment|analysis reading|exams writing
+ECON F354|finance math|quant|exams
+ECON F355|finance management|analysis quant|projects exams
+ECON F412|finance economics data|quant analysis|exams projects
+ECON F414|entrepreneurship management|creative speaking|projects presentations
+ECON F435|marketing research data|analysis writing|projects exams
+FIN F414|finance data math|coding quant|projects exams
+MATH F231|math logic|quant|exams
+MATH F241|math simulation|quant|exams
+MATH F242|operations math management|quant|exams
+MATH F243|algorithms math data|quant|exams
+MATH F244|math|quant|exams
+MATH F353|data math research|quant|exams
+MATH F422|simulation math|coding quant|labs exams
+MATH F424|math data finance|quant coding|exams labs
+MATH F425|math ai simulation|coding quant|labs exams
+MATH F427|data math simulation|coding quant|labs projects
+PHY F215|physics research|reading quant|exams
+PHY F313|simulation physics|coding quant|projects exams
+PHY F315|physics math|quant|exams
+PHY F415|physics math research|quant|exams

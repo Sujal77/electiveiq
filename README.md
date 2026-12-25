@@ -1,40 +1,30 @@
 # ElectiveIQ
 
-Personalised DEL, HUEL and OPEL advice for BITS students. The engine scores and checks; Claude only explains.
+Helps BITS Pilani students in 2-2 choose electives. Branch code, CGPA and career path in; one DEL, one HUEL and one OPEL out, with no clashes against the CDCs.
 
-## Run it
-    npm install
-    npm test        # engine, importer, database schema and access rules
-    npm run dev     # opens as a static site, data kept in the browser
+Live: https://sujal77.github.io/electiveiq/
 
-## Put it online (Vercel + Supabase)
-1. Create a Supabase project. Run `supabase/migrations/001_init.sql`, then `supabase/seed.sql`, in its SQL editor.
-2. In Supabase Auth, turn on Google and add your site address as a redirect URL. Only bits-pilani.ac.in accounts can save profiles or reports.
-3. Put the project URL and anon key in `js/config.js`.
-4. Import the repo in Vercel (no build step). Set `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `ANTHROPIC_API_KEY` as environment variables for the advisor.
+    npm test             # engine, every branch's CDCs, grade data
+    npm run dev          # run locally
+    npm run build:data   # after changing anything in scripts/
 
-## Add grading data
-Put records in `data/grading.json` (shown to everyone), each with a source. The Grading page's "Copy my entries" gives rows that `parseGrading` in `js/grading.js` reads. `npm test` rejects records with impossible cutoffs or no source.
-
-## Layout
 | Path | Job |
 |---|---|
-| `js/engine.js` | Scoring, clash solver, combination ranking. Pure functions, no network |
-| `js/taxonomy.js` | Topics, skills, priority weights and the words that map goals to topics |
+| `js/engine.js` | Scoring, clash solver and picks. Pure functions |
+| `js/taxonomy.js` | Topics and career paths, as plain data |
+| `js/app.js` | The two pages and the course sheet |
+| `js/grading.js` | Average, cutoffs and the marks calculator |
 | `js/importer.js` | Timetable rows or JSON to sections |
-| `js/store.js` | One interface over Claude, Supabase or browser storage |
-| `js/advisor.js` | Facts sent to Claude, answer check, and the no-AI fallback |
-| `scripts/timetable-rows.txt` | Official rows, one section per line |
-| `scripts/tags.txt` | ElectiveIQ's own topic, skill and assessment tags |
+| `scripts/*-rows.txt` | Official timetable rows |
+| `scripts/tags.txt` | Our own topic and assessment tags |
+| `scripts/build-data.mjs` | Branch codes, CDC lists, and the data build |
+| `data/grading.json` | Grade records shown to everyone. Each needs a source |
 
-## Add a semester or campus
-Copy the timetable rows and `scripts/build-data.mjs`, change the ids, sources, branches and core lists, run `npm run build:data` and `npm run build:seed`, then set `SEMESTER` in `js/config.js`. Nothing in the engine is specific to Pilani except the department names in `gradeSkill`.
+## Data
+- Slots, faculty and exams: official Pilani timetable, Second Semester 2025-26 (3 March 2026). CDC lists: Details of Programmes.
+- Only 2-2 CDCs and electives are loaded, not other branches' third-year core courses. Parallel tutorials at the same hour are one row. For Microprocessors, CS uses the sections marked C and electronics branches those marked E.
+- Career links, workload and assessment are our judgement. Missing grade data is left out of a score, never guessed.
 
-## Data rules
-- Official facts carry a source. The database refuses a prerequisite or assessment pattern with no source.
-- Student reports are shown with their count, and affect scores only from 5 up.
-- Missing data is left out of a score and the weights are rescaled. It is never filled with a guess.
-- Sample courses use DEMO codes and are never recommended.
+The Supabase login and database schema from the first version were removed to keep this simple. They are in the history at commit f4b3099.
 
-Source: BITS Pilani timetable, Second Semester 2025-26 (3 March 2026). ECON F211 tutorials are grouped by hour, and CS F241 lists only the sections marked C.
 Not affiliated with BITS Pilani.
