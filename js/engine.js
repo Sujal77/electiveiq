@@ -1,0 +1,194 @@
+// ElectiveIQ recommendation engine. Pure functions on structured data: no AI, no network, no DOM.
+import { LEXICON, PRIORITIES, GRADES, TOPICS, SKILLS, STYLES, FACTORS } from './taxonomy.js';
+
+export const MIN_REPORTS = 5; // below this, student reports are shown but never affect a score
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const avg = a => a.reduce((s, x) => s + x, 0) / a.length;
+
+/* ---------- reading the profile ---------- */
+export function topicsFromText(text) {
+  const t = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9-]+/g, ' ') + ' ';
+  return Object.keys(LEXICON).filter(k => LEXICON[k].some(w => t.includes(w.startsWith(' ') || w.length <= 3 ? w : ' ' + w)));
+}
+export function gradeSkill(code) {
+  const [dept = '', num = ''] = String(code).toUpperCase().trim().split(/\s+/);
+  if (dept === 'CS') return ['F214', 'F222'].includes(num) ? 'quant' : 'coding';
+  if (['GS', 'HSS'].includes(dept)) return /F24[14]|F344|F224/.test(num) ? 'writing' : 'reading';
+  if (dept === 'BITS') return num === 'F112' ? 'writing' : null;
+  if (/^(MATH|PHY|ME|MF|EEE|ECE|INSTR|CE|CHE|ECON|FIN)$/.test(dept)) return 'quant';
+  if (/^(BIO|CHEM|PHA|MGTS)$/.test(dept)) return 'reading';
+  return null;
+}
+/** Skill -> how far that skill's grades sit above or below the student's own CGPA, from -1 to 1. */
+export function skillEvidence(p) {
+  const by = {};
+  for (const g of p.grades || []) { const s = gradeSkill(g.code), v = GRADES[g.grade]; if (s && v != null) (by[s] ||= []).push(v); }
+  const base = +p.cgpa || 7.5, out = {};
+  for (const s in by) out[s] = clamp((avg(by[s]) - base) / 3, -1, 1);
+  return out;
+}
+
+/* ---------- course classification ---------- */
+export function electiveType(c, branchId, db) {
+  const b = db.branches[branchId] || db.branches.OTHER;
+  if (c.demo) return c.demoType;
+  if (c.institute || b.core.includes(c.no)) return null;
+  if (c.humanities) return 'HUEL';
+  if (b.depts.includes(c.dept)) return 'DEL';
+  return 'OPEL';
+}
+/** 0 (light) to 1 (heavy), from units, class hours and practicals. Student reports take over once there are enough. */
+export function loadOf(c, reports) {
+  const r = (reports || []).map(x => +x.workload).filter(Boolean);
+  if (r.length >= MIN_REPORTS) return { value: clamp((avg(r) - 1) / 4), basis: 'student', n: r.length };
+  const kinds = {}; for (const s of c.sections) kinds[s.kind] ??= s.slots.length;
+  const hours = Object.values(kinds).reduce((a, b) => a + b, 0) || c.U;
+  return { value: clamp((hours - 1.5) / 6 * .6 + ((c.U || 3) - 1) / 4 * .4), basis: 'estimate', hours };
+}
+export function gradingOf(reports) {
+  const g = (reports || []).map(r => GRADES[r.grade]).filter(x => x != null);
+  return { n: g.length, mean: g.length ? avg(g) : null, usable: g.length >= MIN_REPORTS };
+}
+
+/* ---------- scoring one course ---------- */
+const overlap = (want, topics) => {
+  if (!want.length) return null;
+  const hits = topics.map((t, i) => (want.includes(t) ? (i === 0 ? 1 : i === 1 ? .8 : .6) : 0));
+  const best = Math.max(...hits), rest = hits.reduce((a, b) => a + b, 0) - best;
+  return clamp(.08 + .72 * best + .25 * rest);
+};
+export function scoreCourse(c, p, reports) {
+  const f = {}, why = [], watch = [], name = (o, ks) => { const a = ks.map(k => (o[k] === 'AI' ? 'AI' : o[k].toLowerCase())); return a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1); };
+  const { topics, skills, styles } = c.tags;
+
+  f.interest = overlap(p.interests || [], topics);
+  const ti = topics.filter(t => (p.interests || []).includes(t));
+  if (ti.length) why.push({ f: 'interest', t: `Matches your interest in ${name(TOPICS, ti)}` });
+
+  const research = topicsFromText(p.sop), career = topicsFromText(p.career);
+  f.research = overlap(research, topics); f.career = overlap(career, topics);
+  const tr = topics.filter(t => research.includes(t)), tc = topics.filter(t => career.includes(t));
+  if (tr.length) why.push({ f: 'research', t: `Connects to your research plan through ${name(TOPICS, tr)}` });
+  if (tc.length) why.push({ f: 'career', t: `Supports your career goal through ${name(TOPICS, tc)}` });
+
+  const ev = skillEvidence(p), parts = skills.map(s => ((p.strengths || []).includes(s) ? 1 : 0) - ((p.weaknesses || []).includes(s) ? 1 : 0) + (ev[s] || 0) * .8);
+  f.strength = (p.strengths || []).length + (p.weaknesses || []).length + Object.keys(ev).length ? clamp(.5 + .5 * avg(parts)) : null;
+  const good = skills.filter(s => (p.strengths || []).includes(s)), bad = skills.filter(s => (p.weaknesses || []).includes(s));
+  if (good.length) why.push({ f: 'strength', t: `Leans on ${name(SKILLS, good)}, a strength of yours` });
+  else { const e = skills.find(s => (ev[s] || 0) > .15); if (e) why.push({ f: 'strength', t: `Your past grades in ${SKILLS[e].toLowerCase()} courses are above your CGPA` }); }
+  if (bad.length) watch.push(`Leans on ${name(SKILLS, bad)}, which you marked as a weakness`);
+
+  const st = styles.filter(s => (p.styles || []).includes(s));
+  f.style = (p.styles || []).length ? clamp(.15 + .85 * avg(styles.map(s => ((p.styles).includes(s) ? 1 : 0)))) : null;
+  if (st.length) why.push({ f: 'style', t: `Likely to use ${name(STYLES, st)}, a format you prefer` });
+
+  const load = loadOf(c, reports), tol = ({ light: .25, moderate: .5, heavy: .8 })[p.workload] ?? .5;
+  const room = clamp(tol - ((p.commitments || 0) * .03), .1, 1);
+  f.workload = p.priority === 'light' ? clamp(1 - load.value * 1.3) : clamp(1 - Math.max(0, load.value - room) * 1.8 - Math.max(0, room - load.value) * .25);
+  if (f.workload > .85) why.push({ f: 'workload', t: 'Weekly load fits what you asked for' });
+  else if (load.value > room + .2) watch.push('Heavier than the workload you asked for');
+
+  const g = gradingOf(reports);
+  f.grading = g.usable ? clamp((g.mean - 4) / 6) : null;
+
+  const w = (PRIORITIES[p.priority] || PRIORITIES.balanced).w;
+  let sum = 0, tot = 0, all = 0;
+  for (const k in w) { all += w[k]; if (f[k] != null) { sum += w[k] * f[k]; tot += w[k]; } }
+  if (/ F4\d\d/.test(c.no)) watch.unshift('A 400-level course, usually taken later. Prerequisites are not in this data, so check them first');
+  why.sort((a, b) => w[b.f] * (f[b.f] || 0) - w[a.f] * (f[a.f] || 0));
+  return { score: Math.round(100 * (tot ? sum / tot : 0)), factors: f, weights: w, coverage: all ? tot / all : 0, why, watch, load, grading: g };
+}
+
+/* ---------- timetable ---------- */
+const masks = slots => { const m = [0, 0, 0, 0, 0, 0]; for (const s of slots) m[s.d] |= 1 << s.h; return m; };
+const hit = (a, b) => { for (let i = 0; i < 6; i++) if (a[i] & b[i]) return true; return false; };
+const add = (a, b) => a.map((x, i) => x | b[i]);
+const cache = new WeakMap();
+/** Sections that meet at identical times are one choice for clash purposes. */
+function choices(c) {
+  if (cache.has(c)) return cache.get(c);
+  const kinds = {};
+  for (const s of c.sections) { const m = masks(s.slots), key = m.join(); ((kinds[s.kind] ||= new Map()).get(key) || kinds[s.kind].set(key, { m, secs: [] }).get(key)).secs.push(s); }
+  const out = Object.entries(kinds).map(([kind, map]) => ({ c, kind, opts: [...map.values()] }));
+  cache.set(c, out); return out;
+}
+export function examClashes(courses) {
+  const out = [];
+  for (const kind of ['midsem', 'compre']) for (let i = 0; i < courses.length; i++) for (let j = i + 1; j < courses.length; j++)
+    if (courses[i][kind] && courses[i][kind] === courses[j][kind]) out.push({ kind, a: courses[i].no, b: courses[j].no, when: courses[i][kind] });
+  return out;
+}
+/** Finds one section of each kind for every course with no overlap. pins: {"ME F219:L":"L1"} */
+export function solve(courses, pins = {}) {
+  const groups = courses.flatMap(choices).map(g => {
+    const pin = pins[g.c.no + ':' + g.kind];
+    return pin && g.opts.some(o => o.secs.some(s => s.id === pin)) ? { ...g, pin, opts: g.opts.filter(o => o.secs.some(s => s.id === pin)) } : g;
+  }).sort((a, b) => a.opts.length - b.opts.length);
+  const picked = []; let steps = 0;
+  const go = (i, busy) => {
+    if (i === groups.length) return true;
+    if (++steps > 20000) return false;
+    for (const o of groups[i].opts) if (!hit(busy, o.m)) { picked[i] = o; if (go(i + 1, add(busy, o.m))) return true; }
+    return false;
+  };
+  if (!go(0, [0, 0, 0, 0, 0, 0])) return { ok: false };
+  return { ok: true, picks: groups.map((g, i) => ({ no: g.c.no, kind: g.kind, section: picked[i].secs.find(s => s.id === g.pin) || picked[i].secs[0], same: picked[i].secs.length - 1 })) };
+}
+/** Explains a failure: which pairs of courses can never sit together. */
+export function pairClashes(courses, pins = {}) {
+  const out = [];
+  for (let i = 0; i < courses.length; i++) for (let j = i + 1; j < courses.length; j++) if (!solve([courses[i], courses[j]], pins).ok) out.push([courses[i].no, courses[j].no]);
+  return out;
+}
+/** Can `course` join `base`? If so, which sections had to be used. */
+export function fits(base, course, pins = {}) {
+  if (base.some(b => b.no === course.no)) return { ok: true, picks: [] };
+  const ex = examClashes([...base, course]).filter(e => e.a === course.no || e.b === course.no);
+  if (ex.length) return { ok: false, reason: `${ex[0].kind === 'midsem' ? 'Midsem' : 'Compre'} clashes with ${ex[0].a === course.no ? ex[0].b : ex[0].a}`, exam: ex };
+  const s = solve([...base, course], pins); if (s.ok) return s;
+  const bad = base.filter(b => !solve([b, course], pins).ok).map(b => b.no);
+  return { ok: false, reason: bad.length ? `Class hours clash with ${bad.join(' and ')}` : 'No section combination fits with your other courses' };
+}
+
+/* ---------- combinations ---------- */
+export function scoreCombo(courses, scored, p, base = [], pins = {}) {
+  const s = courses.map(c => scored.get(c.no)), all = [...base, ...courses];
+  const fit = avg(s.map(x => x.score)) / 100;
+  const best = k => { const v = s.map(x => x.factors[k]).filter(x => x != null); return v.length ? .6 * Math.max(...v) + .4 * avg(v) : null; };
+  const units = all.reduce((n, c) => n + (c.U || 0), 0), cap = +p.maxUnits || Infinity;
+  const workload = clamp(1 - avg(s.map(x => x.load.value)) * (p.workload === 'heavy' ? .7 : p.workload === 'light' ? 1.3 : 1));
+  const topics = courses.flatMap(c => c.tags.topics), variety = topics.length ? new Set(topics).size / topics.length : 0;
+  const exams = examClashes(all), tt = solve(all, pins);
+  const day = {}; for (const c of all) for (const k of ['midsem', 'compre']) if (c[k]) { const d = k + c[k].split(' ')[0]; day[d] = (day[d] || 0) + 1; }
+  const doubled = Object.values(day).filter(n => n > 1).length, spacing = clamp(1 - doubled * .2);
+  const g = s.map(x => x.factors.grading).filter(x => x != null);
+  const parts = { fit, interest: best('interest'), research: best('research'), career: best('career'), workload, grading: g.length === s.length ? avg(g) : null, spacing, variety };
+  const W = { fit: 62, workload: p.priority === 'light' ? 22 : 10, spacing: 10, variety: p.priority === 'balanced' ? 10 : 5, research: p.priority === 'research' ? 14 : 0, career: p.priority === 'skills' ? 14 : 0 };
+  let sum = 0, tot = 0; for (const k in W) if (W[k] && parts[k] != null) { sum += W[k] * parts[k]; tot += W[k]; }
+  const issues = [];
+  if (!tt.ok) issues.push('No clash-free timetable: ' + (pairClashes(all, pins).map(x => x.join(' and ')).join(', ') || 'the full set does not fit together'));
+  for (const e of exams) issues.push(`${e.kind === 'midsem' ? 'Midsem' : 'Compre'} clash: ${e.a} and ${e.b}`);
+  if (units > cap) issues.push(`${units} units is over your limit of ${cap}`);
+  return { courses, score: Math.round(100 * sum / tot), parts, units, doubled, timetable: tt, exams, issues, ok: tt.ok && !exams.length && units <= cap };
+}
+/** Ranks combinations for a pattern such as {DEL:1,HUEL:2,OPEL:0}. */
+export function generateCombos(pattern, byType, scored, p, base = [], pins = {}, limit = 20) {
+  const pool = {};
+  for (const t of Object.keys(pattern)) if (pattern[t]) {
+    pool[t] = (byType[t] || []).filter(c => !c.demo && fits(base, c, pins).ok).sort((a, b) => scored.get(b.no).score - scored.get(a.no).score).slice(0, 18);
+    if (pool[t].length < pattern[t]) return { combos: [], short: t, have: pool[t].length };
+  }
+  const pick = (a, n, i = 0) => n === 0 ? [[]] : a.slice(i).flatMap((x, k) => pick(a, n - 1, i + k + 1).map(r => [x, ...r]));
+  let sets = [[]];
+  for (const t in pool) { const opts = pick(pool[t], pattern[t]); sets = sets.flatMap(s => opts.map(o => [...s, ...o])); }
+  const rough = sets.map(cs => ({ cs, r: avg(cs.map(c => scored.get(c.no).score)) })).sort((a, b) => b.r - a.r);
+  const out = [], units = []; let tried = 0;
+  for (const { cs } of rough) {
+    if (tried >= 1500 || out.length >= limit * 5) break; tried++;
+    if (examClashes(cs).length) continue;
+    const r = scoreCombo(cs, scored, p, base, pins);
+    if (r.ok) out.push(r); else if (r.timetable.ok && !r.exams.length) units.push(r.units);
+  }
+  out.sort((a, b) => b.score - a.score);
+  return { combos: out.slice(0, limit), overUnits: !out.length && units.length ? Math.min(...units) : null };
+}

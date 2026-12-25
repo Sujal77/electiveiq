@@ -1,0 +1,72 @@
+# ElectiveIQ's own tagging, judged from course titles. NOT official. no|topics (main first)|skills|styles
+GS F223|media communication society|reading writing|writing exams
+GS F231|society policy|reading analysis|writing exams
+GS F232|psychology research|reading analysis|exams writing
+GS F233|policy politics economics|analysis writing|writing presentations
+GS F234|economics policy india|analysis reading quant|exams writing
+GS F241|writing literature|creative writing|writing projects
+GS F242|society literature|reading writing|writing presentations
+GS F243|politics india media|reading|exams quizzes
+GS F244|writing media communication|writing|writing projects
+GS F245|communication performance|speaking|presentations
+GS F313|politics philosophy economics|reading analysis|writing exams
+GS F322|film literature|analysis writing|writing presentations
+GS F331|research data society|analysis quant writing|projects writing
+GS F332|india politics society|reading writing|exams writing
+GS F333|policy politics management|reading analysis|exams writing
+GS F334|management technology economics|analysis reading|presentations exams
+GS F342|communication technology media|analysis writing|writing projects
+GS F343|film media|creative handson|projects
+GS F344|writing marketing media|creative writing|writing projects
+HSS F222|language research|analysis reading|exams quizzes
+HSS F223|music india|reading creative|exams presentations
+HSS F224|writing research communication|writing|writing presentations
+HSS F226|philosophy literature art|reading analysis|writing exams
+HSS F235|philosophy ethics|analysis reading|writing exams
+HSS F236|logic philosophy math|quant analysis|exams quizzes
+HSS F247|technology society data|analysis writing|projects writing
+HSS F250|art literature media|creative analysis|writing projects
+HSS F316|literature india society|reading writing|writing presentations
+HSS F323|psychology management|analysis reading|exams presentations
+HSS F328|management psychology|reading speaking|presentations exams
+HSS F329|music research|reading analysis|exams writing
+HSS F332|film art|analysis creative|writing projects
+HSS F334|philosophy ethics india|reading|exams writing
+HSS F343|ethics management philosophy|analysis writing|writing presentations
+HSS F346|politics policy|reading analysis|exams writing
+HSS F349|environment literature|reading writing|writing presentations
+HSS F380|performance art|creative speaking|presentations projects
+HSS F381|environment entrepreneurship|speaking handson|projects presentations
+BITS F214|technology society philosophy|reading analysis|writing exams
+BITS F225|environment|reading|exams
+BITS F226|communication management|speaking|presentations
+BITS F385|society politics|reading writing|writing exams
+CS F211|algorithms software|coding quant|exams labs
+CS F212|data software systems|coding analysis|exams labs
+CS F213|software|coding|exams labs
+CS F241|systems electronics|coding handson|exams labs
+CS F320|data ai math|coding quant|exams labs projects
+CS F407|ai algorithms|coding quant|exams projects
+CS F422|systems algorithms simulation|coding quant|labs projects exams
+CS F425|ai data|coding quant|labs projects exams
+CS F426|data ai algorithms|coding quant|labs projects
+CS F437|ai|coding|projects labs
+ECON F211|economics|quant analysis|exams quizzes
+MGTS F211|management|reading analysis|exams presentations
+ME F218|solids design|quant|exams
+ME F219|manufacturing|reading handson|exams labs
+ME F220|thermal energy|quant|exams labs
+ME F221|design solids|quant|exams
+ME F325|materials fluids research|quant analysis|exams presentations
+ME F424|energy environment thermal management|analysis reading|exams projects
+ME F425|manufacturing design materials|handson reading|projects exams
+ME F430|fluids solids simulation research|quant coding|exams projects
+ME F434|simulation data manufacturing ai|coding analysis|projects
+ME F441|automotive thermal design|reading analysis|exams presentations
+ME F452|materials solids design research|quant analysis|exams projects
+ME F485|simulation fluids thermal research|quant coding|projects exams
+MF F219|operations management|quant analysis|exams
+MF F220|manufacturing materials|handson quant|labs exams
+MF F318|manufacturing materials|reading|exams
+MF F319|operations management data|quant analysis|exams presentations
+MF F473|design entrepreneurship manufacturing|creative handson|projects presentations

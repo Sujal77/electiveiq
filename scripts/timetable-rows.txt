@@ -1,0 +1,155 @@
+# Source: BITS Pilani, Pilani campus, Timetable Second Semester 2025-26 (03 Mar 2026)
+# courseNo|title|L P U|section|instructor|room|days and hours|midsem|compre
+GS F223|Introduction to Mass Communication|3 - 3|L1|Sushila Shekhawat|6103|T Th F 4|09/03 AN1|04/05 FN
+GS F231|Dynamics of Social Change|3 - 3|L1|Madhurima Das|6105|T Th F 5|11/03 FN1|08/05 FN
+GS F232|Introductory Psychology|3 - 3|L1|Tanu Shukla|6155|M W F 8|10/03 FN1|05/05 FN
+GS F233|Public Policy|3 - 3|L1|Natasha Hazarika|6156|M W F 8|10/03 FN1|05/05 FN
+GS F234|Development Economics|3 - 3|L1|Leela Rani|6162|M W 3 Th 9|14/03 AN1|16/05 FN
+GS F241|Creative Writing|2 1 3|L1|Devika|6162|T Th F 3|10/03 AN1|06/05 FN
+GS F242|Cultural Studies|3 - 3|L1|Susan Haris|6156|M W F 7|14/03 FN1|15/05 FN
+GS F243|Current Affairs|3 - 3|L1|Sanjiv Kumar Choudhary|6155|M W 2 T 9|12/03 AN1|12/05 FN
+GS F244|Reporting and Writing for Media|2 1 3|L1|Gajendra Singh Chauhan|6155|T Th F 4|09/03 AN1|04/05 FN
+GS F245|Effective Public Speaking|2 1 3|L1|Pushp Lata|6155|M W 4 T 10|12/03 FN1|11/05 FN
+GS F313|Marxian Thoughts|3 - 3|L1|Paul Mathew|2203|T Th F 4|09/03 AN1|04/05 FN
+GS F322|Critical Analysis of Literature and Cinema|3 - 3|L1|Prateek|6152|M W F 8|10/03 FN1|05/05 FN
+GS F331|Techniques in Social Research|3 - 3|L1|Tanu Shukla|6156|T Th F 5|11/03 FN1|08/05 FN
+GS F332|Contemporary India|3 - 3|L1|Veena R|6156|T Th F 4|09/03 AN1|04/05 FN
+GS F333|Public Administration|3 - 3|L1|Sailaja Nandigama|6161|M W F 7|14/03 FN1|15/05 FN
+GS F334|Global Business, Technology and Knowledge|3 - 3|L1|Praveen Goyal|6153|M W F 8|10/03 FN1|05/05 FN
+GS F342|Computer Mediated Communication|3 - 3|L1|Virendra Singh Nirban|6101|T Th F 4|09/03 AN1|04/05 FN
+GS F343|Short Film and Video Production|3 - 3|L1|Sushila Shekhawat|6152|M W 3 Th 9|14/03 AN1|16/05 FN
+GS F344|Copywriting|2 - 2|L1|Gajendra Singh Chauhan|6102|M W 7|14/03 FN1|15/05 FN
+HSS F222|Linguistics|3 - 3|L1|Sanjiv Kumar Choudhary|6108|M W F 8|10/03 FN1|05/05 FN
+HSS F223|Appreciation of Indian Music|3 - 3|L1|Hricha Rashmi|6104|M W F 8|10/03 FN1|05/05 FN
+HSS F224|English Skills for Academics|3 - 3|L1|Chintalapalli Vijayakumar|1223|M W F 7|14/03 FN1|15/05 FN
+HSS F226|Postmodernism|3 - 3|L1|Devika|6152|M W F 7|14/03 FN1|15/05 FN
+HSS F235|Introductory Philosophy|3 - 3|L1|Anupam Yadav|6102|T Th F 4|09/03 AN1|04/05 FN
+HSS F236|Symbolic Logic|3 - 3|L1|Anupam Yadav|6156|M W 2 T 9|12/03 AN1|12/05 FN
+HSS F247|Social Informatics|3 - 3|L1|Virendra Singh Nirban|6101|M W 2 T 9|12/03 AN1|12/05 FN
+HSS F250|Comics and Visual Culture|3 - 3|L1|Shriya Raina|1205|M W F 7|14/03 FN1|15/05 FN
+HSS F316|Popular Literature and Culture of South Asia|3 - 3|L1|Shriya Raina|1203|T Th F 4|09/03 AN1|04/05 FN
+HSS F323|Organizational Psychology|3 - 3|L1|Rajneesh Choubisa|6105|T Th F 4|09/03 AN1|04/05 FN
+HSS F328|Human Resource Development|3 - 3|L1|Rajneesh Choubisa|2203|M W F 7|14/03 FN1|15/05 FN
+HSS F329|Musicology: An Introduction|3 - 3|L1|Hricha Rashmi|6163|T Th F 4|09/03 AN1|04/05 FN
+HSS F332|Cinematic Art|- - 3|L1|Paul Mathew|6109|M W F 7|14/03 FN1|15/05 FN
+HSS F334|Srimad Bhagavad Gita|3 - 3|L1|Vinay Chamola|6164|T Th F 4|11/03 FN2|08/05 AN
+HSS F334|Srimad Bhagavad Gita|3 - 3|L2|Pratik Narang|6101|T Th F 5|11/03 FN2|08/05 AN
+HSS F343|Professional Ethics|3 - 3|L1|Kumar Neeraj Sachdev|6104|T Th F 4|09/03 AN1|04/05 FN
+HSS F346|International Relations|3 - 3|L1|Veena R|1203|M W F 7|14/03 FN1|15/05 FN
+HSS F349|Ecocriticism|3 - 3|L1|Susan Haris|6155|T Th F 2|09/03 FN1|02/05 FN
+HSS F380|Performance Studies|- - 3|L1|Prateek|6156|M W 3 Th 9|14/03 AN1|16/05 FN
+HSS F381|Environmental Sustainability Ventures|- - 3|L1|Natasha Hazarika|5103|M F 11 12||
+BITS F214|Science, Technology and Modernity|3 - 3|L1|Natasha Hazarika|6155|M W 3 Th 9|14/03 AN1|16/05 FN
+BITS F225|Environmental Studies|3 - 3|L1|B Vani|5102|M W F 10|08/03 FN1|30/04 FN
+BITS F225|Environmental Studies|3 - 3|L2|B Vani|5106|T Th F 6|08/03 FN1|30/04 FN
+BITS F226|Soft Skills for Professionals|3 - 3|L1|Sangeeta Sharma|6155|M W F 7|14/03 FN1|15/05 FN
+BITS F385|Introduction to Gender Studies|3 - 3|L1|Madhurima Das|6105|M W F 8|10/03 FN1|05/05 FN
+CS F211|Data Structures and Algorithms|3 1 4|L1|Poonam Goyal|6109|M W 4 T 10|12/03 FN2|11/05 AN
+CS F211|Data Structures and Algorithms|3 1 4|L2|Vishal Gupta|6109|T Th F 3|12/03 FN2|11/05 AN
+CS F211|Data Structures and Algorithms|3 1 4|P1|Aniket Upadhyay|6017|F 7 8 9||
+CS F211|Data Structures and Algorithms|3 1 4|P2|Soumya R Saju|6017|M 1 2 3||
+CS F211|Data Structures and Algorithms|3 1 4|P3|Priyanka Jain|6118|S 1 2 3||
+CS F211|Data Structures and Algorithms|3 1 4|P4|Nikhil Maurya|6119|S 1 2 3||
+CS F211|Data Structures and Algorithms|3 1 4|P5|Nikhil Maurya|6017|T 7 8 9||
+CS F211|Data Structures and Algorithms|3 1 4|P6|Parmod|6018|T 7 8 9||
+CS F211|Data Structures and Algorithms|3 1 4|P7|Priyanka Jain|6017|Th 7 8 9||
+CS F211|Data Structures and Algorithms|3 1 4|P8|Aniket Upadhyay|6018|Th 7 8 9||
+CS F211|Data Structures and Algorithms|3 1 4|P9|Soumya R Saju|6017|W 1 2 3||
+CS F212|Database Systems|3 1 4|L1|Haribabu K|6163|M W 4 T 10|10/03 AN2|06/05 AN
+CS F212|Database Systems|3 1 4|L2|Navneet Goyal|6163|T Th F 3|10/03 AN2|06/05 AN
+CS F212|Database Systems|3 1 4|P1|Devika S|6017|F 1 2||
+CS F212|Database Systems|3 1 4|P2|Ravi Kumar Sharma|6017|T 1 2||
+CS F212|Database Systems|3 1 4|P3|Anukriti Pandey|6114|T 1 2||
+CS F212|Database Systems|3 1 4|P4|Neha|6019|T 1 2||
+CS F212|Database Systems|3 1 4|P5|Ravi Kumar Sharma|6114|Th 1 2||
+CS F212|Database Systems|3 1 4|P6|Anukriti Pandey|6118|Th 7 8||
+CS F212|Database Systems|3 1 4|P7|Neha|6117|Th 1 2||
+CS F212|Database Systems|3 1 4|P8|Devika S|6119|Th 7 8||
+CS F213|Object Oriented Programming|3 1 4|L1|Tanmay Mahapatra|6105|M W F 7|12/03 AN2|12/05 AN
+CS F213|Object Oriented Programming|3 1 4|L2|Avinash Gautam|6105|T Th F 3|12/03 AN2|12/05 AN
+CS F213|Object Oriented Programming|3 1 4|P1|Subhajit Roy|6117|F 1 2||
+CS F213|Object Oriented Programming|3 1 4|P2|Shreya Gupta|6116|F 10 11||
+CS F213|Object Oriented Programming|3 1 4|P3|Shreya Gupta|6018|T 1 2||
+CS F213|Object Oriented Programming|3 1 4|P4|Subhajit Roy|6114|Th 7 8||
+CS F241|Microprocessors and Interfacing|3 1 4|L1C|Janardan Prasad Misra|5105|M W 5 Th 10|13/03 AN1|14/05 FN
+CS F241|Microprocessors and Interfacing|3 1 4|T1C|Tejasvi Alladi|6102|F 9||
+CS F241|Microprocessors and Interfacing|3 1 4|T2C|Gopal Singh Phartiyal|6105|F 9||
+CS F241|Microprocessors and Interfacing|3 1 4|T3C|Pranjal Vyas|5106|W 1||
+CS F241|Microprocessors and Interfacing|3 1 4|T4C|Tejasvi Alladi|6108|W 9||
+CS F241|Microprocessors and Interfacing|3 1 4|T5C|Gopal Singh Phartiyal|6105|W 9||
+CS F241|Microprocessors and Interfacing|3 1 4|P1C|Rudresh Pillai|6013|F 1 2||
+CS F241|Microprocessors and Interfacing|3 1 4|P2C|Tulika Tewari|6114|F 1 2||
+CS F241|Microprocessors and Interfacing|3 1 4|P3C|Suvrojyoti Biswas|6116|S 1 2||
+CS F241|Microprocessors and Interfacing|3 1 4|P4C|Vijay Shankar A|6116|T 1 2||
+CS F241|Microprocessors and Interfacing|3 1 4|P5C|Devanshu Sahoo|6118|T 1 2||
+CS F241|Microprocessors and Interfacing|3 1 4|P6C|Nivedan Yakolli|6118|Th 1 2||
+CS F241|Microprocessors and Interfacing|3 1 4|P7C|Raja Piyush|6119|Th 1 2||
+CS F241|Microprocessors and Interfacing|3 1 4|P8C|Akanksha Rao|6018|Th 1 2||
+CS F320|Foundations of Data Science|3 - 3|L1|Navneet Goyal, Bharat Richhariya|6101|M W F 8|10/03 FN1|05/05 FN
+CS F320|Foundations of Data Science|3 - 3|P1|Aravind B S|6013|S 1 2||
+CS F320|Foundations of Data Science|3 - 3|P2|Aravind B S|6016|S 4 5||
+CS F407|Artificial Intelligence|3 - 3|L1|Amit Dua, Asish Bera|6101|M W 4 T 10|12/03 FN1|11/05 FN
+CS F422|Parallel Computing|3 - 3|L1|Haribabu K, Mukesh Kumar Rohil|6103|M W F 9|11/03 AN1|09/05 FN
+CS F422|Parallel Computing|3 - 3|P1|Haribabu K|6116|S 3 4||
+CS F425|Deep Learning|3 - 3|L1|Pratik Narang|6102|M W 5 Th 10|13/03 AN1|14/05 FN
+CS F425|Deep Learning|3 - 3|P1|Ghufran Alam Siddiqui|6017|Th 1 2||
+CS F425|Deep Learning|3 - 3|P2|Ghufran Alam Siddiqui|6118|S 4 5||
+CS F425|Deep Learning|3 - 3|P3|Prashant Trivedi|6013|S 6 7||
+CS F426|Graph Mining|3 1 4|L1|Vinti Agarwal|6104|M W 4 T 10|12/03 FN1|11/05 FN
+CS F426|Graph Mining|3 1 4|P1|Ashin Babu|6116|S 8 9||
+CS F437|Generative AI|- - 3|L1|Poonam Goyal, Pratik Narang|6101|M W F 9|11/03 AN1|09/05 FN
+CS F437|Generative AI|- - 3|P1|Yadav Sunil Kailash M|6119|T 1 2||
+ECON F211|Principles of Economics|3 - 3|L1|Rahul Arora and team|5105|M W F 8|11/03 AN2|09/05 AN
+ECON F211|Principles of Economics|3 - 3|L2|Rahul Arora and team|5102|T Th F 5|11/03 AN2|09/05 AN
+ECON F211|Principles of Economics|3 - 3|T1|Ten parallel tutorials, T1 to T10||M 1||
+ECON F211|Principles of Economics|3 - 3|T11|Ten parallel tutorials, T11 to T20||M 9||
+MGTS F211|Principles of Management|3 - 3|L1|Moammad Faraz Naim|6163|M W 3 Th 9|11/03 AN2|09/05 AN
+MGTS F211|Principles of Management|3 - 3|L2|Moammad Faraz Naim|6109|M W F 8|11/03 AN2|09/05 AN
+MGTS F211|Principles of Management|3 - 3|T1|Moammad Faraz Naim|1231|M 1||
+MGTS F211|Principles of Management|3 - 3|T2|Jyoti|5105|M 1||
+MGTS F211|Principles of Management|3 - 3|T3|Jayashree Mahesh|6101|M 1||
+ME F218|Advanced Mechanics of Solids|2 - 2|L1|Mani Sankar Dasgupta|1233|T F 3|10/03 AN1|06/05 FN
+ME F218|Advanced Mechanics of Solids|2 - 2|T1|Murali Palla|1203|Th 3||
+ME F218|Advanced Mechanics of Solids|2 - 2|T2|Amit Rajnarayan Singh|1205|Th 3||
+ME F218|Advanced Mechanics of Solids|2 - 2|T3|Venkatesh Kadbur Prabhakar|1233|Th 3||
+ME F219|Manufacturing Processes|3 1 4|L1|Geeta Bhatt|1233|M W 5 Th 10|13/03 AN1|14/05 FN
+ME F219|Manufacturing Processes|3 1 4|T1|Radha Raman Mishra|1203|F 1||
+ME F219|Manufacturing Processes|3 1 4|T2|Tribeni Roy|1205|F 1||
+ME F219|Manufacturing Processes|3 1 4|T3|Geeta Bhatt|1202|F 1||
+ME F219|Manufacturing Processes|3 1 4|P1|Anuj Sharma|7101|S 1 2||
+ME F219|Manufacturing Processes|3 1 4|P2|Amit Kumar|7101|T 7 8||
+ME F219|Manufacturing Processes|3 1 4|P3|Radha Raman Mishra|7101|M 1 2||
+ME F219|Manufacturing Processes|3 1 4|P4|Sunil Sinhmar|7101|W 1 2||
+ME F220|Heat Transfer|3 1 4|L1|P Srinivasan|6109|T Th F 2|09/03 FN1|02/05 FN
+ME F220|Heat Transfer|3 1 4|T1|Srinibas Tripathy|1205|F 9||
+ME F220|Heat Transfer|3 1 4|T2|Biswadip Shome|1204|F 9||
+ME F220|Heat Transfer|3 1 4|T3|C Ranganayakulu|1223|F 9||
+ME F220|Heat Transfer|3 1 4|P1|Srinibas Tripathy|2124|T 7 8||
+ME F220|Heat Transfer|3 1 4|P2|C Ranganayakulu|2124|Th 7 8||
+ME F220|Heat Transfer|3 1 4|P3|Shyam Sunder Yadav|2124|M 1 2||
+ME F220|Heat Transfer|3 1 4|P4|Biswadip Shome|2124|W 1 2||
+ME F221|Mechanisms and Machines|3 - 3|L1|Jitendra Singh Rathore|5106|M W 4 T 10|12/03 FN1|11/05 FN
+ME F221|Mechanisms and Machines|3 - 3|T1|Sharad Shrivastava|6105|T 1||
+ME F221|Mechanisms and Machines|3 - 3|T2|Jitendra Singh Rathore|6109|T 1||
+ME F221|Mechanisms and Machines|3 - 3|T3|Sachin Ulhasrao Belgamwar|6155|T 1||
+ME F221|Mechanisms and Machines|3 - 3|T4|Arun Kumar Jalan|6107|T 1||
+ME F221|Mechanisms and Machines|3 - 3|T5|Hemant Sharma|6108|T 1||
+ME F325|Fundamentals of Soft Matter|- - 3|L1|A R Harikrishnan|6104|M W 5 Th 10|13/03 AN1|14/05 FN
+ME F424|Energy Management|3 - 3|L1|Manoj Kumar Soni|1202|M W F 10|13/03 FN1|13/05 FN
+ME F425|Additive Manufacturing|3 - 3|L1|Radha Raman Mishra|1226|M W F 9|11/03 AN1|09/05 FN
+ME F430|Fluid-Structure Interactions|- - 3|L1|Gaurav Sharma|1231|M W 5 Th 10|13/03 AN1|14/05 FN
+ME F434|Digital Twins in Mechanical Engineering|- - 3|L1|Madhurjya Dev Choudhury|1204|M W 4 T 10|12/03 FN1|11/05 FN
+ME F441|Automotive Vehicles|3 - 3|L1|Srinibas Tripathy|1231|T Th F 3|10/03 AN1|06/05 FN
+ME F452|Composite Materials and Design|3 - 3|L1|Faizan Mohammad Rashid|1220|M W F 7|14/03 FN1|15/05 FN
+ME F485|Numerical Techniques for Fluid Flow and Heat Transfer|3 - 3|L1|Shyam Sunder Yadav|1202|M W F 7|14/03 FN1|15/05 FN
+MF F219|Operations Management|3 - 3|L1|Girish Kant Garg|6107|T Th F 3|10/03 AN1|06/05 FN
+MF F219|Operations Management|3 - 3|T1|Amit Kumar Jain|1204|F 1||
+MF F220|Metrology and Quality Assurance|2 1 3|L1|Tribeni Roy|1226|M W 5|13/03 AN1|14/05 FN
+MF F220|Metrology and Quality Assurance|2 1 3|T1|Tribeni Roy|1226|Th 10||
+MF F220|Metrology and Quality Assurance|2 1 3|P1|Amgoth Anitha|7202|T 7 8||
+MF F318|Non-Traditional Manufacturing Processes|3 - 3|L1|Anuj Sharma|1203|M W 2 T 9|09/03 AN1|04/05 FN
+MF F318|Non-Traditional Manufacturing Processes|3 - 3|T1|Anuj Sharma|1203|M 1||
+MF F319|Supply Chain Management|3 - 3|L1|Srikanta Routroy|6164|M W F 8|10/03 FN1|05/05 FN
+MF F319|Supply Chain Management|3 - 3|T1|Rahul|1203|M 3||
+MF F319|Supply Chain Management|3 - 3|T2|Hitesh Sharma|1227|F 1||
+MF F473|Product Design and Development|3 - 3|L1|Hemant Sharma|1226|M W F 7|14/03 FN1|15/05 FN
