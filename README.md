@@ -1,6 +1,6 @@
 # ElectiveIQ
 
-Helps BITS Pilani students in 2-2 choose electives. Branch code, CGPA, what matters most and career path in; one DEL, one HUEL and one OPEL out, with no clashes against the CDCs.
+Helps BITS Pilani students in 2-2 choose electives. Branch code, CGPA, what matters most, career path and further studies in; one DEL, one HUEL and one OPEL out, with no clashes against the CDCs.
 
 Live: https://sujal77.github.io/electiveiq/
 
@@ -12,7 +12,7 @@ Live: https://sujal77.github.io/electiveiq/
 | Path | Job |
 |---|---|
 | `js/engine.js` | Scoring, clash solver and picks. Pure functions |
-| `js/taxonomy.js` | Topics and career paths, as plain data |
+| `js/taxonomy.js` | Topics, career paths, fields of study and the words we understand, as plain data |
 | `js/app.js` | The two pages and the course sheet |
 | `js/grading.js` | Average, cutoffs and the marks calculator |
 | `js/importer.js` | Timetable rows or JSON to sections |

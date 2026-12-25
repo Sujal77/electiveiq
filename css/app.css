@@ -45,3 +45,4 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(600px,
 .mail{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit;font-size:15px;line-height:1.5;background:var(--panel);border-radius:16px;padding:16px 18px}
 
 .pick .few{color:inherit;flex-basis:100%;font-size:.9rem;line-height:1.45}
+.grp{margin-bottom:-6px;font-weight:600}#want:empty{display:none}

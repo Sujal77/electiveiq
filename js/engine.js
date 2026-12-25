@@ -1,6 +1,6 @@
 // ElectiveIQ recommendation engine. Pure functions on structured data: no AI, no network, no DOM.
 import { curveScore, pastScore } from './grading.js';
-import { CAREERS, LEXICON, PRIORITIES, GRADES, TOPICS, SKILLS, STYLES, FACTORS } from './taxonomy.js';
+import { CAREERS, FIELDS, MBA_FIELDS, PLAN_AS, WANTS, LEXICON, PRIORITIES, GRADES, TOPICS, SKILLS, STYLES, FACTORS } from './taxonomy.js';
 
 export const MIN_REPORTS = 5; // below this, student reports are shown but never affect a score
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -11,12 +11,40 @@ export function topicsFromText(text) {
   const t = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9-]+/g, ' ') + ' ';
   return Object.keys(LEXICON).filter(k => LEXICON[k].some(w => t.includes(w.startsWith(' ') || w.length <= 3 ? w : ' ' + w)));
 }
-/** A career goal in the student's words -> {names, main, also}. Understands the listed paths and any topic words. */
-export function careerTopics(text) {
-  const t = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9-]+/g, ' ') + ' ', hit = CAREERS.filter(c => c.name.toLowerCase() === String(text || '').trim().toLowerCase() || c.words.some(w => t.includes(w.startsWith(' ') ? w : ' ' + w)));
-  const main = [...new Set([...hit.flatMap(c => c.main), ...topicsFromText(text)])];
+/** A goal in the student's words -> {names, main, also}. Understands the listed entries and any topic words. */
+function pathTopics(text, list) {
+  const raw = String(text || '').trim().toLowerCase(), t = ' ' + raw.replace(/[^a-z0-9/-]+/g, ' ') + ' ', exact = list.find(c => c.name.toLowerCase() === raw);
+  const hit = exact ? [exact] : list.filter(c => c.words.some(w => t.includes(w.startsWith(' ') ? w : ' ' + w)));
+  const main = [...new Set([...hit.flatMap(c => c.main), ...(exact ? [] : topicsFromText(text))])];
   return { names: hit.map(c => c.name), main, also: [...new Set(hit.flatMap(c => c.also))].filter(x => !main.includes(x)) };
 }
+export const careerTopics = text => pathTopics(text, CAREERS);
+/** Further studies: plan is 'ms', 'phd' or 'mba'. */
+export const studyTopics = (plan, field) => (plan ? pathTopics(field, plan === 'mba' ? MBA_FIELDS : FIELDS) : { names: [], main: [], also: [] });
+export const low = s => s.replace(/^[A-Z](?![A-Z])/, x => x.toLowerCase());
+/** "a masters in robotics" */
+export const studyAs = (plan, field) => `${PLAN_AS[plan]} in ${low(studyTopics(plan, field).names.find(n => n.toLowerCase() === String(field).trim().toLowerCase()) || String(field).trim())}`;
+const NOT = /\b(no|not|avoid|hate|dislike|less|fewer|without|don'?t|never|bad at|weak|skip)\b/;
+/** "What matters most?" as typed -> {goal, like, avoid}, each of like and avoid holding topics, skills and styles. */
+export function readWant(text) {
+  const out = { goal: null, like: { topics: [], skills: [], styles: [] }, avoid: { topics: [], skills: [], styles: [] } }, has = (t, ws) => ws.some(w => t.includes(' ' + w));
+  const whole = ' ' + String(text || '').toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, ' ').trim() + ' ';
+  out.goal = Object.keys(WANTS.goals).find(g => has(whole.replace(/[^a-z' -]+/g, ' '), WANTS.goals[g])) || null;
+  for (const part of whole.split(/[,;.\n]|\bbut\b|\bwith\b/)) {
+    let not = false;
+    part.split(/\band\b|&/).forEach((bit, i) => { // "no coding and exams" is one refusal; "no exams and learn AI" is not
+      const t = ' ' + bit.replace(/[^a-z' -]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+      not = NOT.test(t) || (i > 0 && not && t.trim().split(' ').length < 2);
+      const side = out[not ? 'avoid' : 'like'];
+      side.topics.push(...topicsFromText(t));
+      for (const k of ['skills', 'styles']) side[k].push(...Object.keys(WANTS[k]).filter(x => has(t, WANTS[k][x])));
+    });
+  }
+  for (const s of ['like', 'avoid']) for (const k in out[s]) out[s][k] = [...new Set(out[s][k])];
+  return out;
+}
+/** The readable names of one side of readWant. */
+export const wantNames = side => [...new Set([...side.topics.map(t => TOPICS[t]), ...side.skills.map(t => SKILLS[t]), ...side.styles.map(t => STYLES[t])].map(low))].filter((x, _, a) => !(x === 'essays and papers' && a.includes('writing')) && !(x === 'software' && a.includes('coding')));
 /** How a CGPA shifts the workload that suits a student: down when there is ground to make up, up when there is room. */
 export const cgpaShift = g => (+g > 0 && +g <= 10 ? clamp((+g - 7.5) * .07, -.18, .12) : 0);
 export function gradeSkill(code) {
@@ -102,9 +130,25 @@ export function scoreCourse(c, p, reports, curves) {
 
   const research = topicsFromText(p.sop), career = careerTopics(p.career);
   f.research = overlap(research, topics); f.career = overlap(career.main, topics, career.also);
-  const tr = topics.filter(t => research.includes(t)), tc = topics.filter(t => career.main.includes(t)), ta = topics.filter(t => career.also.includes(t)), path = career.names[0] ? career.names[0].replace(/^[A-Z](?![A-Z])/, x => x.toLowerCase()) : 'your career goal';
+  const tr = topics.filter(t => research.includes(t)), tc = topics.filter(t => career.main.includes(t)), ta = topics.filter(t => career.also.includes(t)), path = career.names[0] ? low(career.names[0]) : 'your career goal';
   if (tr.length) why.push({ f: 'research', t: `Connects to your research plan through ${name(TOPICS, tr)}` });
   if (tc.length) why.push({ f: 'career', t: `Builds ${name(TOPICS, tc)} for ${path}` }); else if (ta.length) why.push({ f: 'career', t: `${name(TOPICS, ta).replace(/^./, x => x.toUpperCase())} is useful alongside ${path}` });
+
+  if (p.study?.plan) {
+    const st = studyTopics(p.study.plan, p.study.field), as = studyAs(p.study.plan, p.study.field), a = topics.filter(t => st.main.includes(t)), b = topics.filter(t => st.also.includes(t));
+    f.study = overlap(st.main, topics, st.also);
+    if (a.length) why.push({ f: 'study', t: `Builds ${name(TOPICS, a)} for ${as}` }); else if (b.length) why.push({ f: 'study', t: `${name(TOPICS, b).replace(/^./, x => x.toUpperCase())} is useful before ${as}` });
+  }
+  if (p.want) {
+    const { like, avoid } = p.want, both = { topics, skills, styles }, got = side => ({ topics: topics.filter(t => side.topics.includes(t)), skills: skills.filter(t => side.skills.includes(t)), styles: styles.filter(t => side.styles.includes(t)) });
+    const yes = got(like), no = got(avoid), asked = ['topics', 'skills', 'styles'].filter(k => like[k].length), bad = wantNames(no);
+    if (asked.length || Object.values(avoid).some(a => a.length)) {
+      const pos = asked.length ? Math.max(...asked.map(k => (k === 'topics' ? overlap(like.topics, both.topics) : yes[k].length ? .85 : .1))) : .85;
+      f.want = bad.length ? pos * .2 : pos;
+    }
+    if (wantNames(yes).length) why.push({ f: 'want', t: `Has what you asked for: ${wantNames(yes).join(', ')}` });
+    if (bad.length) watch.push(`Likely to involve ${bad.join(', ')}, which you wanted to avoid`);
+  }
 
   const ev = skillEvidence(p), parts = skills.map(s => ((p.strengths || []).includes(s) ? 1 : 0) - ((p.weaknesses || []).includes(s) ? 1 : 0) + (ev[s] || 0) * .8);
   f.strength = (p.strengths || []).length + (p.weaknesses || []).length + Object.keys(ev).length ? clamp(.5 + .5 * avg(parts)) : null;
@@ -133,7 +177,7 @@ export function scoreCourse(c, p, reports, curves) {
     if (f.grading >= .56) why.push({ f: 'grading', t: up != null && up <= 0 ? `The average student got an A last time${c.past.n < 2 ? ', though only one semester is on record' : ''}` : g && up != null && up <= 18 ? `Graded kindly: the average student got ${a(g)}, and an A was only ${up}% above the average` : `Graded kindly: the average student got ${a(g)}` });
     else if (marks && f.grading < .42) watch.push(up >= 35 ? `Tougher grading: an A was ${up}% above the class average` : `Tougher grading: the average student got ${a(g)}`);
   }
-  const w = (PRIORITIES[p.priority] || PRIORITIES.balanced).w;
+  const w = { ...(PRIORITIES[p.priority] || PRIORITIES.balanced).w, ...(f.study != null && { study: { skills: 30, balanced: 16, research: 20 }[p.priority] || 8 }), ...(f.want != null && { want: 40 }) };
   let sum = 0, tot = 0, all = 0;
   for (const k in w) { all += w[k]; if (f[k] != null) { sum += w[k] * f[k]; tot += w[k]; } }
   if (marks && f.grading == null) { sum += w.grading * .4; tot += w.grading; } // unknown grading is a small risk, never a plus
@@ -153,7 +197,7 @@ export function projectsFor(code, db, p) {
     const own = a.dept === home, d = db.projects.depts[a.dept];
     const c = { no: `${own ? b.depts[0] : a.dept} F266:${a.id}`, title: a.title, U: 3, L: 0, dept: a.dept, sections: [], midsem: '', compre: '', prereq: [], tags: { topics: a.topics, skills: a.skills, styles: ['projects', 'writing'] }, project: a, type: own ? 'DEL' : 'OPEL' };
     const s = scoreCourse(c, p, [], []), hours = Math.max(...(d.hours.match(/\d+/g) || [6]).map(Number));
-    const match = marks ? s.factors.strength ?? .5 : s.factors.career ?? .1;
+    const match = (marks ? s.factors.strength ?? .5 : Math.max(s.factors.career ?? .1, s.factors.study ?? 0)) + ((s.factors.want ?? .3) - .3) * .5;
     return { c, s, rank: match + (own ? .12 : 0) - Math.max(0, hours - 6) * (marks ? .03 : .01) };
   }).sort((x, y) => y.rank - x.rank);
 }
@@ -228,11 +272,11 @@ export function scoreCombo(courses, scored, p, base = [], pins = {}) {
   const exams = examClashes(all), tt = solve(all, pins);
   // Two exams in a day count against an elective only as far as it is a weak match for the career. Three always count.
   let doubled = 0, strain = 0;
-  courses.forEach((c, i) => { for (const d of sameDay(c, all)) { doubled++; strain += d.with.length > 1 ? 1 : clamp((.8 - (s[i].factors.career ?? s[i].factors.interest ?? 0)) / .5); } });
+  courses.forEach((c, i) => { for (const d of sameDay(c, all)) { doubled++; strain += d.with.length > 1 ? 1 : clamp((.8 - Math.max(s[i].factors.career ?? s[i].factors.interest ?? 0, s[i].factors.study ?? 0, s[i].factors.want ?? 0)) / .5); } });
   const spacing = clamp(1 - (['cgpa', 'light'].includes(p.priority) ? doubled : strain) * .2); // when marks come first, clear exam days always help
   const g = s.map(x => x.factors.grading).filter(x => x != null);
-  const parts = { fit, interest: best('interest'), research: best('research'), career: best('career'), workload, grading: g.length === s.length ? avg(g) : null, spacing, variety };
-  const W = { fit: 62, workload: p.priority === 'light' ? 22 : 10, spacing: ['cgpa', 'light'].includes(p.priority) ? 16 : 10, variety: p.priority === 'balanced' ? 10 : 5, research: p.priority === 'research' ? 14 : 0, career: p.priority === 'skills' ? 14 : 0 };
+  const parts = { fit, interest: best('interest'), research: best('research'), career: best('career'), study: best('study'), workload, grading: g.length === s.length ? avg(g) : null, spacing, variety };
+  const W = { fit: 62, workload: p.priority === 'light' ? 22 : 10, spacing: ['cgpa', 'light'].includes(p.priority) ? 16 : 10, variety: p.priority === 'balanced' ? 10 : 5, research: p.priority === 'research' ? 14 : 0, career: p.priority === 'skills' ? 14 : 0, study: p.priority === 'skills' ? 8 : 0 };
   let sum = 0, tot = 0; for (const k in W) if (W[k] && parts[k] != null) { sum += W[k] * parts[k]; tot += W[k]; }
   const issues = [];
   if (!tt.ok) issues.push('No clash-free timetable: ' + (pairClashes(all, pins).map(x => x.join(' and ')).join(', ') || 'the full set does not fit together'));

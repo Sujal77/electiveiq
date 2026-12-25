@@ -69,3 +69,25 @@ test('official lists: some courses of other departments are DELs', () => {
   for (const [b, n] of [['A1', 'CHEM F325'], ['A3', 'CS F213'], ['A8', 'CS F213'], ['AA', 'CS F213'], ['A7', 'MATH F231'], ['AB', 'ME F424'], ['B3', 'MATH F424'], ['B5', 'MATH F424'], ['A4', 'EEE F242']]) assert.equal(E.electiveType(C(n), b, db), 'DEL', b + ' ' + n);
   assert.equal(E.electiveType(C('MF F473'), 'A4', db), 'OPEL'); assert.equal(E.electiveType(C('CHEM F325'), 'A4', db), 'OPEL');
 });
+import { FIELDS, MBA_FIELDS, COMMON } from '../js/taxonomy.js';
+test('career paths and fields: known topics, no repeats, each found by name', () => {
+  for (const l of [CAREERS, FIELDS, MBA_FIELDS]) { assert.equal(new Set(l.map(x => x.name)).size, l.length); for (const c of l) [...c.main, ...c.also].forEach(t => assert.ok(TOPICS[t], c.name + ' ' + t)); }
+  assert.ok(CAREERS.length >= 30); COMMON.forEach(n => assert.ok(CAREERS.some(c => c.name === n), n));
+  assert.deepEqual(E.careerTopics('Automotive and EV').names, ['Automotive and EV']); assert.ok(E.careerTopics('Energy and aerospace').main.includes('fluids'), 'older saved names still work');
+  assert.equal(E.studyAs('ms', 'Robotics'), 'a masters in robotics'); assert.equal(E.studyAs('phd', 'AI and machine learning'), 'a PhD in AI and machine learning'); assert.equal(E.studyTopics('', 'Robotics').main.length, 0); assert.ok(E.studyTopics('ms', 'quantum').main.includes('physics'));
+});
+test('own words: goals, likes and things to avoid', () => {
+  const r = E.readWant;
+  assert.equal(r('I want good grades').goal, 'cgpa'); assert.equal(r('something chill, less work').goal, 'light'); assert.equal(r('help in placements').goal, 'skills'); assert.equal(r('xyz').goal, null);
+  assert.deepEqual(r('learn coding, no essays').like.skills, ['coding']); assert.deepEqual(r('learn coding, no essays').avoid.skills, ['writing']);
+  assert.deepEqual(r('no coding and exams').avoid.styles, ['exams']); const m = r('no exams and learn AI'); assert.ok(m.like.topics.includes('ai')); assert.ok(!m.avoid.topics.includes('ai')); assert.deepEqual(m.avoid.styles, ['exams']);
+  assert.ok(r("I don't like coding but love psychology").like.topics.includes('psychology')); assert.ok(r("I don’t like coding but love psychology").avoid.skills.includes('coding'));
+  assert.equal(r('slight flight').goal, null);
+});
+test('further studies and own words change the picks', () => {
+  const pick = x => { const p = { priority: 'balanced', cgpa: 7.5, career: 'Consulting', ...x }, [s, t] = setup(p); return E.generateCombos({ DEL: 1, HUEL: 1, OPEL: 1 }, t, s, p, me, {}, 1).combos[0].courses; }, k = x => pick(x).map(c => c.no).join();
+  const base = k({}), ms = k({ study: { plan: 'ms', field: 'Aerospace' } }), mba = k({ study: { plan: 'mba', field: 'Finance' } }), w = pick({ want: E.readWant('psychology') });
+  console.log({ base, ms, mba, w: w.map(c => c.no).join() }); assert.notEqual(base, ms); assert.notEqual(ms, mba); assert.ok(w.some(c => c.tags.topics.includes('psychology')));
+  assert.ok(!pick({ career: 'Journalism and writing', want: E.readWant('no writing') }).some(c => c.tags.skills.includes('writing') && c.humanities));
+  const s = E.scoreCourse(C('GS F232'), { priority: 'balanced', cgpa: 7, career: '' }, []); assert.ok(s.factors.study == null && s.factors.want == null, 'nothing asked, nothing scored');
+});
