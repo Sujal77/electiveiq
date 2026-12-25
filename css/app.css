@@ -111,3 +111,5 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(600px,
 .sug{grid-template-columns:14px minmax(0,1fr) auto}.sug em{grid-row:1/3;grid-column:3;font:600 26px/1 var(--h);font-style:normal;text-align:center;min-width:60px}.sug em small{font:400 12px/1.3 'Figtree',sans-serif;margin-top:3px}#list h3.ty{font-size:22px;margin-top:14px}
 @media(max-width:700px){.wy{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.ctile .ct{font-size:16px;padding:10px 8px;hyphens:auto;-webkit-hyphens:auto}}
+.lead{font-size:19px;line-height:1.5;text-wrap:pretty}#about{display:grid;gap:14px}.cover{list-style:none;margin:0;padding:0 0 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}.cover li{padding:11px 0;border-bottom:1px solid var(--line);line-height:1.35}
+@media(max-width:560px){.cover{grid-template-columns:minmax(0,1fr)}}

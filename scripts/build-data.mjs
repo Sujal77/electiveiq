@@ -103,3 +103,12 @@ const write = (name, { courses: cs, ...rest }) => { writeFileSync(new URL(`../da
 write('pilani-2025-26-2', db);
 // The odd semester loads only when a student picks 2-1 or 3-1. Everything it does not name comes from the file above.
 write('pilani-2026-27-1', { id: 'pilani-2026-27-1', semester: 'First Semester 2026-27', parity: 'odd', source: ODD, other: { ...EVEN, only: only(out, oddNo) }, courses: oddOut });
+// What each course is about. Kept apart from the timetable so the first page stays light: { id: [intro, [topics]] }, no topics where the Bulletin has none.
+const about = {}, haveAll = new Set([...out, ...oddOut].map(c => c.no));
+for (const l of readFileSync(new URL('about.txt', here), 'utf8').split('\n')) {
+  if (!l.trim() || l[0] === '#') continue;
+  const [ids, intro, topics = ''] = l.split('|').map(x => x.trim());
+  for (const n of ids.split(', ')) { if (!haveAll.has(n)) throw new Error('about.txt: unknown course ' + n); if (about[n]) throw new Error('about.txt: twice ' + n); about[n] = [intro.replace(/^~/, ''), topics ? topics.split('; ') : []]; }
+}
+for (const n of haveAll) if (!about[n]) throw new Error('about.txt: nothing for ' + n);
+writeFileSync(new URL('../data/about.json', here), JSON.stringify({ source: { title: 'Academic Bulletin 2025-26', url: 'https://www.bits-pilani.ac.in/wp-content/uploads/uploadsnew/Academic-Bulletin-2025-26.pdf' }, courses: about }) + '\n');

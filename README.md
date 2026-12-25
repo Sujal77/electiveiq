@@ -49,3 +49,7 @@ Not affiliated with BITS Pilani.
 Each row of the comparison has a "Why?" that shows the working, course by course. Tap a course name to type another one; matches come from the student's own suggestions in that category (`findCourses()` in `js/engine.js`).
 
 The Courses tab lists the student's own suggested HUELs, OPELs and DELs, highest past grade first.
+
+## What each course is about
+
+`scripts/about.txt` holds a short intro and the main topics of every course, written by us from the Academic Bulletin 2025-26, Part VI. `npm run build:data` turns it into `data/about.json`, which loads only when a course is opened. Courses the Bulletin does not describe are marked with `~` and the site says so.
