@@ -3,16 +3,19 @@
 <head>
 <meta charset="utf-8">
 <title>ElectiveIQ</title>
-<meta name="claude:search" content="A personalised elective advisor for BITS Pilani students choosing DEL, HUEL and OPEL courses. Students fill in a profile, see scored courses with reasons, rank and compare elective combinations, check class and exam clashes on a week grid, and ask an advisor questions. White app with a cobalt blue header panel, sidebar on laptops and a bottom bar on phones. Also known as a course recommender or timetable checker.">
+<meta name="claude:search" content="A personalised elective advisor for BITS Pilani students choosing DEL, HUEL and OPEL courses. Students fill in a profile, see scored courses with reasons, rank and compare elective combinations, check class and exam clashes on a week grid, and ask an advisor questions. Dark slate app with bright timetable tiles, a menu along the top and a floating bar on phones. Also shows grade cutoffs with a marks calculator. Also known as a course recommender or timetable checker.">
+<meta name="theme-color" content="#1a1b25">
+<script>try{const t=localStorage.getItem("electiveiq.theme");if(t&&!window.claude)document.documentElement.dataset.theme=t}catch{}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <a class="skip" href="#main-start">Skip to content</a>
-<header id="top"><a class="brand" href="#overview" aria-label="ElectiveIQ overview"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7"/><rect class="a" x="6" y="6" width="5" height="16" rx="1.5"/><rect class="b" x="13" y="6" width="9" height="4.4" rx="1.5"/><rect class="c" x="13" y="11.8" width="6" height="4.4" rx="1.5"/><rect class="d" x="13" y="17.6" width="9" height="4.4" rx="1.5"/></svg>ElectiveIQ</a><nav id="nav" aria-label="Main"></nav><div id="who"></div></header>
+<header id="top"><a class="brand" href="#overview" aria-label="ElectiveIQ overview"><svg viewBox="0 0 28 28" aria-hidden="true"><rect class="c1" x="1" y="1" width="12" height="12" rx="4"/><rect class="c2" x="15" y="1" width="12" height="12" rx="4"/><rect class="c3" x="1" y="15" width="12" height="12" rx="4"/><rect class="c4" x="15" y="15" width="12" height="12" rx="4"/></svg>ElectiveIQ</a><nav id="nav" aria-label="Main"></nav><div id="tools"></div></header>
 <main id="main" tabindex="-1"><span id="main-start"></span><div id="view"><p class="loading">Loading the Pilani course data…</p></div></main>
+<nav id="tabs" aria-label="Pages"></nav>
 <dialog id="sheet" aria-label="Course details"></dialog>
 <div id="setbar" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
