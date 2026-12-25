@@ -2,14 +2,12 @@
 import * as E from './engine.js';
 import { TOPICS, STYLES, SKILLS, GOALS, CAREERS, COMMON, PLANS, PLAN_AS, FIELDS, MBA_FIELDS, DAY, GRADES, FACTORS } from './taxonomy.js';
 import { parseAny } from './importer.js';
-import { CUTS, problem } from './grading.js';
-import { curve, calc, gradeBlock, gradeForm } from './grading-view.js';
 
 const $ = s => document.querySelector(s), h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const view = $('#view'), sheet = $('#sheet'), T = ['DEL', 'HUEL', 'OPEL'], KEY = 'electiveiq.v2';
-const FRESH = { code: '', cgpa: '', career: '', goal: 'balanced', sem: '2-2', did: null, added: [], taken: [], proj: 'maybe', topicBy: 'find', topic: '', topicDept: '', topicProf: '', explore: '', pin: '', slots: null, mix: null, want: '', avoid: '', strong: '', plan: '', field: '', good: [], done: false, base: null, book: [], imported: null };
+const FRESH = { code: '', cgpa: '', career: '', goal: 'balanced', sem: '2-2', did: null, added: [], taken: [], proj: 'maybe', topicBy: 'find', topic: '', topicDept: '', topicProf: '', explore: '', pin: '', slots: null, mix: null, want: '', avoid: '', strong: '', plan: '', field: '', good: [], done: false, base: null, imported: null };
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-let S = { ...FRESH, ...read() }, all, odd, db, book = [], M, openNo;
+let S = { ...FRESH, ...read() }, all, odd, db, M, openNo;
 const UI = { turned: {}, rival: null, rslots: null, opts: false, optN: 8, cmp: false, pickRival: false, why: [], edit: null, drop: false, adding: false, aq: '', amsg: '', more: false, moref: false, edit: false, q: '', n: 5, sug: {} };
 const said = () => E.readBlanks(S.want, S.avoid, marks() ? '' : S.strong), typed = () => (S.want + S.avoid + (marks() ? '' : S.strong)).trim();
 const marks = () => ['cgpa', 'light'].includes(S.goal);
@@ -29,15 +27,14 @@ function model() {
   const map = new Map(courses.map(c => [c.no, c])), put = n => { if (!map.has(n) && all.first.includes(n)) map.set(n, bare(n)); return map.get(n); };
   const cdc = b ? (S.base || b.preset).map(n => map.get(n)).filter(Boolean) : [], added = b ? S.added.map(put).filter(c => c && !cdc.includes(c)) : [], base = [...cdc, ...added];
   const p = { cgpa: S.cgpa, year: +S.sem[0], career: marks() ? '' : S.career, priority: S.goal, strengths: marks() ? S.good : said().good, want: (S.want + S.avoid).trim() ? said() : null, study: S.plan && S.field.trim() ? { plan: S.plan, field: S.field } : null, explore: S.topicBy === 'find' ? S.explore : '', topic: hasTopic() ? { title: S.topic, dept: S.topicDept, prof: S.topicProf } : null }, inBase = new Set(base.map(c => c.no));
-  const curves = no => [...book.filter(r => r.no === no), ...S.book.map((r, i) => ({ ...r, mine: i })).filter(r => r.no === no)];
-  const scored = new Map(courses.map(c => [c.no, E.scoreCourse(c, p, [], curves(c.no))]));
+  const scored = new Map(courses.map(c => [c.no, E.scoreCourse(c, p, [])]));
   const now = base.map(c => c.no), pre = c => E.prereqStatus(c, code, db, now);
   const type = c => c.project ? c.type : (inBase.has(c.no) ? null : E.electiveType(c, code, db)), by = { DEL: [], HUEL: [], OPEL: [] };
   for (const c of courses) { const t = type(c); if (t && !S.taken.includes(c.no) && pre(c).state !== 'missing' && E.fits(base, c).ok) by[t].push(c); }
   for (const t of T) by[t].sort((x, y) => scored.get(y.no).score - scored.get(x.no).score);
   const proj = canProject() && b ? E.projectsFor(code, db, p) : [], best = proj.slice(0, 3), pin = proj.findIndex(x => x.c.no === S.pin); if (pin > 0) proj.unshift(...proj.splice(pin, 1)); for (const x of proj) { map.set(x.c.no, x.c); scored.set(x.c.no, x.s); }
   const repeats = b ? added.filter(c => b.before.includes(c.no) || all.first.includes(c.no)) : [], untimed = b ? b.untimed.filter(n => !S.base?.length || b.untimed.includes(n)) : [];
-  M = { best, proj: proj.map(x => x.c), code, b, map, base, cdc, added, repeats, untimed, p, curves, scored, type, by, pre, dual, plan: b && !dual && E.creditPlan(b, db, S.sem, did()), cap: E.LIMIT - untimed.reduce((n, x) => n + all.units[x], 0) };
+  M = { best, proj: proj.map(x => x.c), code, b, map, base, cdc, added, repeats, untimed, p, scored, type, by, pre, dual, plan: b && !dual && E.creditPlan(b, db, S.sem, did()), cap: E.LIMIT - untimed.reduce((n, x) => n + all.units[x], 0) };
 }
 /** Projects start in 2-2. */
 /** The student has already decided what their project is about. */
@@ -356,14 +353,14 @@ function curveFrame(c, open) {
   const u = `${db.curve.url}/course/${id.replace(' ', '-')}`;
   return `<details class="fold marks" ${open ? 'open' : ''}><summary>Marks for every grade, by semester</summary><iframe src="${h(u)}" title="Grade boundaries of ${h(c.title)} on The Curve" loading="lazy" referrerpolicy="no-referrer"></iframe><small>This is <a href="${h(u)}" target="_blank" rel="noopener">${h(db.curve.title)}</a>, a student-made site, shown live. If it stays blank, open the link.</small></details>`;
 }
-async function loadAbout() { if (about) return; try { const r = await fetch($('link[data-about]').href); if (!r.ok) throw 0; about = await r.json(); } catch { about = undefined; } if (sheet.open && openNo && $('#about')) { const c = byNo(openNo); $('#about').innerHTML = aboutBlock(c); if (about) $('#marks').innerHTML = curveFrame(c, !c.past && !M.curves(openNo).length); } if (!about) about = null; }
+async function loadAbout() { if (about) return; try { const r = await fetch($('link[data-about]').href); if (!r.ok) throw 0; about = await r.json(); } catch { about = undefined; } if (sheet.open && openNo && $('#about')) { const c = byNo(openNo); $('#about').innerHTML = aboutBlock(c); if (about) $('#marks').innerHTML = curveFrame(c, !c.past); } if (!about) about = null; }
 function openCourse(no) {
-  const c = byNo(no); if (c.project) return openProject(c); openNo = no; const t = M.type(c), s = M.scored.get(no), rs = M.curves(no), fit = M.b && t ? E.fits(M.base, c) : null;
+  const c = byNo(no); if (c.project) return openProject(c); openNo = no; const t = M.type(c), s = M.scored.get(no), fit = M.b && t ? E.fits(M.base, c) : null;
   sheet.innerHTML = `<div class="sheet"><button class="x" data-a="close" aria-label="Close">×</button><div class="stackv"><p>${t ? `<span class="ty ${t}">${t}</span> ` : ''}${h(no)}, ${c.U} units</p><h1>${h(c.title)}</h1>${fit ? `<p class="note ${fit.ok ? '' : 'no'}">${fit.ok ? 'Fits with your CDCs.' : h(fit.reason) + '.'}</p>` : ''}</div>
 <section id="about">${aboutBlock(c)}</section>
 ${t && S.done && s.why.length ? `<section><h2>Why it suits you</h2><ul class="why">${s.why.map(w => `<li>${h(w.t)}</li>`).join('')}${s.watch.map(w => `<li class="w">${h(w)}</li>`).join('')}</ul></section>` : ''}
 ${preBlock(c)}
-<section><h2>Grades</h2>${rs.length ? gradeBlock(rs, h) : c.past ? pastBlock(c) : ''}<div id="marks">${curveFrame(c, !c.past && !rs.length)}</div><details class="fold"><summary>Add grade data</summary>${gradeForm()}</details></section>
+<section><h2>Grades</h2>${c.past ? pastBlock(c) : ''}<div id="marks">${curveFrame(c, !c.past)}</div></section>
 <section><h2>Classes and exams</h2><ul class="secs">${c.sections.map(x => `<li><b>${h(x.id)}</b> ${h(hours(x))}<small>${h(x.instructor)}${x.room ? ', room ' + h(x.room) : ''}</small></li>`).join('')}</ul><p>${c.both ? `Runs in both semesters, so you can also take it in ${nextSem(1)}.` : S.sem === '3-2' ? 'Runs in even semesters only, so this is likely your last chance before Practice School or a thesis.' : `Runs in ${E.isOdd(S.sem) ? 'odd' : 'even'} semesters only. After ${S.sem}, the next chance is ${nextSem(2)}.`}</p><p>Midsem ${h(c.midsem || 'not listed')}. Compre ${h(c.compre || 'not listed')}.</p>${t && S.done ? `<div><button data-a="tookit" data-v="${h(no)}">I have already taken this</button></div>` : ''}${M.b ? dayLines(c).map(l => `<p>${h(l)}.</p>`).join('') : ''}${c.tags.styles.length ? `<small>Likely assessment, judged from the title: ${c.tags.styles.map(x => STYLES[x].toLowerCase()).join(', ')}.</small>` : ''}</section></div>`;
   if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; loadAbout();
 }
@@ -412,7 +409,6 @@ const A = {
   mail: async v => { const c = byNo(v); try { await navigator.clipboard.writeText(mail(c, c.project.profs[0])); toast('Email copied'); } catch { toast('Your browser blocked copying'); } },
   moreSug: v => { UI.sug[v] = (UI.sug[v] || 5) + 10; $('#list').innerHTML = found(); },
   moreHits: () => { UI.n += 5; $('#list').innerHTML = found(); },
-  gdel: v => { redo(() => { S.book = S.book.filter((_, i) => i !== +v); }); openCourse(openNo); },
   theme: () => { const e = document.documentElement, t = e.dataset.theme === 'light' ? 'dark' : 'light'; e.dataset.theme = t; try { localStorage.setItem('electiveiq.theme', t); } catch { /* not saved */ } },
   import: () => { const r = parseAny($('#imp').value), n = applyImport(r.courses); if (!n) { $('#impmsg').innerHTML = `<p class="note no">Nothing loaded. ${h(r.errors[0] || 'No line matched a known course')}.</p>`; return; } redo(() => { S.imported = r.courses; S.slots = null; }); toast(`${n} course${n > 1 ? 's' : ''} updated`); },
   unimport: () => { S.imported = null; S.slots = null; save(); location.reload(); }
@@ -442,7 +438,6 @@ document.addEventListener('input', e => {
   else if ('add' in d) { UI.aq = el.value; put('#addlist', addList()); }
   else if ('swap' in d) { UI.edit.q = el.value; UI.edit.n = 8; UI.edit.at = el.value.trim() ? 0 : -1; drawSwaps(); $('#swaps').scrollTop = 0; }
   else if ('q' in d) { UI.q = el.value; UI.n = 5; $('#list').innerHTML = found(); }
-  else if (d.calc) { const r = M.curves(openNo)[+d.calc], v = el.value.trim(); $('#gc' + d.calc).innerHTML = calc(r, h, v); $('#cv' + d.calc).innerHTML = curve(r, h, v !== '' && +v >= 0 && +v <= r.max ? +v : null); }
 });
 document.addEventListener('submit', e => {
   e.preventDefault();
@@ -452,12 +447,6 @@ document.addEventListener('submit', e => {
     if (n < last()) return go(`find-${n + 1}`);
     const gap = firstGap(); if (gap) { go(`find-${gap}`); return; }
     UI.turned = {}; UI.rival = null; S.done = true; S.slots = null; model(); save(); go('find');
-  }
-  if (e.target.id === 'gform') {
-    const n = id => { const v = $(id).value.trim(); return v === '' ? null : +v; };
-    const r = { no: openNo, sem: $('#g-sem').value.trim(), avg: n('#g-avg') ?? NaN, max: n('#g-max'), cuts: Object.fromEntries(CUTS.map((g, i) => [g, n(`#g-c${i}x`)]).filter(x => x[1] != null)), source: $('#g-src').value.trim() }, bad = problem(r);
-    if (bad) { $('#gmsg').innerHTML = `<p class="note no">${h(bad)}.</p>`; return; }
-    redo(() => { S.book = [...S.book, r]; }); openCourse(openNo); toast('Grade data added');
   }
 });
 document.addEventListener('toggle', e => { const w = e.target.dataset?.why; if (w != null) { UI.why = e.target.open ? [...new Set([...UI.why, +w])] : UI.why.filter(x => x !== +w); return; } if (e.target.id === 'cmp' && e.target.open !== UI.cmp) { UI.cmp = e.target.open; put('#arena', UI.cmp ? arena() : ''); } }, true);
@@ -469,6 +458,5 @@ async function start() {
   if (!E.SEMS.includes(S.sem)) S.sem = '2-2';
   if (E.isOdd(S.sem) && !(await needOdd())) S.sem = '2-2';
   applyImport(S.imported); model(); render(); document.documentElement.className = '';
-  try { book = (await (await fetch('data/grading.json', { cache: 'no-cache' })).json()).records; if (book.length) { model(); if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render(); } } catch { /* grades are optional */ }
 }
 start();

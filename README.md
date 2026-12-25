@@ -14,7 +14,7 @@ Live: https://sujal77.github.io/electiveiq/
 | `js/engine.js` | Scoring, clash solver and picks. Pure functions |
 | `js/taxonomy.js` | Topics, career paths, fields of study and the words we understand, as plain data |
 | `js/app.js` | The two pages and the course sheet |
-| `js/grading.js` | Average, cutoffs and the marks calculator |
+| `js/grading.js` | How past grades become a score |
 | `js/importer.js` | Timetable rows or JSON to sections |
 | `scripts/*-rows.txt` | Official timetable rows |
 | `scripts/prereqs.txt` | Official prerequisites |
@@ -25,7 +25,6 @@ Live: https://sujal77.github.io/electiveiq/
 | `scripts/del.txt` | Other departments' courses that count as a DEL |
 | `scripts/tags.txt` | Our own topic and assessment tags |
 | `scripts/build-data.mjs` | Branch codes, CDC lists, and the data build |
-| `data/grading.json` | Grade records shown to everyone. Each needs a source |
 
 ## Data
 - Slots, faculty and exams: official Pilani timetable, Second Semester 2025-26 (3 March 2026). CDC lists: Details of Programmes.

@@ -1,5 +1,5 @@
 // ElectiveIQ recommendation engine. Pure functions on structured data: no AI, no network, no DOM.
-import { curveScore, pastScore } from './grading.js';
+import { pastScore } from './grading.js';
 import { CAREERS, FIELDS, MBA_FIELDS, PLAN_AS, WANTS, USES, AREA_WORDS, LEXICON, PRIORITIES, GRADES, TOPICS, SKILLS, STYLES, FACTORS } from './taxonomy.js';
 
 export const MIN_REPORTS = 5; // below this, student reports are shown but never affect a score
@@ -133,7 +133,7 @@ const overlap = (want, topics, also = []) => {
   const best = Math.max(...hits), rest = hits.reduce((a, b) => a + b, 0) - best;
   return clamp(.08 + .72 * best + .25 * rest);
 };
-export function scoreCourse(c, p, reports, curves) {
+export function scoreCourse(c, p, reports) {
   const f = {}, why = [], watch = [], name = (o, ks) => { const a = ks.map(k => (o[k] === 'AI' ? 'AI' : o[k].toLowerCase())); return a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1); };
   const { topics, skills, styles } = c.tags;
 
@@ -183,9 +183,9 @@ export function scoreCourse(c, p, reports, curves) {
   if (load.value > room + .2) watch.push('Heavier than suits a balanced semester for you');
 
   const g = gradingOf(reports);
-  f.grading = curveScore(curves) ?? pastScore(c.past) ?? (g.usable ? clamp((g.mean - 4) / 6) : null);
+  f.grading = pastScore(c.past) ?? (g.usable ? clamp((g.mean - 4) / 6) : null);
 
-  if (c.past && !curves?.length) { // say what happened, never a promise
+  if (c.past) { // say what happened, never a promise
     const { g, up } = c.past, a = x => (x[0] === 'A' ? 'an ' : 'a ') + x;
     if (f.grading >= .56) why.push({ f: 'grading', t: up != null && up <= 0 ? `The average student got an A last time${c.past.n < 2 ? ', though only one semester is on record' : ''}` : g && up != null && up <= 18 ? `The average student got ${a(g)} last time, and an A was only ${up}% above the average` : `The average student got ${a(g)} last time` });
     else if (marks && f.grading < .42) watch.push(up >= 35 ? `Tougher grading: an A was ${up}% above the class average` : `Tougher grading: the average student got ${a(g)}`);
