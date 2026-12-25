@@ -346,21 +346,21 @@ function aboutBlock(c) {
   const week = Object.entries(k).map(([a, n]) => `${n} ${{ L: 'lecture', T: 'tutorial', P: 'lab' }[a]} hour${n > 1 ? 's' : ''}`).join(', ');
   return `<h2>What it is</h2><p class="lead">${h(intro)}</p><p>${h(extra)}</p>${topics.length ? `<details class="fold"><summary>See what it covers</summary><ul class="cover">${topics.map(x => `<li>${h(x)}</li>`).join('')}</ul>${week ? `<p>Each week: ${week}.</p>` : ''}<small>Topics are from the ${src}, in our words. Your professor's handout decides what is taught and how it is graded.</small></details>` : `<small>The ${src} has no usable description of this course, so this is judged from its title. Ask the professor for the handout.</small>`}`;
 }
-/** The marks behind every grade, semester by semester: The Curve's own page, opened inside ours. It loads only when it comes into view. */
-function curveFrame(c, open) {
-  const id = [c.no, c.same].find(n => n && about?.courses[n]?.[3]); if (!about) return '';
-  if (!id) return c.past || open === null ? '' : `<p>${h(db.curve.title)} has no page for this course yet, so we have no past grades to show.</p>`;
-  const u = `${db.curve.url}/course/${id.replace(' ', '-')}`;
-  return `<details class="fold marks" ${open ? 'open' : ''}><summary>Marks for every grade, by semester</summary><iframe src="${h(u)}" title="Grade boundaries of ${h(c.title)} on The Curve" loading="lazy" referrerpolicy="no-referrer"></iframe><small>This is <a href="${h(u)}" target="_blank" rel="noopener">${h(db.curve.title)}</a>, a student-made site, shown live. If it stays blank, open the link.</small></details>`;
+/** A plain link to the course's page on The Curve, where it has one. */
+function curveLink(c) {
+  if (!about) return '';
+  const id = [c.no, c.same].find(n => n && about.courses[n]?.[3]);
+  if (!id) return c.past ? '' : '<p>No past grades on record for this course yet.</p>';
+  return `<p><a href="${h(`${db.curve.url}/course/${id.replace(' ', '-')}`)}" target="_blank" rel="noopener">${c.past ? 'See the marks for each grade' : 'See past grades'} on ${h(db.curve.title)}</a></p>`;
 }
-async function loadAbout() { if (about) return; try { const r = await fetch($('link[data-about]').href); if (!r.ok) throw 0; about = await r.json(); } catch { about = undefined; } if (sheet.open && openNo && $('#about')) { const c = byNo(openNo); $('#about').innerHTML = aboutBlock(c); if (about) $('#marks').innerHTML = curveFrame(c, !c.past); } if (!about) about = null; }
+async function loadAbout() { if (about) return; try { const r = await fetch($('link[data-about]').href); if (!r.ok) throw 0; about = await r.json(); } catch { about = undefined; } if (sheet.open && openNo && $('#about')) { const c = byNo(openNo); $('#about').innerHTML = aboutBlock(c); if (about) $('#marks').innerHTML = curveLink(c); } if (!about) about = null; }
 function openCourse(no) {
   const c = byNo(no); if (c.project) return openProject(c); openNo = no; const t = M.type(c), s = M.scored.get(no), fit = M.b && t ? E.fits(M.base, c) : null;
   sheet.innerHTML = `<div class="sheet"><button class="x" data-a="close" aria-label="Close">×</button><div class="stackv"><p>${t ? `<span class="ty ${t}">${t}</span> ` : ''}${h(no)}, ${c.U} units</p><h1>${h(c.title)}</h1>${fit ? `<p class="note ${fit.ok ? '' : 'no'}">${fit.ok ? 'Fits with your CDCs.' : h(fit.reason) + '.'}</p>` : ''}</div>
 <section id="about">${aboutBlock(c)}</section>
 ${t && S.done && s.why.length ? `<section><h2>Why it suits you</h2><ul class="why">${s.why.map(w => `<li>${h(w.t)}</li>`).join('')}${s.watch.map(w => `<li class="w">${h(w)}</li>`).join('')}</ul></section>` : ''}
 ${preBlock(c)}
-<section><h2>Grades</h2>${c.past ? pastBlock(c) : ''}<div id="marks">${curveFrame(c, !c.past)}</div></section>
+<section><h2>Grades</h2>${c.past ? pastBlock(c) : ''}<div id="marks">${curveLink(c)}</div></section>
 <section><h2>Classes and exams</h2><ul class="secs">${c.sections.map(x => `<li><b>${h(x.id)}</b> ${h(hours(x))}<small>${h(x.instructor)}${x.room ? ', room ' + h(x.room) : ''}</small></li>`).join('')}</ul><p>${c.both ? `Runs in both semesters, so you can also take it in ${nextSem(1)}.` : S.sem === '3-2' ? 'Runs in even semesters only, so this is likely your last chance before Practice School or a thesis.' : `Runs in ${E.isOdd(S.sem) ? 'odd' : 'even'} semesters only. After ${S.sem}, the next chance is ${nextSem(2)}.`}</p><p>Midsem ${h(c.midsem || 'not listed')}. Compre ${h(c.compre || 'not listed')}.</p>${t && S.done ? `<div><button data-a="tookit" data-v="${h(no)}">I have already taken this</button></div>` : ''}${M.b ? dayLines(c).map(l => `<p>${h(l)}.</p>`).join('') : ''}${c.tags.styles.length ? `<small>Likely assessment, judged from the title: ${c.tags.styles.map(x => STYLES[x].toLowerCase()).join(', ')}.</small>` : ''}</section></div>`;
   if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; loadAbout();
 }

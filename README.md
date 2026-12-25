@@ -53,4 +53,4 @@ The Courses tab lists the student's own suggested HUELs, OPELs and DELs, highest
 
 `scripts/about.txt` holds a short intro and the main topics of every course, written by us from the Academic Bulletin 2025-26, Part VI. `npm run build:data` adds the second paragraph from `scripts/more.txt` and turns both into `data/about.json`, which loads only when a course is opened. Courses the Bulletin does not describe are marked with `~` and the site says so.
 
-Under Grades, courses listed in `scripts/curve-list.txt` open their page on The Curve in a frame, so the marks for every grade are always current. Nothing is copied.
+Under Grades, courses listed in `scripts/curve-list.txt` link to their page on The Curve.

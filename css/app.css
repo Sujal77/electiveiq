@@ -111,4 +111,4 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(600px,
 @media(max-width:700px){.ctile .ct{font-size:16px;padding:10px 8px;hyphens:auto;-webkit-hyphens:auto}}
 .lead{font-size:19px;line-height:1.5;text-wrap:pretty}#about{display:grid;gap:14px}.cover{list-style:none;margin:0;padding:0 0 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}.cover li{padding:11px 0;border-bottom:1px solid var(--line);line-height:1.35}
 @media(max-width:560px){.cover{grid-template-columns:minmax(0,1fr)}}
-#marks:empty{display:none}.marks iframe{display:block;width:100%;height:600px;border:0;border-radius:14px;background:#14130f;margin-bottom:12px}#about>p:not(.lead){line-height:1.55;color:color-mix(in srgb,var(--ink) 82%,var(--mute))}
+#marks:empty{display:none}#about>p:not(.lead){line-height:1.55;color:color-mix(in srgb,var(--ink) 82%,var(--mute))}
