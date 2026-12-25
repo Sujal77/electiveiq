@@ -18,3 +18,5 @@ test('priority changes ranking', () => { const a = E.scoreCourse(C('ME F485'), {
 test('missing grading data is left out, not guessed', () => { const r = E.scoreCourse(C('GS F232'), P, [{ grade: 'A' }]); assert.equal(r.factors.grading, null); assert.equal(E.scoreCourse(C('GS F232'), P, Array(5).fill({ grade: 'A' })).factors.grading, 1); });
 test('goal text is read as topics', () => { assert.ok(E.topicsFromText('Fatigue testing of composites').includes('materials')); assert.ok(E.topicsFromText('CFD').includes('fluids')); assert.ok(!E.topicsFromText('maintain').includes('ai')); });
 test('import reports bad lines', () => { const r = parseAny('GS F999|X|3 - 3|L1|Y|1|M W F 4|a|b\nrubbish'); assert.equal(r.courses.length, 1); assert.equal(r.errors.length, 1); });
+import { TOPIC_GROUPS } from '../js/taxonomy.js';
+test('the interest picker shows every topic once', () => assert.deepEqual(Object.values(TOPIC_GROUPS).flat().sort(), Object.keys(TOPICS).sort()));
