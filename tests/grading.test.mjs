@@ -1,0 +1,10 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import * as G from '../js/grading.js'; import { scoreCourse } from '../js/engine.js'; import { readFileSync } from 'node:fs';
+const r = { no: 'GS F232', title: 'X', sem: 's', avg: 100, max: 200, cuts: { A: 140, 'A-': 120, B: 100, C: 60 }, source: 'notice' };
+test('grade at a mark, at the edge and below', () => { assert.equal(G.gradeFor(r, 140), 'A'); assert.equal(G.gradeFor(r, 139.9), 'A-'); assert.equal(G.gradeFor(r, 100), 'B'); assert.equal(G.gradeFor(r, 10), null); });
+test('next grade is the nearest one up', () => { assert.deepEqual(G.nextGrade(r, 95), { grade: 'B', need: 5 }); assert.equal(G.nextGrade(r, 150), null); });
+test('gap to A is in percent of total', () => assert.equal(G.aGap(r), 20));
+test('bad records are refused', () => { assert.equal(G.problem(r), null); for (const x of [{ no: 'junk' }, { avg: 300 }, { cuts: { A: 100, 'A-': 120 } }, { cuts: {} }, { source: '' }]) assert.ok(G.problem({ ...r, ...x })); });
+test('rows survive a round trip', () => { const x = G.parseGrading(G.HEADER + '\n' + G.toRow(r) + '\nbad'); assert.deepEqual(x.records, [r]); assert.equal(x.errors.length, 1); });
+test('published records all have a source; samples are valid and use DEMO codes', () => { const b = JSON.parse(readFileSync(new URL('../data/grading.json', import.meta.url))); b.records.forEach(x => assert.equal(G.problem(x), null)); G.SAMPLES.forEach(x => { assert.equal(G.problem(x), null); assert.ok(x.no.startsWith('DEMO')); }); });
+test('a real curve feeds the course score', () => { const c = { no: 'GS F232', U: 3, sections: [], tags: { topics: ['psychology'], skills: ['reading'], styles: ['exams'] } }; assert.equal(scoreCourse(c, { priority: 'cgpa' }, [], []).factors.grading, null); assert.ok(Math.abs(scoreCourse(c, { priority: 'cgpa' }, [], [r]).factors.grading - 4 / 6) < 1e-9); });
+test('says below the lowest known grade, not below D', () => assert.equal(G.label({ ...r, cuts: { A: 140 } }, 100), 'Below A'));

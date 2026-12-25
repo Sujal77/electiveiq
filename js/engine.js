@@ -1,4 +1,5 @@
 // ElectiveIQ recommendation engine. Pure functions on structured data: no AI, no network, no DOM.
+import { curveScore } from './grading.js';
 import { LEXICON, PRIORITIES, GRADES, TOPICS, SKILLS, STYLES, FACTORS } from './taxonomy.js';
 
 export const MIN_REPORTS = 5; // below this, student reports are shown but never affect a score
@@ -57,7 +58,7 @@ const overlap = (want, topics) => {
   const best = Math.max(...hits), rest = hits.reduce((a, b) => a + b, 0) - best;
   return clamp(.08 + .72 * best + .25 * rest);
 };
-export function scoreCourse(c, p, reports) {
+export function scoreCourse(c, p, reports, curves) {
   const f = {}, why = [], watch = [], name = (o, ks) => { const a = ks.map(k => (o[k] === 'AI' ? 'AI' : o[k].toLowerCase())); return a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1); };
   const { topics, skills, styles } = c.tags;
 
@@ -89,7 +90,7 @@ export function scoreCourse(c, p, reports) {
   else if (load.value > room + .2) watch.push('Heavier than the workload you asked for');
 
   const g = gradingOf(reports);
-  f.grading = g.usable ? clamp((g.mean - 4) / 6) : null;
+  f.grading = curveScore(curves) ?? (g.usable ? clamp((g.mean - 4) / 6) : null);
 
   const w = (PRIORITIES[p.priority] || PRIORITIES.balanced).w;
   let sum = 0, tot = 0, all = 0;

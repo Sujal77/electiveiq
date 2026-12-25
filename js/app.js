@@ -4,13 +4,15 @@ import { openStore, local } from './store.js';
 import { parseAny } from './importer.js';
 import { buildFacts, buildPrompt, rulesAnswer, unknownCodes } from './advisor.js';
 import { SEMESTER } from './config.js';
+import { SAMPLES, CUTS, problem, parseGrading, toRow } from './grading.js';
+import { gradingPage, gradingSheet, curve, calc } from './grading-view.js';
 
 const $ = s => document.querySelector(s), h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const view = $('#view'), sheet = $('#sheet');
 const EXAMPLE = { example: true, branch: 'ME', cgpa: '7.6', priority: 'balanced', workload: 'moderate', commitments: 6, maxUnits: '', interests: ['simulation', 'psychology', 'management', 'design'], strengths: ['quant', 'analysis'], weaknesses: ['reading'], styles: ['projects', 'exams'], sop: 'CFD study of heat transfer in battery packs', career: 'Product manager at an electric vehicle company', grades: [{ code: 'MATH F113', grade: 'A-' }, { code: 'CS F111', grade: 'B' }], done: '' };
 const FRESH = { profile: EXAMPLE, base: null, pins: {}, tray: [], pattern: { DEL: 1, HUEL: 1, OPEL: 0 }, compare: [], chat: [], demo: false, imported: null, filter: { q: '', type: 'all', fit: 'fits', sort: 'score' }, at: 0 };
-let S = { ...FRESH, ...(local.read() || {}) }, db, demo, store = null, reports = {}, M;
-const ROUTES = [['overview', 'Overview', 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z', 1], ['courses', 'Courses', 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 8h6M9 12h6', 1], ['combinations', 'Sets', 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', 1], ['timetable', 'Timetable', 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 10v10M15 10v10', 1], ['advisor', 'Advisor', 'M4 5h16v11H10l-5 4v-4H4zM8 10h8', 1], ['profile', 'Profile', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6', 0], ['data', 'Data', 'M12 3c4.500 0 8 1.300 8 3s-3.500 3-8 3-8-1.300-8-3 3.500-3 8-3zM4 6v12c0 1.700 3.500 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.500 3 8 3s8-1.300 8-3', 0]];
+let book = [], S = { ...FRESH, ...(local.read() || {}) }, db, demo, store = null, reports = {}, M;
+const ROUTES = [['overview', 'Overview', 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z', 1], ['courses', 'Courses', 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 8h6M9 12h6', 1], ['combinations', 'Sets', 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5', 1], ['grading', 'Grading', 'M4 20V4M4 20h16M7 16c3 0 3-9 6-9s3 9 6 9', 1], ['timetable', 'Timetable', 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M9 10v10M15 10v10', 1], ['advisor', 'Advisor', 'M4 5h16v11H10l-5 4v-4H4zM8 10h8', 1], ['profile', 'Profile', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6', 0], ['data', 'Data', 'M12 3c4.500 0 8 1.300 8 3s-3.500 3-8 3-8-1.300-8-3 3.500-3 8-3zM4 6v12c0 1.700 3.500 3 8 3s8-1.300 8-3V6M4 12c0 1.700 3.500 3 8 3s8-1.300 8-3', 0]];
 const route = () => { const r = location.hash.slice(1); return r === 'start' || ROUTES.some(x => x[0] === r) ? r : 'overview'; };
 
 /* ---------- model: everything the views need, recomputed from state ---------- */
@@ -22,12 +24,14 @@ function model() {
   const base = (S.base || db.branches[p.branch].preset).map(n => map.get(n)).filter(Boolean), baseSet = new Set(base.map(c => c.no));
   const done = new Set([...(p.grades || []).map(g => g.code), ...String(p.done || '').split(/[,;\n]/)].map(x => x.trim().toUpperCase()).filter(Boolean));
   const type = c => (baseSet.has(c.no) ? null : E.electiveType(c, p.branch, db));
-  const scored = new Map(courses.map(c => [c.no, E.scoreCourse(c, p, rep[c.no])]));
+  const curves = [...book.map((r, i) => ({ ...r, id: 'b' + i })), ...(S.book || []).map((r, i) => ({ ...r, id: 'm' + i, mine: true }))].map(r => ({ ...r, title: r.title || map.get(r.no)?.title || '' }));
+  const curveOf = no => curves.filter(r => r.no === no);
+  const scored = new Map(courses.map(c => [c.no, E.scoreCourse(c, p, rep[c.no], curveOf(c.no))]));
   const electives = courses.filter(c => type(c) && !done.has(c.no)), fitMap = new Map(electives.map(c => [c.no, E.fits(base, c, S.pins)]));
   const byType = { DEL: [], HUEL: [], OPEL: [] };
   for (const c of electives) byType[type(c)].push(c);
   for (const t in byType) byType[t].sort((a, b) => scored.get(b.no).score - scored.get(a.no).score);
-  M = { courses, map, rep, base, type, scored, electives, byType, fit: c => fitMap.get(c.no) || E.fits(base, c, S.pins) };
+  M = { curves, curveOf, courses, map, rep, base, type, scored, electives, byType, fit: c => fitMap.get(c.no) || E.fits(base, c, S.pins) };
   M.gen = E.generateCombos(S.pattern, byType, scored, p, base, S.pins);
   M.tray = S.tray.map(byNo).filter(c => c && type(c));
 }
@@ -37,7 +41,7 @@ function mergeImport(old, imp) {
   const n = new Set(out.map(c => c.no)); return [...old.filter(c => !n.has(c.no)), ...out];
 }
 let saveT;
-function save(sync = true) { if (sync) S.at = Date.now(); local.write(S); if (sync && store?.userId) { clearTimeout(saveT); saveT = setTimeout(() => store.saveProfile({ profile: S.profile, base: S.base, pins: S.pins, tray: S.tray, pattern: S.pattern, at: S.at }).catch(() => toast('Could not sync your profile. It is still saved on this device.')), 900); } }
+function save(sync = true) { if (sync) S.at = Date.now(); local.write(S); if (sync && store?.userId) { clearTimeout(saveT); saveT = setTimeout(() => store.saveProfile({ profile: S.profile, base: S.base, pins: S.pins, tray: S.tray, pattern: S.pattern, book: S.book || [], at: S.at }).catch(() => toast('Could not sync your profile. It is still saved on this device.')), 900); } }
 function update(fn, redraw = true) { fn(S); model(); save(); if (redraw) render(); }
 let toastT; function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200); }
 
@@ -57,7 +61,7 @@ const key = () => '<div class="key"><span class="CORE">Compulsory</span><span cl
 const whys = (s, n = 3) => `<ul class="why">${s.why.slice(0, n).map(w => `<li>${h(w.t)}</li>`).join('') || '<li class="w">No strong match with your profile yet</li>'}${s.watch.slice(0, 1).map(w => `<li class="w">${h(w)}</li>`).join('')}</ul>`;
 const seg = (opts, cur, act) => `<div class="seg ${Object.keys(opts).length > 4 ? 'many' : ''}" role="group">${Object.entries(opts).map(([k, v]) => `<button data-a="${act}" data-v="${k}" aria-pressed="${k === cur}">${h(v)}</button>`).join('')}</div>`;
 const senior = cs => { const a = cs.filter(c => / F4/.test(c.no)).map(c => c.no); return a.length ? ` ${a.join(" and ")} ${a.length > 1 ? "are" : "is"} 400-level, so check prerequisites first.` : ''; };
-const UI = { step: 0, courses: 12, sets: 6 };
+const UI = { gq: '', gmode: 'a', gsub: 'all', step: 0, courses: 12, sets: 6 };
 const level = n => (n >= 70 ? 'Strong match' : n >= 50 ? 'Good match' : 'Weak match');
 const ring = (n, t = '') => `<div class="ring ${t}" style="--p:${n}" role="img" aria-label="Fit ${n} out of 100"><b>${n}</b></div>`;
 const miniSet = cs => { const at = {}; for (const c of [...M.base, ...cs]) { const one = {}; for (const s of c.sections) one[s.kind] ??= s; const t = M.type(c) || 'CORE'; if (t !== 'CORE') for (const s of Object.values(one)) for (const x of s.slots) at[x.h + '-' + x.d] = t; } let o = ''; for (let r = 1; r <= 11; r++) for (let d = 0; d < 6; d++) o += `<i class="${at[r + '-' + d] ? 'on ' + at[r + '-' + d] : ''}"></i>`; return `<div class="mini" aria-hidden="true">${o}</div>`; };
@@ -104,6 +108,7 @@ ${tray ? `<section class="stackv"><div class="row between"><h2>My set</h2><div c
 ${cmp.length > 1 ? compare(cmp) : cmp.length ? '<p class="note">One set chosen. Pick another to compare.</p>' : ''}
 <section class="stackv"><h2>Ranked for ${h(patternText())}</h2>${g.combos.length ? `<div class="sets">${g.combos.slice(0, UI.sets).map((c, i) => comboRow(c, false, i === 0)).join('')}</div>${g.combos.length > UI.sets ? '<div><button data-a="moreSets">Show more sets</button></div>' : ''}` : `<p class="note">${g.short ? `Only ${g.have} ${g.short} course${g.have === 1 ? ' fits' : 's fit'} your compulsory timetable, so this mix is not possible.` : g.overUnits ? `The lightest set comes to ${g.overUnits} units, over the limit of ${h(S.profile.maxUnits)} in your profile.` : 'No set of this mix is free of clashes.'}</p>`}</section></div>`;
   },
+  grading() { const g = gradingCtx(); return g.page(g.list); },
   timetable() {
     const all = [...M.base, ...M.tray], sol = E.solve(all, S.pins), ex = E.examClashes(all), pairs = sol.ok ? [] : E.pairClashes(all, S.pins);
     const picks = sol.ok ? sol.picks : all.flatMap(c => [...new Set(c.sections.map(s => s.kind))].map(k => ({ no: c.no, kind: k, section: c.sections.find(s => s.kind === k && s.id === S.pins[c.no + ':' + k]) || c.sections.find(s => s.kind === k) })));
@@ -147,11 +152,14 @@ ${p.example ? '<div class="note row between"><span>This is an example student.</
 <tr><td data-l="Kind"><b>Official</b></td><td data-l="Covers"><span>Codes, titles, units, faculty, sections, rooms, class hours, exam slots. ${db.courses.length} courses and ${db.courses.reduce((a, c) => a + c.sections.length, 0)} sections.</span></td><td data-l="Source"><span><a href="${h(db.source.url)}" target="_blank" rel="noopener">${h(db.source.title)}</a>; core course lists from <a href="${h(db.structure.url)}" target="_blank" rel="noopener">${h(db.structure.title)}</a></span></td></tr>
 <tr><td data-l="Kind"><b>Student reports</b></td><td data-l="Covers"><span>Grades, workload, assessment pattern and reviews. ${n} so far. Shown with their count, and used in scores only from ${E.MIN_REPORTS} reports up.</span></td><td data-l="Source"><span>Students, from each course page</span></td></tr>
 <tr><td data-l="Kind"><b>ElectiveIQ estimates</b></td><td data-l="Covers"><span>Topics, skills and likely assessment style, judged from course titles. Workload, from units and class hours. DEL or OPEL label, from your branch.</span></td><td data-l="Source"><span>This app’s own rules</span></td></tr></tbody></table>
-<div class="stackv"><h2>Not in the data yet</h2><ul style="margin:0;padding-left:20px"><li>The ${h(db.target)} timetable</li><li>Prerequisites and official assessment patterns from course handouts</li><li>Historical grading: no public source was found, so nothing is shown until students report it</li><li>Economics, finance and mathematics open electives, and discipline electives outside Mechanical and Computer Science</li></ul></div>
+<div class="stackv"><h2>Not in the data yet</h2><ul style="margin:0;padding-left:20px"><li>The ${h(db.target)} timetable</li><li>Prerequisites and official assessment patterns from course handouts</li><li>Class averages and grade cutoffs. The Grading page is ready for them, and shows only invented samples until real records with a source are added</li><li>Economics, finance and mathematics open electives, and discipline electives outside Mechanical and Computer Science</li></ul></div>
 <section class="stackv"><h2>Import a timetable</h2><p class="mute">Paste rows as <code>GS F232|Introductory Psychology|3 - 3|L1|Faculty|6155|M W F 8|10/03 FN1|05/05 FN</code>, one section per line, or JSON from a student timetable generator. Imports stay on this device.</p><textarea id="imp" rows="6" aria-label="Timetable rows">${h(S.draft || '')}</textarea><div class="row"><button class="pri" data-a="import" data-v="merge">Update these courses</button><button data-a="import" data-v="replace">Replace the whole timetable</button>${S.imported ? '<button data-a="unimport">Undo import</button>' : ''}</div><div id="impmsg">${S.imported ? `<p class="note">${S.imported.courses.length} imported courses in use.</p>` : ''}</div></section>
 <section class="stackv"><h2>Sample courses</h2><p class="mute">Three invented courses with invented reports, to preview grading charts and reviews. They are labelled, and never recommended.</p><div><button data-a="demo" aria-pressed="${S.demo}">${S.demo ? 'Hide sample courses' : 'Show sample courses'}</button></div></section></div>`;
   }
 };
+const curveList = () => (M.curves.length ? M.curves : SAMPLES.map((r, i) => ({ ...r, id: 's' + i })));
+const gradingCtx = () => gradingPage({ h, ui: UI, records: curveList(), courses: M.courses.filter(c => !c.demo), sampleOn: !M.curves.length, myCount: (S.book || []).length });
+const openCurve = id => { const r = curveList().find(x => x.id === id); if (!r) return; UI.gs = [r, ...curveList().filter(x => x.no === r.no && x !== r)]; openNo = null; sheet.innerHTML = gradingSheet(UI.gs, h); if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; };
 const readAs = k => { const t = E.topicsFromText(S.profile[k]); return S.profile[k] ? (t.length ? 'Read as: ' + t.map(x => TOPICS[x]).join(', ') : 'No known topic found. Try naming the field, such as fluids or marketing.') : ''; };
 
 function courseList() {
@@ -186,9 +194,10 @@ function openCourse(no) {
   const t = M.type(c), s = M.scored.get(no), rs = M.rep[no] || [], mine = rs.find(r => r.mine), fit = M.fit(c), ngr = {}; rs.forEach(r => r.grade && (ngr[r.grade] = (ngr[r.grade] || 0) + 1));
   const mx = Math.max(1, ...Object.values(ngr)), rw = rs.filter(r => r.review), as = rs.filter(r => r.assessment);
   sheet.innerHTML = `<div class="sheet"><header><button class="x" data-a="close" aria-label="Close">×</button><div>${t ? `<span class="ty ${t}">${t}</span>` : '<span class="ty CORE">Compulsory for you</span>'} <small>${h(c.no)}, ${c.U} units</small> ${c.demo ? '<span class="tag demo">Sample course, not real</span>' : ''}</div><h1 style="font-size:30px">${h(c.title)}</h1>${t ? `<div class="row"><div class="score" style="font-size:44px">${s.score}<small> out of 100 for you</small></div></div><p class="note ${fit.ok ? '' : 'no'}">${fit.ok ? 'Fits with your compulsory courses.' : h(fit.reason) + '.'}</p><div class="row">${addBtn(c)}</div>` : ''}</header>
-${t ? `<section><h2>Why this score</h2>${whys(s, 6)}<div class="bars">${Object.entries(s.weights).filter(x => x[1]).map(([k, w]) => `<div class="bar ${t}"><span>${FACTORS[k]}</span>${s.factors[k] == null ? `<span class="mute">${k === 'grading' ? `Needs ${E.MIN_REPORTS} student reports` : 'Not in your profile'}</span>` : `<u><i style="width:${pct(s.factors[k])}%"></i></u><b>${pct(s.factors[k])}</b>`}</div>`).join('')}</div><small>Weighted for “${PRIORITIES[S.profile.priority].name}”. ${Math.round(s.coverage * 100)}% of the weighting had data behind it; the rest is left out, not guessed.</small></section>` : ''}
+${t ? `<section><h2>Why this score</h2>${whys(s, 6)}<div class="bars">${Object.entries(s.weights).filter(x => x[1]).map(([k, w]) => `<div class="bar ${t}"><span>${FACTORS[k]}</span>${s.factors[k] == null ? `<span class="mute">${k === 'grading' ? 'No grading on record' : 'Not in your profile'}</span>` : `<u><i style="width:${pct(s.factors[k])}%"></i></u><b>${pct(s.factors[k])}</b>`}</div>`).join('')}</div><small>Weighted for “${PRIORITIES[S.profile.priority].name}”. ${Math.round(s.coverage * 100)}% of the weighting had data behind it; the rest is left out, not guessed.</small></section>` : ''}
 <section><h2>${c.demo ? "Sample details" : "Official details"}</h2><small class="src">${c.demo ? 'Invented for the preview' : S.imported?.courses.some(x => x.no === no) ? 'From the timetable you imported' : h(db.source.title)}</small><table class="stack"><thead><tr><th>Section</th><th>Faculty</th><th>Hours</th><th>Room</th></tr></thead><tbody>${c.sections.map(x => `<tr><td data-l="Section">${h(x.id)}</td><td data-l="Faculty"><span>${h(x.instructor)}</span></td><td data-l="Hours"><span>${h(slotLine(x))}</span></td><td data-l="Room">${h(x.room) || 'Not listed'}</td></tr>`).join('')}</tbody></table><p>Midsem ${h(c.midsem || 'not listed')}. Compre ${h(c.compre || 'not listed')}.</p><p class="mute">Prerequisites: ${h(c.prereq || 'not listed in the timetable. Check the ERP before you register.')}</p></section>
 <section><h2>ElectiveIQ estimates</h2><small class="src">Judged from the title and class hours, not from a handout</small><div class="chips">${[...c.tags.topics.map(x => TOPICS[x]), ...c.tags.skills.map(x => SKILLS[x])].map(x => `<span class="tag">${x}</span>`).join('')}</div><p>Likely assessment: ${c.tags.styles.map(x => STYLES[x].toLowerCase()).join(', ')}.</p><div class="bars"><div class="bar"><span>Workload</span><u><i style="width:${pct(s.load.value)}%"></i></u><b>${pct(s.load.value)}</b><span class="mute">${s.load.basis === 'student' ? `From ${s.load.n} student reports` : `From ${s.load.hours} class hours a week and ${c.U} units`}</span></div></div></section>
+${c.demo ? '' : `<section><h2>Grading</h2>${M.curveOf(no).length ? M.curveOf(no).map(r => `<div class="stackv"><b>${h(r.sem || 'Semester not given')}</b>${curve(r, h, null, true)}<small>Source: ${h(r.source)}</small></div>`).join('') + '<div><button data-a="gopen" data-v="' + h(M.curveOf(no)[0].id) + '">Open the calculator</button></div>' : `<p>No average or cutoffs on record for this course.</p><div><button data-a="gadd" data-v="${h(no)}">Add them</button></div>`}</section>`}
 <section><h2>Student reports</h2><small class="src">${c.demo ? 'Invented for the preview' : `${rs.length} report${rs.length === 1 ? '' : 's'}, unverified`}</small>${Object.keys(ngr).length ? `<div class="bars">${Object.keys(GRADES).filter(g => ngr[g]).map(g => `<div class="bar" style="grid-template-columns:34px minmax(0,1fr) 46px"><b style="text-align:left">${g}</b><u><i style="width:${ngr[g] / mx * 100}%"></i></u><b>${ngr[g]}</b></div>`).join('')}</div>` : '<p>No grades reported yet. ElectiveIQ shows nothing here until students add theirs.</p>'}${as.map(r => `<p class="note"><b>Assessment</b>${r.semester ? ', ' + h(r.semester) : ''}: ${h(r.assessment)}</p>`).join('')}${rw.map(r => `<p class="note">${h(r.review)}</p>`).join('')}
 ${c.demo ? '' : `<details ${mine ? '' : ''}><summary style="cursor:pointer;font-weight:600;min-height:44px;align-content:center">${mine ? 'Edit your report' : 'Taken this course? Add a report'}</summary><form id="rep" class="stackv"><div class="form" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><label>Semester<input id="r-sem" value="${h(mine?.semester || '')}" placeholder="2025-26 Sem 2" maxlength="30"></label><label>Your grade<select id="r-grade"><option value="">Skip</option>${Object.keys(GRADES).map(g => `<option ${mine?.grade === g ? 'selected' : ''}>${g}</option>`).join('')}</select></label><label>Workload<select id="r-load"><option value="">Skip</option>${['Very light', 'Light', 'Moderate', 'Heavy', 'Very heavy'].map((x, i) => `<option value="${i + 1}" ${+mine?.workload === i + 1 ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div><label>Assessment pattern<input id="r-ass" value="${h(mine?.assessment || '')}" placeholder="Midsem 30, project 30, compre 40" maxlength="200"></label><label>Review<textarea id="r-rev" maxlength="600" placeholder="What should the next student know? Please keep it about the course.">${h(mine?.review || '')}</textarea></label><small>${store?.kind === 'claude' || store?.kind === 'supabase' ? 'Shown to everyone using ElectiveIQ, without your name.' : 'Saved on this device only until you are signed in.'}</small><div class="row"><button class="pri">${mine ? 'Update report' : 'Add report'}</button>${mine ? '<button type="button" data-a="delrep">Delete my report</button>' : ''}</div></form></details>`}</section></div>`;
   if (!sheet.open) sheet.showModal(); 
@@ -246,6 +255,11 @@ const A = {
   ftype: v => { S.filter = { ...S.filter, type: v }; UI.courses = 12; save(false); render(); },
   moreCourses: () => { UI.courses += 12; $('#list').innerHTML = courseList(); }, moreSets: () => { UI.sets += 6; render(); },
   copyset: async () => { const t = `My electives (ElectiveIQ)\n${M.tray.map(c => { const L = c.sections.filter(s => s.kind === 'L'); return `${c.no} ${c.title} (${M.type(c)}): ${L.map(s => slotLine(s)).join(' or ')}`; }).join('\n')}\nSlots are from the ${db.semester} timetable.`; try { await navigator.clipboard.writeText(t); toast('Copied. Paste it anywhere.'); } catch { toast('Your browser blocked copying'); } },
+  gmode: v => { UI.gmode = v; render(); }, gopen: openCurve,
+  gadd: v => { UI.gno = v; if (route() === 'grading') render(); else location.hash = 'grading'; if (sheet.open) sheet.close(); setTimeout(() => { const e = $('#g-title'); if (e) { e.value = byNo(v)?.title || ''; $('#g-avg').focus(); } }, 60); },
+  gdel: v => { const i = +v.slice(1); sheet.close(); update(s => { s.book = (s.book || []).filter((_, j) => j !== i); }); toast('Entry deleted'); },
+  gcopy: async () => { try { await navigator.clipboard.writeText(S.book.map(toRow).join('\n')); toast('Copied. Paste it to share.'); } catch { toast('Your browser blocked copying'); } },
+  gpaste: () => { const r = parseGrading($('#gpaste').value); if (r.records.length) update(s => { s.book = [...(s.book || []), ...r.records]; }); toast(r.records.length ? `${r.records.length} added${r.errors.length ? `. ${r.errors.length} skipped: ${r.errors[0]}` : ''}` : r.errors[0] || 'Paste some rows first'); },
   demo: () => { update(s => { s.demo = !s.demo; if (!s.demo) s.tray = s.tray.filter(n => !n.startsWith('DEMO')); s.filter = { ...s.filter, q: s.demo ? 'sample' : '' }; }); if (S.demo) location.hash = 'courses'; },
   import: v => { const r = parseAny($('#imp').value); if (!r.courses.length) { $('#impmsg').innerHTML = `<p class="note no">Nothing was imported. ${h(r.errors[0] || 'Paste some rows first.')}</p>`; return; } update(s => { s.imported = { courses: r.courses, mode: v }; s.pins = {}; s.draft = ''; }); const known = r.courses.filter(c => M.map.has(c.no)).length; $('#impmsg').innerHTML = `<p class="note">${known} course${known === 1 ? '' : 's'} imported.${r.courses.length > known ? ` ${r.courses.length - known} skipped because they have no topic tags yet, so they cannot be scored.` : ''}${r.errors.length ? ` ${r.errors.length} line(s) skipped. First: ${h(r.errors[0])}.` : ''}</p>`; },
   unimport: () => update(s => { s.imported = null; s.pins = {}; }),
@@ -258,6 +272,8 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 let t0; const later = () => { clearTimeout(t0); t0 = setTimeout(() => { model(); save(); }, 250); };
 document.addEventListener('input', e => {
   const el = e.target, d = el.dataset;
+  if (d.g) { UI[d.g] = el.value; $('#glist').innerHTML = gradingCtx().list; return; }
+  if (d.calc) { const r = UI.gs[+d.calc], v = el.value.trim(), ok = v !== '' && +v >= 0 && +v <= r.max; $('#gc' + d.calc).innerHTML = calc(r, h, v); $('#cv' + d.calc).innerHTML = curve(r, h, ok ? +v : null, true); return; }
   if (d.f) { S.filter = { ...S.filter, [d.f]: el.value }; UI.courses = 12; save(false); $('#list').innerHTML = courseList(); }
   else if (d.p === 'branch') update(s => { s.profile = { ...s.profile, branch: el.value, example: false }; s.base = null; s.pins = {}; s.tray = []; s.compare = []; });
   else if (d.p) { S.profile = { ...S.profile, [d.p]: el.value, example: false }; const r = $('#r-' + d.p); if (r) r.textContent = readAs(d.p); later(); }
@@ -269,6 +285,12 @@ document.addEventListener('input', e => {
 document.addEventListener('submit', async e => {
   e.preventDefault();
   if (e.target.id === 'ask') { const q = $('#askq').value.trim(); if (q) ask(q); }
+  if (e.target.id === 'gform') {
+    const n = id => { const v = $(id).value.trim(); return v === '' ? null : +v; }, no = $('#g-no').value.trim().toUpperCase().replace(/^([A-Z]+)\s*/, '$1 ');
+    const rec = { no, title: $('#g-title').value.trim() || byNo(no)?.title || '', sem: $('#g-sem').value.trim(), avg: n('#g-avg') ?? NaN, max: n('#g-max'), cuts: Object.fromEntries(CUTS.map((g, i) => [g, n(`#g-c${i}x`)]).filter(x => x[1] != null)), source: $('#g-src').value.trim() };
+    const bad = problem(rec); if (bad) { $('#gmsg').innerHTML = `<p class="note no">${h(bad)}.</p>`; return; }
+    UI.gno = ''; UI.gq = ''; update(s => { s.book = [...(s.book || []), rec]; }); toast('Grading added'); scrollTo(0, 0);
+  }
   if (e.target.id === 'rep') {
     const r = { semester: $('#r-sem').value.trim(), grade: $('#r-grade').value || null, workload: +$('#r-load').value || null, assessment: $('#r-ass').value.trim(), review: $('#r-rev').value.trim() };
     if (!r.grade && !r.workload && !r.assessment && !r.review) return toast('Fill in at least one field');
@@ -293,7 +315,7 @@ document.addEventListener('toggle', e => { if (e.target.classList?.contains('fol
 addEventListener('hashchange', () => { if (location.hash === '#main-start') return; if (sheet.open) sheet.close(); model(); render(); scrollTo(0, 0); });
 
 async function start() {
-  try { [db, demo] = await Promise.all([`data/${SEMESTER}.json`, 'data/sample-courses.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }))); }
+  try { [db, demo, { records: book }] = await Promise.all([`data/${SEMESTER}.json`, 'data/sample-courses.json', 'data/grading.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }))); }
   catch { view.innerHTML = '<div class="wrap"><h1>The course data did not load</h1><p>Check your connection and reload the page.</p></div>'; return; }
   if (!db.branches[S.profile?.branch]) S.profile = EXAMPLE;
   model(); render();

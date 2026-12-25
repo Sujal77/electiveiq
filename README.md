@@ -13,6 +13,9 @@ Personalised DEL, HUEL and OPEL advice for BITS students. The engine scores and 
 3. Put the project URL and anon key in `js/config.js`.
 4. Import the repo in Vercel (no build step). Set `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `ANTHROPIC_API_KEY` as environment variables for the advisor.
 
+## Add grading data
+Put records in `data/grading.json` (shown to everyone), each with a source. The Grading page's "Copy my entries" gives rows that `parseGrading` in `js/grading.js` reads. `npm test` rejects records with impossible cutoffs or no source.
+
 ## Layout
 | Path | Job |
 |---|---|
