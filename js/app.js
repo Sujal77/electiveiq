@@ -32,7 +32,7 @@ function model() {
 }
 /** The three picks, plus the ranked alternatives for each that still sit with the other two. */
 function picks() {
-  if (!S.picks || Object.entries(S.picks).some(([t, n]) => byNo(n)?.project ? byNo(n).type !== t : !M.by[t].some(c => c.no === n))) {
+  if (!S.picks || Object.values(S.picks).filter(n => byNo(n)?.project).length > 1 || Object.entries(S.picks).some(([t, n]) => byNo(n)?.project ? byNo(n).type !== t : !M.by[t].some(c => c.no === n))) {
     const top = E.generateCombos(Object.fromEntries(T.map(t => [t, M.by[t].length ? 1 : 0])), M.by, M.scored, M.p, M.base, {}, 1).combos[0];
     S.picks = Object.fromEntries((top?.courses || []).map(c => [M.type(c), c.no]));
     if (!M.by.DEL.length) { const p = M.proj.find(c => c.type === 'DEL'); if (p) S.picks.DEL = p.no; } // no DEL course fits: a project can
@@ -93,7 +93,7 @@ ${marks() ? `<div class="stackv" role="group" aria-labelledby="sl"><span class="
 <div id="msg"></div><button class="pri big">Find my electives</button></form></section>`;
     const ps = picks(), cs = ps.map(x => x.c).filter(Boolean), k = E.scoreCombo(cs, M.scored, M.p, M.base);
     const taken = cs.find(c => c.project), offer = taken ? null : M.proj[UI.pi % M.proj.length];
-    const project = (c, t) => `<b>${t || 'Or a project'}</b><h2>${h(c.title)}</h2><p>${h(id(c))}, a study project with a ${h(db.projects.depts[c.dept].name)} professor. ${h(M.scored.get(c.no).why.find(w => w.f === 'career' || w.f === 'strength')?.t || (c.type === 'DEL' ? 'In your own department' : 'Outside your department'))}.</p><p class="pre">No midsem or compre. ${h(hoursOf(c)[0].toUpperCase() + hoursOf(c).slice(1))} hours a week.<br>The professor must agree first.</p>`;
+    const project = (c, t) => `<b>${t || 'Or a project'}</b><h2>${h(c.title)}</h2><p>${h(id(c))}, a study project with a ${h(db.projects.depts[c.dept].name)} professor. ${h(M.scored.get(c.no).why.find(w => w.f === 'career' || w.f === 'strength')?.t || (c.type === 'DEL' ? 'In your own department' : 'Outside your department'))}.</p><p class="pre">3 credits. No midsem or compre. ${h(hoursOf(c)[0].toUpperCase() + hoursOf(c).slice(1))} hours a week.<br>One project a semester, and the professor must agree first.</p>`;
     const card = ({ t, c, list }) => {
       if (c?.project) return `<article class="pick ${t}">${project(c, t)}<div class="row"><button data-a="open" data-v="${h(c.no)}">Get this project</button><button data-a="pnext" data-t="${t}">Another area</button>${M.by[t].length ? `<button data-a="undo">Use a course</button>` : ''}</div></article>`;
       if (!c) return `<article class="pick none"><b>${t}</b><p>${later(t).length ? `Every ${t} that fits your timetable needs a course you have not done yet: ${h(later(t).map(c => c.title).join(', '))}. Take a second HUEL or OPEL this time.` : 'Nothing fits your timetable.'}</p></article>`;
@@ -157,7 +157,7 @@ const A = {
   career: v => redo(() => { S.career = v; }), more: () => { UI.more = true; render(); },
   again: () => { redo(() => { S.done = false; }); scrollTo(0, 0); },
   turn: (v, el) => { const t = el.dataset.t, x = picks().find(p => p.t === t), n = x.list[x.list.indexOf(x.c) + +v]; if (n) { UI.turned[t] = true; S.picks = { ...S.picks, [t]: n.no }; const was = $('.fold')?.open; save(); render(); if (was) $('.fold').open = true; } },
-  take: v => { const c = byNo(v); redo(() => { S.picks = { ...S.picks, [c.type]: c.no }; }); toast(`Added as your ${c.type}`); },
+  take: v => { const c = byNo(v); if (Object.entries(S.picks).some(([t, n]) => t !== c.type && byNo(n)?.project)) return toast('Only one project a semester'); redo(() => { S.picks = { ...S.picks, [c.type]: c.no }; }); toast(`Added as your ${c.type}`); },
   undo: () => redo(() => { S.picks = null; UI.pi = 0; }),
   pmore: () => { UI.pi++; render(); },
   pnext: (_, el) => { const t = el.dataset.t, a = M.proj.filter(c => c.type === t), i = a.findIndex(c => c.no === S.picks[t]); redo(() => { S.picks = { ...S.picks, [t]: a[(i + 1) % a.length].no }; }); },
