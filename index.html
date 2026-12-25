@@ -9,14 +9,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/app.css">
-<link rel="modulepreload" href="js/app.js">
-<link rel="modulepreload" href="js/engine.js">
-<link rel="modulepreload" href="js/taxonomy.js">
-<link rel="modulepreload" href="js/importer.js">
-<link rel="modulepreload" href="js/grading.js">
-<link rel="modulepreload" href="js/grading-view.js">
-<link rel="preload" href="data/pilani-2025-26-2.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="css/app.css?v=a1f86cc7">
+<script type="importmap">{"imports":{"./js/app.js":"./js/app.js?v=985781a7","./js/engine.js":"./js/engine.js?v=d34cb88c","./js/taxonomy.js":"./js/taxonomy.js?v=cd3796b7","./js/importer.js":"./js/importer.js?v=a1de1204","./js/grading.js":"./js/grading.js?v=df763dc4","./js/grading-view.js":"./js/grading-view.js?v=5ac071f9"}}</script>
+<link rel="modulepreload" href="js/app.js?v=985781a7">
+<link rel="modulepreload" href="js/engine.js?v=d34cb88c">
+<link rel="modulepreload" href="js/taxonomy.js?v=cd3796b7">
+<link rel="modulepreload" href="js/importer.js?v=a1de1204">
+<link rel="modulepreload" href="js/grading.js?v=df763dc4">
+<link rel="modulepreload" href="js/grading-view.js?v=5ac071f9">
+<link rel="preload" href="data/pilani-2025-26-2.json?v=d8f9178c" as="fetch" crossorigin>
 <link rel="icon" href="data:,">
 <script>try{if(JSON.parse(localStorage.getItem("electiveiq.v2")||"{}").done||location.hash.length>1&&location.hash!="#home")document.documentElement.className="wait"}catch{}</script>
 </head>
@@ -30,6 +31,6 @@
 <footer><a href="#data">About the data</a><button data-a="theme">Light or dark</button></footer>
 <dialog id="sheet" aria-label="Course details"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/app.js?v=985781a7"></script>
 </body>
 </html>

@@ -134,10 +134,10 @@ document.addEventListener('submit', e => {
 addEventListener('hashchange', () => { if (!db) return; if (location.hash === '#main-start') return; if (sheet.open) sheet.close(); render(); scrollTo(0, 0); });
 async function start() {
   // The page already shows the form (index.html), so this only has to bring it to life.
-  try { const r = await fetch('data/pilani-2025-26-2.json'); if (!r.ok) throw new Error(r.status); db = await r.json(); }
+  try { const r = await fetch($('link[as=fetch]').href); if (!r.ok) throw new Error(r.status); db = await r.json(); }
   catch { document.documentElement.className = ''; view.innerHTML = '<section class="page"><h1>The course data did not load</h1><p>Check your connection and reload the page.</p></section>'; return; }
   for (const el of document.querySelectorAll('#home [data-f]')) if (el.value) S[el.dataset.f] = el.value; // typed before we were ready
   applyImport(S.imported); model(); render(); document.documentElement.className = '';
-  try { book = (await (await fetch('data/grading.json')).json()).records; if (book.length) { model(); if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render(); } } catch { /* grades are optional */ }
+  try { book = (await (await fetch('data/grading.json', { cache: 'no-cache' })).json()).records; if (book.length) { model(); if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render(); } } catch { /* grades are optional */ }
 }
 start();

@@ -1,1 +1,1 @@
-{"name":"electiveiq","version":"0.2.0","private":true,"type":"module","scripts":{"build:data":"node scripts/build-data.mjs","test":"node --test tests/*.test.mjs","dev":"npx serve ."}}
+{"name":"electiveiq","version":"0.2.0","private":true,"type":"module","scripts":{"build:data":"node scripts/build-data.mjs","stamp":"node scripts/stamp.mjs","test":"node --test tests/*.test.mjs","dev":"npx serve ."}}

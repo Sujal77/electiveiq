@@ -6,6 +6,7 @@ Live: https://sujal77.github.io/electiveiq/
 
     npm test             # engine, every branch's CDCs, grade data
     npm run dev          # run locally
+    npm run stamp        # before every push, so phones get the new version
     npm run build:data   # after changing anything in scripts/
 
 | Path | Job |
