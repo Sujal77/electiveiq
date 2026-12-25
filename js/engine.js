@@ -187,7 +187,7 @@ export function scoreCourse(c, p, reports, curves) {
 
   if (c.past && !curves?.length) { // say what happened, never a promise
     const { g, up } = c.past, a = x => (x[0] === 'A' ? 'an ' : 'a ') + x;
-    if (f.grading >= .56) why.push({ f: 'grading', t: up != null && up <= 0 ? `The average student got an A last time${c.past.n < 2 ? ', though only one semester is on record' : ''}` : g && up != null && up <= 18 ? `Graded kindly: the average student got ${a(g)}, and an A was only ${up}% above the average` : `Graded kindly: the average student got ${a(g)}` });
+    if (f.grading >= .56) why.push({ f: 'grading', t: up != null && up <= 0 ? `The average student got an A last time${c.past.n < 2 ? ', though only one semester is on record' : ''}` : g && up != null && up <= 18 ? `The average student got ${a(g)} last time, and an A was only ${up}% above the average` : `The average student got ${a(g)} last time` });
     else if (marks && f.grading < .42) watch.push(up >= 35 ? `Tougher grading: an A was ${up}% above the class average` : `Tougher grading: the average student got ${a(g)}`);
   }
   const w = { ...(PRIORITIES[p.priority] || PRIORITIES.balanced).w, ...(f.study != null && { study: { skills: 30, balanced: 16, research: 20 }[p.priority] || 8 }), ...(f.want != null && { want: 40 }) };

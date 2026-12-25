@@ -10,7 +10,7 @@ export const PRIORITIES = {
 };
 // What the form asks. Career comes first for some students, marks for others.
 export const GOALS = [['cgpa', 'Improve my CG'], ['light', 'Easy semester'], ['skills', 'My career'], ['balanced', 'A bit of each']];
-export const FACTORS = { interest:'Interests', strength:'Academic strengths', style:'Assessment style', workload:'Workload', research:'Research and SOP', career:'Career goals', grading:'Grading reports', study:'Further studies', want:'Your own words' };
+export const FACTORS = { interest:'Interests', strength:'Academic strengths', style:'Assessment style', workload:'Workload', research:'Research and SOP', career:'Career goals', grading:'Past grading', study:'Further studies', want:'Your own words' };
 export const GRADES = { A:10, 'A-':9, B:8, 'B-':7, C:6, 'C-':5, D:4, E:2 };
 // Words students write -> topics. Plain data, so it can be read, tested and extended.
 export const LEXICON = {
