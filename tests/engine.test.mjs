@@ -43,8 +43,8 @@ test('what matters most changes the picks', () => {
   const pick = p => { const [s, t] = setup(p); return E.generateCombos({ DEL: 1, HUEL: 1, OPEL: 1 }, t, s, p, me, {}, 1).combos[0].courses.map(c => c.no); }, b = { cgpa: 6.8, career: 'Finance' };
   const w = pick({ ...b, priority: 'cgpa', strengths: ['writing'] }), q = pick({ ...b, priority: 'cgpa', strengths: ['quant'] }), c = pick({ ...b, priority: 'skills', strengths: [] }), l = pick({ ...b, priority: 'light', strengths: ['reading'] });
   assert.equal(new Set([w, q, c, l].map(String)).size, 4); assert.ok(w.some(n => C(n).tags.skills.includes('writing')));
-  const s = x => E.scoreCourse(C('GS F232'), { ...b, priority: 'cgpa', strengths: ['reading'] }, [], [{ no: 'GS F232', avg: x, max: 100, cuts: { A: 80, 'A-': 70, B: 60, 'B-': 50, C: 40 } }]);
-  assert.ok(s(72).score > s(42).score, 'real grade data counts'); assert.ok(!E.scoreCourse({ ...C('GS F232'), past: undefined }, { ...b, priority: 'cgpa' }, []).why.some(w => w.f === 'grading'), 'no data, no claim');
+  const s = g => E.scoreCourse({ ...C('GS F232'), past: { g, up: 20, n: 3 } }, { ...b, priority: 'cgpa', strengths: ['reading'] }, []);
+  assert.ok(s('A').score > s('C').score, 'real grade data counts'); assert.ok(!E.scoreCourse({ ...C('GS F232'), past: undefined }, { ...b, priority: 'cgpa' }, []).why.some(w => w.f === 'grading'), 'no data, no claim');
 });
 test('past grading: kinder courses score higher, small samples and gaps are handled', () => {
   const g = n => E.scoreCourse(C(n), { priority: 'cgpa', cgpa: 7, strengths: ['reading'] }, []).factors.grading;

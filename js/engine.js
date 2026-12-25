@@ -226,10 +226,10 @@ export function projectsFor(code, db, p) {
   if (p.topic?.title) {
     const title = p.topic.title.trim().replace(/^./, x => x.toUpperCase()), dept = p.topic.dept || topicDept(title, code, db), near = db.projects.areas.filter(a => a.dept === dept).map(a => [areaMatch(title, a), a]).sort((x, y) => y[0] - x[0])[0], close = near?.[0] > .25 ? near[1] : null;
     const c = make({ dept, id: 'own', title, chosen: true, area: close?.title, topics: careerTopics(title).main.slice(0, 3).concat(close?.topics || []).filter((x, i, a) => a.indexOf(x) === i).slice(0, 4), skills: close?.skills || ['analysis'], profs: p.topic.prof?.trim() ? [p.topic.prof.trim().replace(/^(prof|dr)\.?\s+/i, '')] : close?.profs || [], named: !!p.topic.prof?.trim() });
-    const s = scoreCourse(c, p, [], []); return [{ c, s: { ...s, score: Math.max(s.score, 85) }, rank: 1 }]; // they have chosen it, so it suits them
+    const s = scoreCourse(c, p, []); return [{ c, s: { ...s, score: Math.max(s.score, 85) }, rank: 1 }]; // they have chosen it, so it suits them
   }
   return db.projects.areas.map(a => {
-    const c = make(a), s = scoreCourse(c, p, [], []), hours = Math.max(...(db.projects.depts[a.dept].hours.match(/\d+/g) || [6]).map(Number)), wish = p.explore ? areaMatch(p.explore, a) : 0;
+    const c = make(a), s = scoreCourse(c, p, []), hours = Math.max(...(db.projects.depts[a.dept].hours.match(/\d+/g) || [6]).map(Number)), wish = p.explore ? areaMatch(p.explore, a) : 0;
     const match = (marks ? s.factors.strength ?? .5 : Math.max(s.factors.career ?? .1, s.factors.study ?? 0)) + ((s.factors.want ?? .3) - .3) * .5;
     if (wish > .15) { s.why.unshift({ f: 'explore', t: `Close to what you want to explore: ${p.explore.trim()}` }); s.score = Math.round(Math.max(s.score, 60 + 35 * wish)); }
     return { c, s, wish, rank: (match + (c.type === 'DEL' ? .12 : 0) - Math.max(0, hours - 6) * (marks ? .03 : .01)) * (p.explore ? .2 : 1) + 4 * wish }; // what they ask for comes before the career guess
