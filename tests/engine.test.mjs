@@ -60,3 +60,8 @@ test('projects: own department is a DEL, tags are known, and they never clash', 
   assert.ok(E.fits(me, top('A4', 'Finance')).ok); assert.equal(E.sameDay(top('A4', 'Finance'), me).length, 0);
   assert.ok(E.projectsFor('A1', db, p('Consulting')).some(x => x.c.type === 'DEL'));
 });
+test('even and odd semesters are told apart', () => {
+  assert.ok(C('GS F243').odd); assert.ok(C('ECON F354').odd); assert.ok(!C('GS F234').odd); assert.ok(!C('ME F452').odd); assert.deepEqual(C('INSTR F244').odd, C('EEE F244').odd);
+  const only = new Map(db.odd.only); assert.ok(only.has('BITS F464')); for (const n of only.keys()) assert.ok(!C(n), n);
+  console.log('both', db.courses.filter(c => c.odd).length, 'odd only', only.size);
+});

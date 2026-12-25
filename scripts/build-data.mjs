@@ -47,12 +47,18 @@ for (const l of readFileSync(new URL('projects.txt', here), 'utf8').split('\n').
   if (l[0] === '@') projects.depts[f[0].slice(1)] = { name: f[1], hours: f[2], url: `https://www.bits-pilani.ac.in/pilani/${f[3]}/` };
   else { if (!projects.depts[f[0]] || f.length !== 6) throw new Error('Bad project line: ' + l); projects.areas.push({ dept: f[0], id: f[1], title: f[2], topics: f[3].split(' '), skills: f[4].split(' '), profs: f[5] ? f[5].split('; ') : [] }); }
 }
+// Which courses also ran in the odd semester, and which ran only there.
+const both = new Set(), oddOnly = [];
+for (const l of readFileSync(new URL('odd.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#')) {
+  if (!l.includes('|')) { for (const n of l.match(/[A-Z]+ F\d+/g)) { if (!courses.some(c => c.no === n)) throw new Error('Not an even-semester course: ' + n); both.add(n); } continue; }
+  const [no, title] = l.split('|'); if (courses.some(c => c.no === no)) throw new Error('Also in the even semester: ' + no); oddOnly.push([no, title]);
+}
 const allCore = new Set(Object.values(PRESET).flatMap(p => p[2].split(',')));
 const out = courses.map(c => {
   const dept = c.no.split(' ')[0], t = tags.get(c.no) || tags.get(c.same) || (allCore.has(c.no) ? { topics: [], skills: [], styles: [] } : null);
   if (!t) throw new Error('No tags for ' + c.no);
   const humanities = (['GS', 'HSS'].includes(dept) || ['BITS F214', 'BITS F226', 'BITS F385'].includes(c.no)) && !notInPool.has(c.no);
-  return { ...c, dept, humanities, institute: required.has(c.no), core: allCore.has(c.no), own: ['CHE F315', 'CE F416'].includes(c.no) || undefined, past: past.get(c.no) ?? past.get(c.same), prereq: pre.get(c.no) ?? pre.get(c.same) ?? null, tags: t };
+  return { ...c, dept, humanities, institute: required.has(c.no), core: allCore.has(c.no), own: ['CHE F315', 'CE F416'].includes(c.no) || undefined, odd: both.has(c.no) || both.has(c.same) || undefined, past: past.get(c.no) ?? past.get(c.same), prereq: pre.get(c.no) ?? pre.get(c.same) ?? null, tags: t };
 });
 const db = {
   id: 'pilani-2025-26-2', campus: 'Pilani', semester: 'Second Semester 2025-26', target: 'Second Semester 2026-27',
@@ -60,6 +66,7 @@ const db = {
   structure: { title: 'Details of Programmes', url: 'https://www.bits-pilani.ac.in/wp-content/uploads/DETAILS_OF_PROGRAMMES.pdf' },
   prereqs: { title: 'Prerequisites list (22 November 2025)', url: 'https://academic.bits-pilani.ac.in/Downloads/Pre-requisite_Website_22-11-2025.pdf' },
   curve: { title: 'The Curve', url: 'https://curve.thepilani.online' },
+  odd: { title: 'Timetable, First Semester 2026-27 (17 August 2026)', url: 'https://academic.bits-pilani.ac.in/Downloads/Time-Table/Timetable_17_Aug_2026_4fdfacd4-f4d2-4008-b8d7-5f9f8de95a1e.pdf', only: oddOnly },
   projects,
   names: NAMES, equal: EQUAL, first: FIRST.split(','),
   branches: Object.fromEntries(Object.entries(PRESET).map(([k, [name, depts, preset, note]]) => [k, { name, depts, preset: preset.split(','), before: ['MATH F211', ...SECOND[k].split(',')], ...(note && { note }) }])),
