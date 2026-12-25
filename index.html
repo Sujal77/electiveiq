@@ -8,13 +8,25 @@
 <script>try{const t=localStorage.getItem("electiveiq.theme");if(t&&!window.claude)document.documentElement.dataset.theme=t}catch{}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/app.css">
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/engine.js">
+<link rel="modulepreload" href="js/taxonomy.js">
+<link rel="modulepreload" href="js/importer.js">
+<link rel="modulepreload" href="js/grading.js">
+<link rel="modulepreload" href="js/grading-view.js">
+<link rel="preload" href="data/pilani-2025-26-2.json" as="fetch" crossorigin>
+<link rel="icon" href="data:,">
+<script>try{if(JSON.parse(localStorage.getItem("electiveiq.v2")||"{}").done||location.hash.length>1&&location.hash!="#home")document.documentElement.className="wait"}catch{}</script>
 </head>
 <body>
 <a class="skip" href="#main-start">Skip to content</a>
-<header id="top"><a class="brand" href="#home" aria-label="ElectiveIQ home"><svg viewBox="0 0 28 28" aria-hidden="true"><rect class="c1" x="1" y="1" width="12" height="12" rx="4"/><rect class="c2" x="15" y="1" width="12" height="12" rx="4"/><rect class="c3" x="1" y="15" width="12" height="12" rx="4"/><rect class="c4" x="15" y="15" width="12" height="12" rx="4"/></svg>ElectiveIQ</a><nav id="nav" aria-label="Main"></nav></header>
-<main id="main" tabindex="-1"><span id="main-start"></span><div id="view"><p class="loading">Loading the Pilani course data…</p></div></main>
+<header id="top"><a class="brand" href="#home" aria-label="ElectiveIQ home"><svg viewBox="0 0 28 28" aria-hidden="true"><rect class="c1" x="1" y="1" width="12" height="12" rx="4"/><rect class="c2" x="15" y="1" width="12" height="12" rx="4"/><rect class="c3" x="1" y="15" width="12" height="12" rx="4"/><rect class="c4" x="15" y="15" width="12" height="12" rx="4"/></svg>ElectiveIQ</a><nav id="nav" aria-label="Main"><a href="#home" aria-current="page">Electives</a><a href="#courses">Courses</a></nav></header>
+<main id="main" tabindex="-1"><span id="main-start"></span><div id="view"><section class="page"><h1>Find electives that fit you</h1><form id="home" class="ask" onsubmit="return false"><div class="stackv"><label>Branch code<input id="f-code" data-f="code" placeholder="A4, A7, B4A7 or your BITS ID" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div id="cdc"></div></div>
+<label>CGPA<input id="f-cgpa" data-f="cgpa" inputmode="decimal" placeholder="Out of 10" autocomplete="off"></label>
+<div class="stackv"><label>Career path<input id="f-career" data-f="career" placeholder="Type yours, or pick one" autocomplete="off"></label><div class="chips"><button type="button" data-a="career" data-v="Software engineering" aria-pressed="false">Software engineering</button><button type="button" data-a="career" data-v="AI and data science" aria-pressed="false">AI and data science</button><button type="button" data-a="career" data-v="Core mechanical" aria-pressed="false">Core mechanical</button><button type="button" data-a="career" data-v="Energy and aerospace" aria-pressed="false">Energy and aerospace</button><button type="button" data-a="more">More</button></div></div>
+<div id="msg"></div><button class="pri big">Find my electives</button></form></section></div></main>
 <footer><a href="#data">About the data</a><button data-a="theme">Light or dark</button></footer>
 <dialog id="sheet" aria-label="Course details"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>

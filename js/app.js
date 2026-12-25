@@ -88,7 +88,7 @@ ${t && S.done && s.why.length ? `<section><h2>Why it suits you</h2><ul class="wh
 function render() {
   const r = route(), f = document.activeElement?.id;
   $('#nav').innerHTML = [['home', 'Electives'], ['courses', 'Courses']].map(([k, t]) => `<a href="#${k}" ${k === r ? 'aria-current="page"' : ''}>${t}</a>`).join('');
-  view.innerHTML = V[r](); if (f) document.getElementById(f)?.focus({ preventScroll: true });
+  view.innerHTML = V[r](); const el = f && document.getElementById(f); if (el) { el.focus({ preventScroll: true }); if (el.matches('input') && el.type !== 'search') el.setSelectionRange(el.value.length, el.value.length); }
 }
 const redo = fn => { fn(); model(); save(); render(); };
 let tt; const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 3000); };
@@ -108,8 +108,9 @@ const A = {
 };
 /** Replaces slots, faculty and exam dates of courses we know. Returns how many changed. */
 function applyImport(list) { let n = 0; for (const c of list || []) { const i = db.courses.findIndex(x => x.no === c.no); if (i >= 0) { const o = db.courses[i]; db.courses[i] = { ...o, sections: c.sections, midsem: c.midsem, compre: c.compre }; n++; } } return n; }
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) A[b.dataset.a]?.(b.dataset.v, b); else if (e.target === sheet) sheet.close(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && (db || b.dataset.a === 'theme')) A[b.dataset.a]?.(b.dataset.v, b); else if (e.target === sheet) sheet.close(); });
 document.addEventListener('input', e => {
+  if (!db) return;
   const el = e.target, d = el.dataset;
   if (d.f) { S[d.f] = el.value; if (d.f === 'code') { S.base = null; UI.edit = false; } S.picks = null; model(); save(); if (d.f === 'code') $('#cdc').innerHTML = cdcBox(); }
   else if ('q' in d) { UI.q = el.value; UI.n = 5; $('#list').innerHTML = found(); }
@@ -117,6 +118,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('submit', e => {
   e.preventDefault();
+  if (!db) return;
   if (e.target.id === 'home') {
     const g = +S.cgpa, m = !M.b ? 'Enter your branch code, such as A4 or A7.' : !(g > 0 && g <= 10) ? 'Enter your CGPA, up to 10.' : !E.careerTopics(S.career).main.length ? 'Pick a career path, or name a field such as finance or robotics.' : '';
     if (m) { $('#msg').innerHTML = `<p class="note no">${m}</p>`; return; }
@@ -129,10 +131,13 @@ document.addEventListener('submit', e => {
     redo(() => { S.book = [...S.book, r]; }); openCourse(openNo); toast('Grade data added');
   }
 });
-addEventListener('hashchange', () => { if (location.hash === '#main-start') return; if (sheet.open) sheet.close(); render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { if (!db) return; if (location.hash === '#main-start') return; if (sheet.open) sheet.close(); render(); scrollTo(0, 0); });
 async function start() {
-  try { [db, { records: book }] = await Promise.all(['data/pilani-2025-26-2.json', 'data/grading.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }))); }
-  catch { view.innerHTML = '<section class="page"><h1>The course data did not load</h1><p>Check your connection and reload the page.</p></section>'; return; }
-  applyImport(S.imported); model(); render();
+  // The page already shows the form (index.html), so this only has to bring it to life.
+  try { const r = await fetch('data/pilani-2025-26-2.json'); if (!r.ok) throw new Error(r.status); db = await r.json(); }
+  catch { document.documentElement.className = ''; view.innerHTML = '<section class="page"><h1>The course data did not load</h1><p>Check your connection and reload the page.</p></section>'; return; }
+  for (const el of document.querySelectorAll('#home [data-f]')) if (el.value) S[el.dataset.f] = el.value; // typed before we were ready
+  applyImport(S.imported); model(); render(); document.documentElement.className = '';
+  try { book = (await (await fetch('data/grading.json')).json()).records; if (book.length) { model(); if (!/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render(); } } catch { /* grades are optional */ }
 }
 start();
