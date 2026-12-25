@@ -153,6 +153,14 @@ export function examClashes(courses) {
     if (courses[i][kind] && courses[i][kind] === courses[j][kind]) out.push({ kind, a: courses[i].no, b: courses[j].no, when: courses[i][kind] });
   return out;
 }
+/** Exams of `course` on the same date as another course's, at a different time. Tiring but possible, so never a block. */
+export function sameDay(course, others) {
+  return ['midsem', 'compre'].flatMap(kind => {
+    const [date, time] = (course[kind] || '').split(' '); if (!date || !time) return [];
+    const w = others.filter(o => o.no !== course.no && o[kind]?.split(' ')[0] === date && o[kind] !== course[kind]).map(o => ({ no: o.no, title: o.title, time: o[kind].split(' ')[1] }));
+    return w.length ? [{ kind, date, time, with: w }] : [];
+  });
+}
 /** Finds one section of each kind for every course with no overlap. pins: {"ME F219:L":"L1"} */
 export function solve(courses, pins = {}) {
   const groups = courses.flatMap(choices).map(g => {
@@ -194,8 +202,10 @@ export function scoreCombo(courses, scored, p, base = [], pins = {}) {
   const workload = clamp(1 - avg(s.map(x => x.load.value)) * (p.workload === 'heavy' ? .7 : p.workload === 'light' ? 1.3 : 1));
   const topics = courses.flatMap(c => c.tags.topics), variety = topics.length ? new Set(topics).size / topics.length : 0;
   const exams = examClashes(all), tt = solve(all, pins);
-  const day = {}; for (const c of all) for (const k of ['midsem', 'compre']) if (c[k]) { const d = k + c[k].split(' ')[0]; day[d] = (day[d] || 0) + 1; }
-  const doubled = Object.values(day).filter(n => n > 1).length, spacing = clamp(1 - doubled * .2);
+  // Two exams in a day count against an elective only as far as it is a weak match for the career. Three always count.
+  let doubled = 0, strain = 0;
+  courses.forEach((c, i) => { for (const d of sameDay(c, all)) { doubled++; strain += d.with.length > 1 ? 1 : clamp((.8 - (s[i].factors.career ?? s[i].factors.interest ?? 0)) / .5); } });
+  const spacing = clamp(1 - strain * .2);
   const g = s.map(x => x.factors.grading).filter(x => x != null);
   const parts = { fit, interest: best('interest'), research: best('research'), career: best('career'), workload, grading: g.length === s.length ? avg(g) : null, spacing, variety };
   const W = { fit: 62, workload: p.priority === 'light' ? 22 : 10, spacing: 10, variety: p.priority === 'balanced' ? 10 : 5, research: p.priority === 'research' ? 14 : 0, career: p.priority === 'skills' ? 14 : 0 };

@@ -33,3 +33,9 @@ test('prerequisites are judged from first year and 2-1 CDCs', () => {
 });
 test('every branch still gets three picks once prerequisites count', () => { for (const code in db.branches) { const base = db.branches[code].preset.map(C), n = { DEL: 0, HUEL: 0, OPEL: 0 }, was = { ...n }; for (const c of db.courses) { const k = E.electiveType(c, code, db); if (!k || !E.fits(base, c).ok) continue; was[k]++; if (E.prereqStatus(c, code, db).state !== 'missing') n[k]++; } console.log(code, 'before', JSON.stringify(was), 'after', JSON.stringify(n)); assert.ok(n.HUEL && n.OPEL, code); } });
 test('every need has a readable title', () => { for (const c of db.courses) for (const n of E.prereqStatus(c, 'A4', db).needs) assert.ok(n.names.length && n.names.every(x => x.t), c.no); });
+test('exams on one day are shown and allowed, exams at one time are not', () => {
+  const mk = (no, midsem, compre) => ({ ...C('GS F232'), no, midsem, compre, sections: [] }), a = mk('A F1', '09/03 AN1', '04/05 FN'), b = mk('B F1', '10/03 AN1', '04/05 AN'), c = mk('C F1', '11/03 AN1', '04/05 FN');
+  assert.deepEqual(E.sameDay(b, [a, b]).map(d => [d.kind, d.with[0].no]), [['compre', 'A F1']]); assert.ok(E.fits([a], b).ok); assert.equal(E.sameDay(c, [a]).length, 0); assert.equal(E.fits([a], c).ok, false);
+  const sp = career => { const s = new Map([[b.no, { ...E.scoreCourse(b, P, []) }]]); s.get(b.no).factors = { ...s.get(b.no).factors, career }; return E.scoreCombo([b], s, P, [a]).parts.spacing; };
+  assert.equal(sp(.9), 1); assert.ok(sp(.2) < sp(.6));
+});
