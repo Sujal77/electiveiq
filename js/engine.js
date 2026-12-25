@@ -54,6 +54,23 @@ export function branchOf(text, db) {
   const m = /^(?:20\d\d)?([AB][0-9A-Z])([AB][0-9A-Z])?(?=PS|TS|\d|$)/.exec(String(text || '').toUpperCase().replace(/[^0-9A-Z]/g, ''));
   return m && db.branches[m[1]] ? m[1] : null;
 }
+/** Prerequisites judged for one student. state: 'unlisted' | 'none' | 'met' | 'missing'.
+ *  before = finished before this semester; now = taken this semester, which only satisfies a "~" (co-requisite). */
+export function prereqStatus(c, code, db, now = db.branches[code]?.preset || []) {
+  if (!c.prereq) return { state: 'unlisted', needs: [] };
+  if (!c.prereq.length) return { state: 'none', needs: [] };
+  const b = db.branches[code], widen = a => new Set(a.flatMap(n => [n, ...(db.equal.find(g => g.includes(n)) || [])]));
+  // A CDC the student removed counts as finished, except when Economics was only swapped with Management.
+  const swapped = n => ['ECON F211', 'MGTS F211'].includes(n) && ['ECON F211', 'MGTS F211'].some(x => now.includes(x));
+  const before = widen([...db.first, ...(b?.before || []), ...(b?.preset || []).filter(n => !now.includes(n) && !swapped(n))]), current = widen(now);
+  const title = n => db.names[n] || db.courses.find(x => x.no === n)?.title;
+  const needs = c.prereq.map(g => {
+    const opts = g.map(n => ({ no: n.replace('~', ''), co: n[0] === '~' })), done = opts.find(o => before.has(o.no)), co = opts.find(o => o.co && current.has(o.no));
+    const names = [...new Map(opts.map(o => [title(o.no), o.no]).filter(x => x[0]).reverse())].reverse().map(([t, no]) => ({ t, no }));
+    return { names, ok: !!(done || co), doing: !done && !co && opts.some(o => current.has(o.no)), co: opts.every(o => o.co) };
+  });
+  return { state: needs.every(n => n.ok) ? 'met' : 'missing', needs };
+}
 /** 0 (light) to 1 (heavy), from units, class hours and practicals. Student reports take over once there are enough. */
 export function loadOf(c, reports) {
   const r = (reports || []).map(x => +x.workload).filter(Boolean);
@@ -111,7 +128,7 @@ export function scoreCourse(c, p, reports, curves) {
   const w = (PRIORITIES[p.priority] || PRIORITIES.balanced).w;
   let sum = 0, tot = 0, all = 0;
   for (const k in w) { all += w[k]; if (f[k] != null) { sum += w[k] * f[k]; tot += w[k]; } }
-  if (/ F4\d\d/.test(c.no)) watch.unshift('A 400-level course, usually taken later. Prerequisites are not in this data, so check them first');
+  if (/ F4\d\d/.test(c.no) && !c.prereq?.length) watch.unshift('A 400-level course, usually taken later. No prerequisite is listed for it');
   why.sort((a, b) => w[b.f] * (f[b.f] || 0) - w[a.f] * (f[a.f] || 0));
   const early = / F4\d\d/.test(c.no) ? .06 : 0; // 400-level courses usually come later
   return { score: Math.round(100 * clamp((tot ? sum / tot : 0) - early)), factors: f, weights: w, coverage: all ? tot / all : 0, why, watch, load, grading: g };

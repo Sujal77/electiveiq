@@ -22,10 +22,11 @@ function model() {
   const p = { cgpa: S.cgpa, career: S.career, priority: 'balanced' }, inBase = new Set(base.map(c => c.no));
   const curves = no => [...book.filter(r => r.no === no), ...S.book.map((r, i) => ({ ...r, mine: i })).filter(r => r.no === no)];
   const scored = new Map(courses.map(c => [c.no, E.scoreCourse(c, p, [], curves(c.no))]));
+  const now = base.map(c => c.no), pre = c => E.prereqStatus(c, code, db, now);
   const type = c => (inBase.has(c.no) ? null : E.electiveType(c, code, db)), by = { DEL: [], HUEL: [], OPEL: [] };
-  for (const c of courses) { const t = type(c); if (t && E.fits(base, c).ok) by[t].push(c); }
+  for (const c of courses) { const t = type(c); if (t && pre(c).state !== 'missing' && E.fits(base, c).ok) by[t].push(c); }
   for (const t of T) by[t].sort((x, y) => scored.get(y.no).score - scored.get(x.no).score);
-  M = { code, b, map, base, p, curves, scored, type, by };
+  M = { code, b, map, base, p, curves, scored, type, by, pre };
 }
 /** The three picks, plus the ranked alternatives for each that still sit with the other two. */
 function picks() {
@@ -37,6 +38,16 @@ function picks() {
 }
 
 /* ---------- pieces ---------- */
+const needText = n => n.names.map(x => x.t).join(' or ');
+/** Electives that fit the week but need a course the student has not done. */
+const later = t => db.courses.filter(c => M.type(c) === t && M.pre(c).state === 'missing' && E.fits(M.base, c).ok);
+/** One short line for a pick. Picks never have a missing prerequisite. */
+const preLine = c => { const p = M.pre(c); return p.state === 'met' ? `Prerequisite done: ${p.needs.map(needText).join(', ')}` : 'No prerequisite listed'; };
+function preBlock(c) {
+  const p = M.pre(c), src = `<a href="${h(db.prereqs.url)}" target="_blank" rel="noopener">official list</a>`;
+  const says = n => (!M.b ? '' : n.ok ? (n.co ? 'done or taken alongside' : 'done') : n.doing ? 'you study this in 2-2, so take the course later' : n.co ? 'must be done before or alongside' : 'not done by 2-2');
+  return `<section><h2>Prerequisites</h2>${p.needs.length ? `<ul class="why">${p.needs.map(n => `<li${M.b && !n.ok ? ' class="w"' : ''}>${n.names.map(x => `${h(x.t)} (${h(x.no)})`).join(' or ')}${says(n) ? ': ' + says(n) : ''}</li>`).join('')}</ul>` : `<p>${p.state === 'none' ? 'None.' : 'This course has no entry in the ' + src + '.'}</p>`}</section>`;
+}
 const hours = s => { const by = {}; for (const x of s.slots) (by[x.d] ||= []).push(x.h); return Object.entries(by).map(([d, a]) => `${DAY[d]} ${a.join(', ')}`).join('; '); };
 function week(sol) {
   const at = {}; let max = 10; for (const k of sol) for (const x of k.section.slots) { at[x.h + '-' + x.d] = k; max = Math.max(max, x.h); }
@@ -57,18 +68,18 @@ const V = {
 <label>CGPA<input id="f-cgpa" data-f="cgpa" value="${h(S.cgpa)}" inputmode="decimal" placeholder="Out of 10" autocomplete="off"></label>
 <div class="stackv"><label>Career path<input id="f-career" data-f="career" value="${h(S.career)}" placeholder="Type yours, or pick one" autocomplete="off"></label><div class="chips">${CAREERS.filter((c, i) => UI.more || i < 4 || S.career === c.name).map(c => `<button type="button" data-a="career" data-v="${h(c.name)}" aria-pressed="${S.career === c.name}">${h(c.name)}</button>`).join('')}${UI.more ? '' : '<button type="button" data-a="more">More</button>'}</div></div>
 <div id="msg"></div><button class="pri big">Find my electives</button></form></section>`;
-    const ps = picks(), cs = ps.map(x => x.c).filter(Boolean), k = E.scoreCombo(cs, M.scored, M.p, M.base), top = cs.filter(c => / F4/.test(c.no)).map(c => c.no);
+    const ps = picks(), cs = ps.map(x => x.c).filter(Boolean), k = E.scoreCombo(cs, M.scored, M.p, M.base);
     const card = ({ t, c, list }) => {
-      if (!c) return `<article class="pick none"><b>${t}</b><p>Nothing fits with your other courses.</p></article>`;
+      if (!c) return `<article class="pick none"><b>${t}</b><p>${later(t).length ? `Every ${t} that fits your timetable needs a course you have not done yet: ${h(later(t).map(c => c.title).join(', '))}. Take a second HUEL or OPEL this time.` : 'Nothing fits your timetable.'}</p></article>`;
       const s = M.scored.get(c.no), at = list.indexOf(c) + 1;
-      return `<article class="pick ${t}"><b>${t}</b><h2>${h(c.title)}</h2><p>${h(c.no)}. ${h(s.why[0]?.t || 'Fits your timetable')}.</p><div class="row"><button data-a="open" data-v="${h(c.no)}">Details</button>${list.length < 2 ? '' : UI.turned[t] ? `<span class="pg"><button data-a="turn" data-t="${t}" data-v="-1" aria-label="Previous ${t}" ${at < 2 ? 'disabled' : ''}>‹</button>${at} of ${list.length}<button data-a="turn" data-t="${t}" data-v="1" aria-label="Next ${t}" ${at >= list.length ? 'disabled' : ''}>›</button></span>` : `<button data-a="turn" data-t="${t}" data-v="1">Show another</button>`}</div></article>`;
+      return `<article class="pick ${t}"><b>${t}</b><h2>${h(c.title)}</h2><p>${h(c.no)}. ${h(s.why[0]?.t || 'Fits your timetable')}.</p><p class="pre">${h(preLine(c))}</p><div class="row"><button data-a="open" data-v="${h(c.no)}">Details</button>${list.length < 2 ? '' : UI.turned[t] ? `<span class="pg"><button data-a="turn" data-t="${t}" data-v="-1" aria-label="Previous ${t}" ${at < 2 ? 'disabled' : ''}>‹</button>${at} of ${list.length}<button data-a="turn" data-t="${t}" data-v="1" aria-label="Next ${t}" ${at >= list.length ? 'disabled' : ''}>›</button></span>` : `<button data-a="turn" data-t="${t}" data-v="1">Show another</button>`}</div></article>`;
     };
     return `<section class="page wide"><div class="intro"><h1>Your electives</h1><p>${h(M.code)}, CGPA ${h(S.cgpa)}, ${h(E.careerTopics(S.career).names[0] || S.career)} <button class="inl" data-a="again">Change</button></p></div><div class="picks">${ps.map(card).join('')}</div>
-<div class="intro"><p>${k.issues.length ? h(k.issues[0]) : `No clashes with your CDCs. ${k.units} units in all, so check your limit.`} Slots are from last year’s timetable.${top.length ? ` ${h(top.join(' and '))} ${top.length > 1 ? 'are' : 'is'} 400-level: check prerequisites.` : ''}</p><div class="row"><button class="pri" data-a="copy">Copy my electives</button></div></div>
+<div class="intro"><p>${k.issues.length ? h(k.issues[0]) : `No clashes with your CDCs. ${k.units} units in all, so check your limit.`} Slots are from last year’s timetable.</p><div class="row"><button class="pri" data-a="copy">Copy my electives</button></div></div>
 <details class="fold"><summary>See my week</summary>${k.timetable.ok ? week(k.timetable.picks) : ''}</details></section>`;
   },
   courses: () => `<section class="page"><h1>Look up a course</h1><input id="q" class="bigq" type="search" data-q value="${h(UI.q)}" placeholder="Course ID or name, such as GS F232" aria-label="Course ID or name" autocomplete="off"><div id="list" class="stackv">${found()}</div></section>`,
-  data: () => `<section class="page"><h1>About the data</h1><div class="stackv prose"><p><b>Official:</b> course names, units, faculty, slots and exam dates come from the <a href="${h(db.source.url)}" target="_blank" rel="noopener">${h(db.source.title)}</a>. CDC lists come from <a href="${h(db.structure.url)}" target="_blank" rel="noopener">${h(db.structure.title)}</a>. ${db.courses.length} courses are loaded.</p><p><b>Our judgement:</b> how a course links to a career, its likely assessment and its workload. These come from course titles and class hours, not handouts. DEL and OPEL labels are ours too, so confirm them in the ERP.</p><p><b>Students:</b> grade averages and cutoffs. Each needs a source. ${book.length + S.book.length} so far.</p><p><b>Missing:</b> the ${h(db.target)} timetable, prerequisites, and third-year core courses of other branches.</p></div><details class="fold"><summary>Load a new timetable</summary><div class="stackv"><p>One section per line: <code>GS F232|Introductory Psychology|3 - 3|L1|Faculty|6155|M W F 8|10/03 FN1|05/05 FN</code>. JSON from a timetable generator may also work. It changes the slots on this device only.</p><textarea id="imp" rows="5" aria-label="Timetable rows"></textarea><div class="row"><button data-a="import">Load</button>${S.imported ? '<button data-a="unimport">Go back to the built-in timetable</button>' : ''}</div><div id="impmsg"></div></div></details></section>`
+  data: () => `<section class="page"><h1>About the data</h1><div class="stackv prose"><p><b>Official:</b> course names, units, faculty, slots and exam dates come from the <a href="${h(db.source.url)}" target="_blank" rel="noopener">${h(db.source.title)}</a>. CDC lists come from <a href="${h(db.structure.url)}" target="_blank" rel="noopener">${h(db.structure.title)}</a>. Prerequisites come from the <a href="${h(db.prereqs.url)}" target="_blank" rel="noopener">${h(db.prereqs.title)}</a>. ${db.courses.length} courses are loaded.</p><p><b>Prerequisites:</b> we assume you passed first year and your branch’s 2-1 CDCs, and leave out any elective that needs more. ${db.courses.filter(c => !c.prereq).length} loaded courses have no entry in the official list, and their pages say so.</p><p><b>Our judgement:</b> how a course links to a career, its likely assessment and its workload. These come from course titles and class hours, not handouts. DEL and OPEL labels are ours too, so confirm them in the ERP.</p><p><b>Students:</b> grade averages and cutoffs. Each needs a source. ${book.length + S.book.length} so far.</p><p><b>Missing:</b> the ${h(db.target)} timetable and third-year core courses of other branches.</p></div><details class="fold"><summary>Load a new timetable</summary><div class="stackv"><p>One section per line: <code>GS F232|Introductory Psychology|3 - 3|L1|Faculty|6155|M W F 8|10/03 FN1|05/05 FN</code>. JSON from a timetable generator may also work. It changes the slots on this device only.</p><textarea id="imp" rows="5" aria-label="Timetable rows"></textarea><div class="row"><button data-a="import">Load</button>${S.imported ? '<button data-a="unimport">Go back to the built-in timetable</button>' : ''}</div><div id="impmsg"></div></div></details></section>`
 };
 function found() {
   const q = UI.q.trim().toLowerCase().replace(/^([a-z]{2,5})\s*(f\d*)$/, '$1 $2'); if (q.length < 2) return '';
@@ -79,6 +90,7 @@ function openCourse(no) {
   const c = byNo(no); openNo = no; const t = M.type(c), s = M.scored.get(no), rs = M.curves(no), fit = M.b && t ? E.fits(M.base, c) : null;
   sheet.innerHTML = `<div class="sheet"><button class="x" data-a="close" aria-label="Close">×</button><div class="stackv"><p>${t ? `<span class="ty ${t}">${t}</span> ` : ''}${h(no)}, ${c.U} units</p><h1>${h(c.title)}</h1>${fit ? `<p class="note ${fit.ok ? '' : 'no'}">${fit.ok ? 'Fits with your CDCs.' : h(fit.reason) + '.'}</p>` : ''}</div>
 ${t && S.done && s.why.length ? `<section><h2>Why it suits you</h2><ul class="why">${s.why.map(w => `<li>${h(w.t)}</li>`).join('')}${s.watch.map(w => `<li class="w">${h(w)}</li>`).join('')}</ul></section>` : ''}
+${preBlock(c)}
 <section><h2>Grades</h2>${rs.length ? gradeBlock(rs, h) : '<p>No average or cutoffs for this course yet.</p>'}<details class="fold"><summary>Add grade data</summary>${gradeForm()}</details></section>
 <section><h2>Classes and exams</h2><ul class="secs">${c.sections.map(x => `<li><b>${h(x.id)}</b> ${h(hours(x))}<small>${h(x.instructor)}${x.room ? ', room ' + h(x.room) : ''}</small></li>`).join('')}</ul><p>Midsem ${h(c.midsem || 'not listed')}. Compre ${h(c.compre || 'not listed')}.</p>${c.tags.styles.length ? `<small>Likely assessment, judged from the title: ${c.tags.styles.map(x => STYLES[x].toLowerCase()).join(', ')}.</small>` : ''}</section></div>`;
   if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;

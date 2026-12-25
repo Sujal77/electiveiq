@@ -17,12 +17,14 @@ Live: https://sujal77.github.io/electiveiq/
 | `js/grading.js` | Average, cutoffs and the marks calculator |
 | `js/importer.js` | Timetable rows or JSON to sections |
 | `scripts/*-rows.txt` | Official timetable rows |
+| `scripts/prereqs.txt` | Official prerequisites |
 | `scripts/tags.txt` | Our own topic and assessment tags |
 | `scripts/build-data.mjs` | Branch codes, CDC lists, and the data build |
 | `data/grading.json` | Grade records shown to everyone. Each needs a source |
 
 ## Data
 - Slots, faculty and exams: official Pilani timetable, Second Semester 2025-26 (3 March 2026). CDC lists: Details of Programmes.
+- Prerequisites: official list of 22 November 2025. An elective is left out when it needs a course beyond first year and the branch's 2-1 CDCs. A course studied in 2-2 does not count, unless the list allows it alongside. Courses with no entry in the list say so.
 - Only 2-2 CDCs and electives are loaded, not other branches' third-year core courses. Parallel tutorials at the same hour are one row. For Microprocessors, CS uses the sections marked C and electronics branches those marked E.
 - Career links, workload and assessment are our judgement. Missing grade data is left out of a score, never guessed.
 
