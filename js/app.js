@@ -10,7 +10,7 @@ const view = $('#view'), sheet = $('#sheet'), T = ['DEL', 'HUEL', 'OPEL'], KEY =
 const FRESH = { code: '', cgpa: '', career: '', goal: 'balanced', good: [], done: false, base: null, picks: null, book: [], imported: null };
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 let S = { ...FRESH, ...read() }, db, book = [], M, openNo;
-const UI = { turned: {}, more: false, edit: false, q: '', n: 5 };
+const UI = { pi: 0, turned: {}, more: false, edit: false, q: '', n: 5 };
 const marks = () => ['cgpa', 'light'].includes(S.goal);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage may be blocked */ } };
 const route = () => (['courses', 'data'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
@@ -24,21 +24,24 @@ function model() {
   const curves = no => [...book.filter(r => r.no === no), ...S.book.map((r, i) => ({ ...r, mine: i })).filter(r => r.no === no)];
   const scored = new Map(courses.map(c => [c.no, E.scoreCourse(c, p, [], curves(c.no))]));
   const now = base.map(c => c.no), pre = c => E.prereqStatus(c, code, db, now);
-  const type = c => (inBase.has(c.no) ? null : E.electiveType(c, code, db)), by = { DEL: [], HUEL: [], OPEL: [] };
+  const type = c => c.project ? c.type : (inBase.has(c.no) ? null : E.electiveType(c, code, db)), by = { DEL: [], HUEL: [], OPEL: [] };
   for (const c of courses) { const t = type(c); if (t && pre(c).state !== 'missing' && E.fits(base, c).ok) by[t].push(c); }
   for (const t of T) by[t].sort((x, y) => scored.get(y.no).score - scored.get(x.no).score);
-  M = { code, b, map, base, p, curves, scored, type, by, pre };
+  const proj = E.projectsFor(code, db, p); for (const x of proj) { map.set(x.c.no, x.c); scored.set(x.c.no, x.s); }
+  M = { proj: proj.map(x => x.c), code, b, map, base, p, curves, scored, type, by, pre };
 }
 /** The three picks, plus the ranked alternatives for each that still sit with the other two. */
 function picks() {
-  if (!S.picks || Object.entries(S.picks).some(([t, n]) => !M.by[t].some(c => c.no === n))) {
+  if (!S.picks || Object.entries(S.picks).some(([t, n]) => byNo(n)?.project ? byNo(n).type !== t : !M.by[t].some(c => c.no === n))) {
     const top = E.generateCombos(Object.fromEntries(T.map(t => [t, M.by[t].length ? 1 : 0])), M.by, M.scored, M.p, M.base, {}, 1).combos[0];
     S.picks = Object.fromEntries((top?.courses || []).map(c => [M.type(c), c.no]));
+    if (!M.by.DEL.length) { const p = M.proj.find(c => c.type === 'DEL'); if (p) S.picks.DEL = p.no; } // no DEL course fits: a project can
   }
   return T.map(t => { const rest = T.filter(x => x !== t).map(x => byNo(S.picks[x])).filter(Boolean); return { t, c: byNo(S.picks[t]) || null, list: M.by[t].filter(c => E.fits([...M.base, ...rest], c).ok) }; });
 }
 
 /* ---------- pieces ---------- */
+const id = c => c.no.split(':')[0], hoursOf = c => db.projects.depts[c.dept].hours;
 const needText = n => n.names.map(x => x.t).join(' or ');
 /** Electives that fit the week but need a course the student has not done. */
 const later = t => db.courses.filter(c => M.type(c) === t && M.pre(c).state === 'missing' && E.fits(M.base, c).ok);
@@ -54,6 +57,13 @@ function pastBlock(c) {
   const p = c.past; if (!p) return '<p>No grading on record for this course yet.</p>';
   const link = `<a href="${h(db.curve.url)}/course/${h((c.same || c.no).replace(' ', '-'))}" target="_blank" rel="noopener">All cutoffs on ${h(db.curve.title)}</a>`;
   return `<div class="stats">${p.g ? `<div><b>${h(p.g)}</b><small>average grade</small></div>` : ''}${p.up != null ? `<div><b>${Math.abs(p.up)}%</b><small>an A began this far ${p.up < 0 ? 'below' : 'above'} the average</small></div>` : ''}<div><b>${p.n}</b><small>semester${p.n > 1 ? 's' : ''} on record</small></div></div><p>From the latest semester on record. ${link}.</p>`;
+}
+/** BITS allows up to 25 units a semester (ARCD). Over that, name the weakest pick to leave out. */
+function units(k, ps) {
+  if (k.units <= 25) return `${k.units} units in all, within the 25-unit limit.`;
+  let n = k.units; const skip = [], left = ps.filter(x => x.c).sort((a, b) => M.scored.get(a.c.no).score - M.scored.get(b.c.no).score);
+  while (n > 25 && left.length) { const x = left.shift(); n -= x.c.U; skip.push(x.t); }
+  return `All together these are ${k.units} units, over the 25-unit limit. Leave the ${skip.join(' and the ')} for a later semester: it matches you least.`;
 }
 function preBlock(c) {
   const p = M.pre(c), src = `<a href="${h(db.prereqs.url)}" target="_blank" rel="noopener">official list</a>`;
@@ -82,17 +92,20 @@ const V = {
 ${marks() ? `<div class="stackv" role="group" aria-labelledby="sl"><span class="lab" id="sl">What do you score well in?</span><div class="chips">${Object.entries(SKILLS).map(([k, t]) => `<button type="button" data-a="good" data-v="${k}" aria-pressed="${S.good.includes(k)}">${h(t)}</button>`).join('')}</div></div>` : `<div class="stackv"><label>Career path<input id="f-career" data-f="career" value="${h(S.career)}" placeholder="Type yours, or pick one" autocomplete="off"></label><div class="chips">${CAREERS.filter((c, i) => UI.more || i < 4 || S.career === c.name).map(c => `<button type="button" data-a="career" data-v="${h(c.name)}" aria-pressed="${S.career === c.name}">${h(c.name)}</button>`).join('')}${UI.more ? '' : '<button type="button" data-a="more">More</button>'}</div></div>`}
 <div id="msg"></div><button class="pri big">Find my electives</button></form></section>`;
     const ps = picks(), cs = ps.map(x => x.c).filter(Boolean), k = E.scoreCombo(cs, M.scored, M.p, M.base);
+    const taken = cs.find(c => c.project), offer = taken ? null : M.proj[UI.pi % M.proj.length];
+    const project = (c, t) => `<b>${t || 'Or a project'}</b><h2>${h(c.title)}</h2><p>${h(id(c))}, a study project with a ${h(db.projects.depts[c.dept].name)} professor. ${h(M.scored.get(c.no).why.find(w => w.f === 'career' || w.f === 'strength')?.t || (c.type === 'DEL' ? 'In your own department' : 'Outside your department'))}.</p><p class="pre">No midsem or compre. ${h(hoursOf(c)[0].toUpperCase() + hoursOf(c).slice(1))} hours a week.<br>The professor must agree first.</p>`;
     const card = ({ t, c, list }) => {
+      if (c?.project) return `<article class="pick ${t}">${project(c, t)}<div class="row"><button data-a="open" data-v="${h(c.no)}">Get this project</button><button data-a="pnext" data-t="${t}">Another area</button>${M.by[t].length ? `<button data-a="undo">Use a course</button>` : ''}</div></article>`;
       if (!c) return `<article class="pick none"><b>${t}</b><p>${later(t).length ? `Every ${t} that fits your timetable needs a course you have not done yet: ${h(later(t).map(c => c.title).join(', '))}. Take a second HUEL or OPEL this time.` : 'Nothing fits your timetable.'}</p></article>`;
       const s = M.scored.get(c.no), at = list.indexOf(c) + 1;
       return `<article class="pick ${t}"><b>${t}</b><h2>${h(c.title)}</h2><p>${h(c.no)}. ${h(s.why[0]?.t || (list.length < 2 ? `The only ${t} that fits with the other two` : marks() && c.past?.g ? `The average student got ${/^A/.test(c.past.g) ? 'an' : 'a'} ${c.past.g}` : 'Fits your timetable'))}.</p><p class="pre">${h(preLine(c))}${dayLines(c).map(l => '<br>' + h(l)).join('')}</p><div class="row"><button data-a="open" data-v="${h(c.no)}">Details</button>${list.length < 2 ? '' : UI.turned[t] ? `<span class="pg"><button data-a="turn" data-t="${t}" data-v="-1" aria-label="Previous ${t}" ${at < 2 ? 'disabled' : ''}>‹</button>${at} of ${list.length}<button data-a="turn" data-t="${t}" data-v="1" aria-label="Next ${t}" ${at >= list.length ? 'disabled' : ''}>›</button></span>` : `<button data-a="turn" data-t="${t}" data-v="1">Show another</button>`}</div></article>`;
     };
-    return `<section class="page wide"><div class="intro"><h1>Your electives</h1><p>${h(M.code)}, CGPA ${h(S.cgpa)}, ${h([marks() ? GOALS.find(g => g[0] === S.goal)[1] : E.careerTopics(S.career).names[0] || S.career].join(''))} <button class="inl" data-a="again">Change</button></p></div><div class="picks">${ps.map(card).join('')}</div>
-<div class="intro"><p>${k.issues.length ? h(k.issues[0]) : `No classes or exams at the same time. ${k.units} units in all, so check your limit.`} Slots and exam dates are from last year’s timetable.${marks() ? ' Grading is from past semesters and can change.' + (cs.some(c => !c.past) ? ` No grading on record for ${h(cs.filter(c => !c.past).map(c => c.no).join(', '))}.` : '') : ''}</p><div class="row"><button class="pri" data-a="copy">Copy my electives</button></div></div>
+    return `<section class="page wide"><div class="intro"><h1>Your electives</h1><p>${h(M.code)}, CGPA ${h(S.cgpa)}, ${h([marks() ? GOALS.find(g => g[0] === S.goal)[1] : E.careerTopics(S.career).names[0] || S.career].join(''))} <button class="inl" data-a="again">Change</button></p></div><div class="picks">${ps.map(card).join('')}${offer ? `<article class="pick PROJ">${project(offer)}<div class="row"><button data-a="take" data-v="${h(offer.no)}">Take it as my ${offer.type}</button><button data-a="open" data-v="${h(offer.no)}">Details</button><button data-a="pmore">Another area</button></div></article>` : ''}</div>
+<div class="intro"><p>${k.issues.length ? h(k.issues[0]) : `No classes or exams at the same time. ${units(k, ps)}`} Slots and exam dates are from last year’s timetable.${marks() ? ' Grading is from past semesters and can change.' + (cs.some(c => !c.past && !c.project) ? ` No grading on record for ${h(cs.filter(c => !c.past && !c.project).map(c => c.no).join(', '))}.` : '') : ''}</p><div class="row"><button class="pri" data-a="copy">Copy my electives</button></div></div>
 <details class="fold"><summary>See my week</summary>${k.timetable.ok ? week(k.timetable.picks) : ''}</details></section>`;
   },
   courses: () => `<section class="page"><h1>Look up a course</h1><input id="q" class="bigq" type="search" data-q value="${h(UI.q)}" placeholder="Course ID or name, such as GS F232" aria-label="Course ID or name" autocomplete="off"><div id="list" class="stackv">${found()}</div></section>`,
-  data: () => `<section class="page"><h1>About the data</h1><div class="stackv prose"><p><b>Official:</b> course names, units, faculty, slots and exam dates come from the <a href="${h(db.source.url)}" target="_blank" rel="noopener">${h(db.source.title)}</a>. CDC lists come from <a href="${h(db.structure.url)}" target="_blank" rel="noopener">${h(db.structure.title)}</a>. Prerequisites come from the <a href="${h(db.prereqs.url)}" target="_blank" rel="noopener">${h(db.prereqs.title)}</a>. ${db.courses.length} courses are loaded.</p><p><b>Prerequisites:</b> we assume you passed first year and your branch’s 2-1 CDCs, and leave out any elective that needs more. ${db.courses.filter(c => !c.prereq).length} loaded courses have no entry in the official list, and their pages say so.</p><p><b>Our judgement:</b> how a course links to a career, its likely assessment and its workload. These come from course titles and class hours, not handouts. DEL and OPEL labels are ours too, so confirm them in the ERP.</p><p><b>Grading:</b> the average grade and how far an A sat above it come from <a href="${h(db.curve.url)}" target="_blank" rel="noopener">${h(db.curve.title)}</a>, for the latest semester it has. ${db.courses.filter(c => c.past).length} of our courses have this. It shows the past, not a promise.</p><p><b>Missing:</b> the ${h(db.target)} timetable and third-year core courses of other branches.</p></div><details class="fold"><summary>Load a new timetable</summary><div class="stackv"><p>One section per line: <code>GS F232|Introductory Psychology|3 - 3|L1|Faculty|6155|M W F 8|10/03 FN1|05/05 FN</code>. JSON from a timetable generator may also work. It changes the slots on this device only.</p><textarea id="imp" rows="5" aria-label="Timetable rows"></textarea><div class="row"><button data-a="import">Load</button>${S.imported ? '<button data-a="unimport">Go back to the built-in timetable</button>' : ''}</div><div id="impmsg"></div></div></details></section>`
+  data: () => `<section class="page"><h1>About the data</h1><div class="stackv prose"><p><b>Official:</b> course names, units, faculty, slots and exam dates come from the <a href="${h(db.source.url)}" target="_blank" rel="noopener">${h(db.source.title)}</a>. CDC lists come from <a href="${h(db.structure.url)}" target="_blank" rel="noopener">${h(db.structure.title)}</a>. Prerequisites come from the <a href="${h(db.prereqs.url)}" target="_blank" rel="noopener">${h(db.prereqs.title)}</a>. ${db.courses.length} courses are loaded.</p><p><b>Prerequisites:</b> we assume you passed first year and your branch’s 2-1 CDCs, and leave out any elective that needs more. ${db.courses.filter(c => !c.prereq).length} loaded courses have no entry in the official list, and their pages say so.</p><p><b>Projects:</b> rules come from the <a href="${h(db.projects.rules)}" target="_blank" rel="noopener">ARCD questions page</a>, areas and hours from the <a href="${h(db.projects.guide)}" target="_blank" rel="noopener">Students’ Academic Cell guide</a> of 2023, and Mechanical professors from the <a href="${h(db.projects.faculty)}" target="_blank" rel="noopener">department</a>. Other departments’ professors are not loaded yet.</p><p><b>Our judgement:</b> how a course links to a career, its likely assessment and its workload. These come from course titles and class hours, not handouts. DEL and OPEL labels are ours too, so confirm them in the ERP.</p><p><b>Grading:</b> the average grade and how far an A sat above it come from <a href="${h(db.curve.url)}" target="_blank" rel="noopener">${h(db.curve.title)}</a>, for the latest semester it has. ${db.courses.filter(c => c.past).length} of our courses have this. It shows the past, not a promise.</p><p><b>Missing:</b> the ${h(db.target)} timetable and third-year core courses of other branches.</p></div><details class="fold"><summary>Load a new timetable</summary><div class="stackv"><p>One section per line: <code>GS F232|Introductory Psychology|3 - 3|L1|Faculty|6155|M W F 8|10/03 FN1|05/05 FN</code>. JSON from a timetable generator may also work. It changes the slots on this device only.</p><textarea id="imp" rows="5" aria-label="Timetable rows"></textarea><div class="row"><button data-a="import">Load</button>${S.imported ? '<button data-a="unimport">Go back to the built-in timetable</button>' : ''}</div><div id="impmsg"></div></div></details></section>`
 };
 function found() {
   const q = UI.q.trim().toLowerCase().replace(/^([a-z]{2,5})\s*(f\d*)$/, '$1 $2'); if (q.length < 2) {
@@ -103,8 +116,23 @@ function found() {
   const a = db.courses.filter(c => (c.no + ' ' + c.title).toLowerCase().includes(q) && !(c.same && !c.no.toLowerCase().startsWith(q)));
   return a.slice(0, UI.n).map(c => `<button class="hit ${M.type(c) || 'CORE'}" data-a="open" data-v="${h(c.no)}"><b>${h(c.title)}</b><small>${h(c.no)}${M.type(c) ? ', ' + M.type(c) : ''}</small></button>`).join('') + (a.length > UI.n ? '<div><button data-a="moreHits">Show more</button></div>' : '') || '<p class="note">No course found with that ID or name.</p>';
 }
+/** Everything needed to get a project: who to ask, what to write, and the rules. */
+function mail(c, prof) {
+  const goal = marks() ? '' : ` I want to work in ${(E.careerTopics(S.career).names[0] || S.career).toLowerCase().replace(/^ai /, 'AI ')}, and this area is close to that.`;
+  return `Subject: Request for a study project (${id(c)}) next semester\n\nDear Prof. ${prof || '[name]'},\n\nI am a second-year ${M.b.name} student with a CGPA of ${S.cgpa}. I would like to do a study project with you next semester on ${c.title.replace(/^[A-Z](?=[a-z])/, x => x.toLowerCase())}.${goal}\n\nI read [one paper or project of theirs] and was interested in [what caught your attention]. I can give it steady time every week.\n\nCould I meet you for ten minutes this week to discuss it?\n\nRegards,\n[Your name]\n[BITS ID]`;
+}
+function openProject(c) {
+  const d = db.projects.depts[c.dept], a = c.project, s = M.scored.get(c.no), L = (u, t) => `<a href="${h(u)}" target="_blank" rel="noopener">${t}</a>`;
+  sheet.innerHTML = `<div class="sheet"><button class="x" data-a="close" aria-label="Close">×</button><div class="stackv"><p><span class="ty ${c.type}">${c.type}</span> ${h(id(c))}, 3 units</p><h1>${h(c.title)}</h1><p>A study project with a ${h(d.name)} professor, in place of a class. No midsem or compre. You are judged on your work, reports and presentations.</p></div>
+${s.why.filter(w => w.f !== 'workload').length ? `<section><h2>Why it suits you</h2><ul class="why">${s.why.filter(w => w.f !== 'workload').map(w => `<li>${h(w.t)}</li>`).join('')}</ul></section>` : ''}
+<section><h2>Who to ask</h2>${a.profs.length ? `<p>These professors list work in this area:</p><ul class="why">${a.profs.map(n => `<li>Prof. ${h(n)}</li>`).join('')}</ul><p>From the ${L(db.projects.faculty, 'department’s list')}. Newer professors may be missing.</p>` : `<p>The ${L(d.url, h(d.name) + ' department')} works in this area. Its faculty pages show who does what.</p>`}</section>
+<section><h2>What to write</h2><pre class="mail" id="mail">${h(mail(c, a.profs[0]))}</pre><div><button class="pri" data-a="mail" data-v="${h(c.no)}">Copy email</button></div><p>Fill in the brackets. Professors reply more often to someone who has read their work.</p></section>
+<section><h2>How to get it</h2><ul class="why"><li>Email two or three professors now. Places fill first come, first served in many departments.</li><li>Once one agrees, apply for ${h(id(c))} on the ERP.</li><li>Also register for it as a course, or it will not count.</li></ul></section>
+<section><h2>Before you decide</h2><ul class="why"><li>Expect ${h(d.hours)} hours a week, by the student guide.</li><li>It is not an automatic A. Your professor grades your work.</li><li>One project a semester until final year, and only one study project in your degree.</li><li>Up to 3 projects count as DELs, and 5 in all.</li></ul><p>Sources: ${L(db.projects.rules, 'ARCD questions')} and the ${L(db.projects.guide, 'Students’ Academic Cell guide, 2023')}.</p></section></div>`;
+  if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;
+}
 function openCourse(no) {
-  const c = byNo(no); openNo = no; const t = M.type(c), s = M.scored.get(no), rs = M.curves(no), fit = M.b && t ? E.fits(M.base, c) : null;
+  const c = byNo(no); if (c.project) return openProject(c); openNo = no; const t = M.type(c), s = M.scored.get(no), rs = M.curves(no), fit = M.b && t ? E.fits(M.base, c) : null;
   sheet.innerHTML = `<div class="sheet"><button class="x" data-a="close" aria-label="Close">×</button><div class="stackv"><p>${t ? `<span class="ty ${t}">${t}</span> ` : ''}${h(no)}, ${c.U} units</p><h1>${h(c.title)}</h1>${fit ? `<p class="note ${fit.ok ? '' : 'no'}">${fit.ok ? 'Fits with your CDCs.' : h(fit.reason) + '.'}</p>` : ''}</div>
 ${t && S.done && s.why.length ? `<section><h2>Why it suits you</h2><ul class="why">${s.why.map(w => `<li>${h(w.t)}</li>`).join('')}${s.watch.map(w => `<li class="w">${h(w)}</li>`).join('')}</ul></section>` : ''}
 ${preBlock(c)}
@@ -129,7 +157,12 @@ const A = {
   career: v => redo(() => { S.career = v; }), more: () => { UI.more = true; render(); },
   again: () => { redo(() => { S.done = false; }); scrollTo(0, 0); },
   turn: (v, el) => { const t = el.dataset.t, x = picks().find(p => p.t === t), n = x.list[x.list.indexOf(x.c) + +v]; if (n) { UI.turned[t] = true; S.picks = { ...S.picks, [t]: n.no }; const was = $('.fold')?.open; save(); render(); if (was) $('.fold').open = true; } },
-  copy: async () => { const t = 'My electives\n' + picks().filter(x => x.c).map(x => `${x.t}: ${x.c.no} ${x.c.title}`).join('\n') + '\n' + location.href.split('#')[0]; try { await navigator.clipboard.writeText(t); toast('Copied'); } catch { toast('Your browser blocked copying'); } },
+  take: v => { const c = byNo(v); redo(() => { S.picks = { ...S.picks, [c.type]: c.no }; }); toast(`Added as your ${c.type}`); },
+  undo: () => redo(() => { S.picks = null; UI.pi = 0; }),
+  pmore: () => { UI.pi++; render(); },
+  pnext: (_, el) => { const t = el.dataset.t, a = M.proj.filter(c => c.type === t), i = a.findIndex(c => c.no === S.picks[t]); redo(() => { S.picks = { ...S.picks, [t]: a[(i + 1) % a.length].no }; }); },
+  mail: async v => { const c = byNo(v); try { await navigator.clipboard.writeText(mail(c, c.project.profs[0])); toast('Email copied'); } catch { toast('Your browser blocked copying'); } },
+  copy: async () => { const t = 'My electives\n' + picks().filter(x => x.c).map(x => `${x.t}: ${id(x.c)} ${x.c.project ? 'Study Project, ' : ''}${x.c.title}`).join('\n') + '\n' + location.href.split('#')[0]; try { await navigator.clipboard.writeText(t); toast('Copied'); } catch { toast('Your browser blocked copying'); } },
   top: () => { UI.top = true; UI.n = 5; $('#list').innerHTML = found(); },
   moreHits: () => { UI.n += 5; $('#list').innerHTML = found(); },
   gdel: v => { redo(() => { S.book = S.book.filter((_, i) => i !== +v); }); openCourse(openNo); },
@@ -153,7 +186,7 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'home') {
     const g = +S.cgpa, m = !M.b ? 'Enter your branch code, such as A4 or A7.' : !(g > 0 && g <= 10) ? 'Enter your CGPA, up to 10.' : marks() && !S.good.length ? 'Pick at least one thing you score well in.' : !marks() && !E.careerTopics(S.career).main.length ? 'Pick a career path, or name a field such as finance or robotics.' : '';
     if (m) { $('#msg').innerHTML = `<p class="note no">${m}</p>`; return; }
-    UI.turned = {}; redo(() => { S.done = true; S.picks = null; }); scrollTo(0, 0);
+    UI.turned = {}; UI.pi = 0; redo(() => { S.done = true; S.picks = null; }); scrollTo(0, 0);
   }
   if (e.target.id === 'gform') {
     const n = id => { const v = $(id).value.trim(); return v === '' ? null : +v; };

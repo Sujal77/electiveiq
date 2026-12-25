@@ -1,0 +1,71 @@
+# Study projects with a professor (course number F266).
+# Areas: Students' Academic Cell guide to project type courses, Nov 2023. Mechanical professors: the department's own PDF.
+# Topic tags and wording are ours. Lines starting with @ describe a department:
+# @DEPT|name|hours a week (guide)|page
+@ME|Mechanical Engineering|8 to 9|mechanical-engineering
+@CS|Computer Science|4 to 5|computer-science-information-systems
+@EEE|Electrical and Electronics|about 12|electrical-and-electronics-engineering
+@CHE|Chemical Engineering|3 to 4|chemical-engineering
+@CE|Civil Engineering|3 to 4|civil-engineering
+@BIO|Biological Sciences|5 to 6|biological-sciences
+@CHEM|Chemistry|5 to 6|chemistry
+@ECON|Economics and Finance|3 to 4|economics-and-finance
+@MATH|Mathematics|6 to 7|mathematics
+@PHY|Physics|6 to 9|physics
+# DEPT|id|area|topics|skills|professors
+ME|fatigue|Fatigue, fracture and composites|materials solids research|quant handson|Faizan M. Rashid; Sharad Shrivastava; Murali Palla
+ME|fem|Computational solid mechanics|simulation solids math|quant coding|Gaurav Watts; Amit R. Singh; Venkatesh K. P. Rao
+ME|cfd|Fluid flow simulation (CFD)|fluids simulation thermal|quant coding|Shyam Sunder Yadav; Aneesh A. M.; Suvanjan Bhattacharyya
+ME|heat|Heat transfer and electronics cooling|thermal fluids electronics|quant handson|A. R. Harikrishnan; Md. Qaisar Raza; C. Ranganayakulu
+ME|solar|Solar and renewable energy systems|energy thermal environment|quant analysis|Manoj Soni; Souvik Bhattacharyya; Mani Sankar Dasgupta
+ME|ev|Electric vehicles, energy storage and hydrogen engines|automotive energy thermal|quant handson|Tribeni Roy; Saket Verma
+ME|am|Additive manufacturing and product design|manufacturing design materials|handson creative|Radha Raman Mishra; Prateek Kala
+ME|machining|Advanced machining|manufacturing materials design|handson quant|Tufan Chandra Bera; Divyansh Patel; Girish Kant
+ME|industry|Industry 4.0 and lean manufacturing|operations manufacturing management|analysis quant|K. S. Sangwan; Abhijeet K. Digalwar; Rajesh P. Mishra
+ME|supply|Supply chains and optimisation|operations management data|analysis quant|Srikanta Routroy; K. S. Sangwan
+ME|vibration|Machine health and dynamics|solids data automotive|quant handson|Arun Kumar Jalan; Soumyajit Roy
+ME|design|Machine design and dynamic systems|design simulation solids|quant creative|Bijay K. Rout
+ME|mems|MEMS and nanotechnology|materials electronics design|quant handson|Venkatesh K. P. Rao; Sachin U. Belgamwar; Jitendra S. Rathore
+CS|ml|Machine learning|ai data algorithms|coding quant|
+CS|nlp|Natural language processing|ai language data|coding analysis|
+CS|vision|Computer vision|ai data software|coding quant|
+CS|dist|Distributed systems and high-performance computing|systems software algorithms|coding quant|
+CS|db|Database systems|software data systems|coding quant|
+CS|algo|Algorithms|algorithms math logic|quant coding|
+EEE|vlsi|Microelectronics and VLSI|electronics systems materials|quant handson|
+EEE|iot|IoT and sensor networks|electronics systems technology|coding handson|
+EEE|wireless|Wireless communication beyond 5G|electronics systems math|quant coding|
+EEE|flex|Flexible electronics|electronics materials technology|handson quant|
+EEE|photonics|Photonics|electronics physics materials|quant handson|
+CHE|model|Process modelling and simulation|chemistry simulation operations|quant coding|
+CHE|green|Green chemistry and separation|chemistry environment operations|quant handson|
+CHE|bio|Bioprocess engineering|chemistry biology health|handson quant|
+CHE|electro|Petroleum and electrochemistry|energy chemistry materials|quant handson|
+CHE|nano|Polymers and nanotechnology|materials chemistry research|handson quant|
+CE|struct|Structural engineering|infrastructure solids design|quant analysis|
+CE|water|Environmental engineering and water resources|environment infrastructure policy|quant analysis|
+CE|transport|Transportation engineering|infrastructure operations policy|quant analysis|
+CE|geo|Geotechnical engineering|infrastructure solids materials|quant handson|
+CE|building|Green buildings|infrastructure environment energy|quant creative|
+BIO|genomics|Genomics and bioinformatics|biology data health|coding reading|
+BIO|cancer|Cancer biology|health biology research|reading handson|
+BIO|microbe|Plant and microbial biotechnology|biology environment health|handson reading|
+BIO|neuro|Neuroscience|biology psychology health|reading analysis|
+CHEM|medicinal|Medicinal chemistry|chemistry health biology|handson reading|
+CHEM|catalysis|Catalysis|chemistry materials energy|handson quant|
+CHEM|oled|OLED materials|chemistry materials electronics|handson quant|
+CHEM|theory|Electronic structure of molecules|chemistry simulation physics|quant coding|
+ECON|corp|Corporate finance and investments|finance economics management|quant analysis|
+ECON|fineng|Financial engineering|finance math data|quant coding|
+ECON|metrics|Econometrics|economics data math|quant coding|
+ECON|esg|ESG and green economics|economics environment finance|analysis reading|
+ECON|public|Public finance|policy economics finance|analysis reading|
+ECON|trade|International economics|economics policy politics|analysis reading|
+MATH|modelling|Mathematical modelling and differential equations|math simulation fluids|quant coding|
+MATH|stats|Probability and statistics|math data ai|quant coding|
+MATH|graphs|Graph theory|math algorithms logic|quant|
+MATH|nn|Neural networks|ai math data|quant coding|
+PHY|astro|Astronomy and cosmology|physics math research|quant reading|
+PHY|condensed|Condensed matter|physics materials electronics|quant handson|
+PHY|optics|Optics and plasma|physics electronics energy|quant handson|
+PHY|statphys|Statistical physics|physics math simulation|quant coding|

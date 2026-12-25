@@ -40,3 +40,6 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(600px,
 @media(max-width:860px){.picks{grid-template-columns:minmax(0,1fr)}.pick{min-height:0}}
 @media(max-width:560px){.stats b{font-size:25px}#top{height:62px}#nav a{padding:0 12px}.page{gap:30px}.week{grid-template-columns:16px repeat(6,minmax(0,1fr));gap:3px}.week .t{font-size:12px;border-radius:7px}.fold{padding-inline:14px}dialog{height:92dvh;margin:auto 0 0;border-radius:26px 26px 0 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.pick.PROJ{grid-column:1/-1;background:var(--panel);color:var(--ink);min-height:0;grid-template-rows:none}.pick.PROJ .row button:first-child{background:var(--ink);color:var(--bg)}.pick.PROJ .row button:not(:first-child){background:var(--bg);color:var(--ink)}.pick.PROJ :focus-visible{outline-color:var(--ink)}
+.mail{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit;font-size:15px;line-height:1.5;background:var(--panel);border-radius:16px;padding:16px 18px}

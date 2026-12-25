@@ -142,6 +142,21 @@ export function scoreCourse(c, p, reports, curves) {
   return { score: Math.round(100 * clamp((tot ? sum / tot : 0) - early)), factors: f, weights: w, coverage: all ? tot / all : 0, why, watch, load, grading: g };
 }
 
+/* ---------- projects with a professor ---------- */
+const HOME = { MF: 'ME', INSTR: 'EEE', ECE: 'EEE' };
+/** Study projects as course-like objects, best first. In the student's own department they count as a DEL, elsewhere as an OPEL. */
+export function projectsFor(code, db, p) {
+  const b = db.branches[code]; if (!b || !db.projects) return [];
+  const home = HOME[b.depts[0]] || b.depts[0], marks = ['cgpa', 'light'].includes(p.priority);
+  return db.projects.areas.map(a => {
+    const own = a.dept === home, d = db.projects.depts[a.dept];
+    const c = { no: `${own ? b.depts[0] : a.dept} F266:${a.id}`, title: a.title, U: 3, L: 0, dept: a.dept, sections: [], midsem: '', compre: '', prereq: [], tags: { topics: a.topics, skills: a.skills, styles: ['projects', 'writing'] }, project: a, type: own ? 'DEL' : 'OPEL' };
+    const s = scoreCourse(c, p, [], []), hours = Math.max(...(d.hours.match(/\d+/g) || [6]).map(Number));
+    const match = marks ? s.factors.strength ?? .5 : s.factors.career ?? .1;
+    return { c, s, rank: match + (own ? .12 : 0) - Math.max(0, hours - 6) * (marks ? .03 : .01) };
+  }).sort((x, y) => y.rank - x.rank);
+}
+
 /* ---------- timetable ---------- */
 const masks = slots => { const m = [0, 0, 0, 0, 0, 0]; for (const s of slots) m[s.d] |= 1 << s.h; return m; };
 const hit = (a, b) => { for (let i = 0; i < 6; i++) if (a[i] & b[i]) return true; return false; };

@@ -51,3 +51,12 @@ test('past grading: kinder courses score higher, small samples and gaps are hand
   assert.ok(g('HSS F381') > g('GS F245')); assert.ok(g('GS F245') > g('GS F234')); assert.ok(g('GS F234') > g('GS F333')); assert.ok(g('BIO F315') < .25); assert.equal(g('HSS F349'), null);
   assert.ok(db.courses.filter(c => c.humanities && c.past).length >= 34); assert.deepEqual(C('INSTR F424').past, C('EEE F424').past);
 });
+test('projects: own department is a DEL, tags are known, and they never clash', () => {
+  const p = c => ({ priority: 'skills', cgpa: 7.5, career: c, strengths: [] }), top = (b, c) => E.projectsFor(b, db, p(c))[0].c;
+  for (const a of db.projects.areas) { a.topics.forEach(t => assert.ok(TOPICS[t], a.id + t)); a.skills.forEach(t => assert.ok(SKILLS[t], a.id + t)); }
+  assert.equal(new Set(db.projects.areas.map(a => a.dept + a.id)).size, db.projects.areas.length);
+  for (const [b, c, dept, type] of [['A4', 'Core mechanical', 'ME', 'DEL'], ['AB', 'Core mechanical', 'ME', 'DEL'], ['A4', 'AI and data science', 'CS', 'OPEL'], ['A7', 'AI and data science', 'CS', 'DEL'], ['A8', 'Electronics and chips', 'EEE', 'DEL'], ['A4', 'Finance', 'ECON', 'OPEL']]) { const x = top(b, c); console.log(b, c, x.no, x.title); assert.equal(x.dept, dept, b + c); assert.equal(x.type, type); }
+  assert.ok(top('A8', 'Electronics and chips').no.startsWith('INSTR F266')); assert.ok(top('AB', 'Core mechanical').no.startsWith('MF F266'));
+  assert.ok(E.fits(me, top('A4', 'Finance')).ok); assert.equal(E.sameDay(top('A4', 'Finance'), me).length, 0);
+  assert.ok(E.projectsFor('A1', db, p('Consulting')).some(x => x.c.type === 'DEL'));
+});

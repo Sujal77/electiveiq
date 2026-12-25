@@ -41,6 +41,12 @@ for (const l of readFileSync(new URL('prereqs.txt', here), 'utf8').split('\n').f
 }
 for (const g of [...pre.values()].flat()) if (!g.some(n => NAMES[n.replace('~', '')] || courses.some(c => c.no === n.replace('~', '')))) throw new Error('No title for ' + g);
 const past = new Map(readFileSync(new URL('curve.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => { const [no, g, up, n] = l.split('|'); if (!courses.some(c => c.no === no)) throw new Error('Not loaded: ' + no); if (g && !/^(A|A-|B|B-|C|C-|D)$/.test(g)) throw new Error('Bad grade: ' + l); return [no, { g: g || null, up: up === '' ? null : +up, n: +n }]; }));
+const projects = { rules: 'http://arcd.bits-pilani.ac.in/faq/faq.htm', guide: 'https://sacbitspilani.wordpress.com/wp-content/uploads/2023/11/project-type-courses-sac.pdf', faculty: 'https://www.bits-pilani.ac.in/wp-content/uploads/Mechanical_Pilani.pdf', depts: {}, areas: [] };
+for (const l of readFileSync(new URL('projects.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#')) {
+  const f = l.split('|');
+  if (l[0] === '@') projects.depts[f[0].slice(1)] = { name: f[1], hours: f[2], url: `https://www.bits-pilani.ac.in/pilani/${f[3]}/` };
+  else { if (!projects.depts[f[0]] || f.length !== 6) throw new Error('Bad project line: ' + l); projects.areas.push({ dept: f[0], id: f[1], title: f[2], topics: f[3].split(' '), skills: f[4].split(' '), profs: f[5] ? f[5].split('; ') : [] }); }
+}
 const allCore = new Set(Object.values(PRESET).flatMap(p => p[2].split(',')));
 const out = courses.map(c => {
   const dept = c.no.split(' ')[0], t = tags.get(c.no) || tags.get(c.same) || (allCore.has(c.no) ? { topics: [], skills: [], styles: [] } : null);
@@ -54,6 +60,7 @@ const db = {
   structure: { title: 'Details of Programmes', url: 'https://www.bits-pilani.ac.in/wp-content/uploads/DETAILS_OF_PROGRAMMES.pdf' },
   prereqs: { title: 'Prerequisites list (22 November 2025)', url: 'https://academic.bits-pilani.ac.in/Downloads/Pre-requisite_Website_22-11-2025.pdf' },
   curve: { title: 'The Curve', url: 'https://curve.thepilani.online' },
+  projects,
   names: NAMES, equal: EQUAL, first: FIRST.split(','),
   branches: Object.fromEntries(Object.entries(PRESET).map(([k, [name, depts, preset, note]]) => [k, { name, depts, preset: preset.split(','), before: ['MATH F211', ...SECOND[k].split(',')], ...(note && { note }) }])),
   courses: out
