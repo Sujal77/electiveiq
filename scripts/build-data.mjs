@@ -52,7 +52,7 @@ for (const l of readFileSync(new URL('prereqs.txt', here), 'utf8').split('\n').f
   for (const n of who.match(/[A-Z]+ F\d+/g)) { if (pre.has(n)) throw new Error('Listed twice: ' + n); if (!courses.some(c => c.no === n)) throw new Error('Not loaded: ' + n); pre.set(n, v); }
 }
 for (const g of [...pre.values()].flat()) if (!g.some(n => NAMES[n.replace('~', '')] || courses.some(c => c.no === n.replace('~', '')))) throw new Error('No title for ' + g);
-const past = new Map(readFileSync(new URL('curve.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => { const [no, g, up, n] = l.split('|'); if (!courses.some(c => c.no === no)) throw new Error('Not loaded: ' + no); if (g && !/^(A|A-|B|B-|C|C-|D)$/.test(g)) throw new Error('Bad grade: ' + l); return [no, { g: g || null, up: up === '' ? null : +up, n: +n }]; }));
+const past = new Map(readFileSync(new URL('curve.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => { const [no, g, up, n] = l.split('|'); if (![...courses, ...odd].some(c => c.no === no)) throw new Error('Not loaded: ' + no); if (g && !/^(A|A-|B|B-|C|C-|D)$/.test(g)) throw new Error('Bad grade: ' + l); return [no, { g: g || null, up: up === '' ? null : +up, n: +n }]; }));
 const projects = { rules: 'http://arcd.bits-pilani.ac.in/faq/faq.htm', guide: 'https://sacbitspilani.wordpress.com/wp-content/uploads/2023/11/project-type-courses-sac.pdf', faculty: 'https://www.bits-pilani.ac.in/wp-content/uploads/Mechanical_Pilani.pdf', depts: {}, areas: [] };
 for (const l of readFileSync(new URL('projects.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#')) {
   const f = l.split('|');
@@ -103,12 +103,14 @@ const write = (name, { courses: cs, ...rest }) => { writeFileSync(new URL(`../da
 write('pilani-2025-26-2', db);
 // The odd semester loads only when a student picks 2-1 or 3-1. Everything it does not name comes from the file above.
 write('pilani-2026-27-1', { id: 'pilani-2026-27-1', semester: 'First Semester 2026-27', parity: 'odd', source: ODD, other: { ...EVEN, only: only(out, oddNo) }, courses: oddOut });
-// What each course is about. Kept apart from the timetable so the first page stays light: { id: [intro, [topics]] }, no topics where the Bulletin has none.
+// What each course is about. Kept apart from the timetable so the first page stays light: { id: [intro, [topics], second paragraph, 1 if The Curve has a page] }, no topics where the Bulletin has none.
+const more = new Map(readFileSync(new URL('more.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => l.split('|')));
+const onCurve = new Set(readFileSync(new URL('curve-list.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').flatMap(l => { const [d, list] = l.split(': '); return list.split(' ').map(n => `${d} ${n}`); }));
 const about = {}, haveAll = new Set([...out, ...oddOut].map(c => c.no));
 for (const l of readFileSync(new URL('about.txt', here), 'utf8').split('\n')) {
   if (!l.trim() || l[0] === '#') continue;
-  const [ids, intro, topics = ''] = l.split('|').map(x => x.trim());
-  for (const n of ids.split(', ')) { if (!haveAll.has(n)) throw new Error('about.txt: unknown course ' + n); if (about[n]) throw new Error('about.txt: twice ' + n); about[n] = [intro.replace(/^~/, ''), topics ? topics.split('; ') : []]; }
+  const [ids, intro, topics = ''] = l.split('|').map(x => x.trim()), extra = more.get(ids.split(', ')[0]); if (!extra) throw new Error('more.txt: nothing for ' + ids);
+  for (const n of ids.split(', ')) { if (!haveAll.has(n)) throw new Error('about.txt: unknown course ' + n); if (about[n]) throw new Error('about.txt: twice ' + n); about[n] = [intro.replace(/^~/, ''), topics ? topics.split('; ') : [], extra, onCurve.has(n) ? 1 : 0]; }
 }
 for (const n of haveAll) if (!about[n]) throw new Error('about.txt: nothing for ' + n);
 writeFileSync(new URL('../data/about.json', here), JSON.stringify({ source: { title: 'Academic Bulletin 2025-26', url: 'https://www.bits-pilani.ac.in/wp-content/uploads/uploadsnew/Academic-Bulletin-2025-26.pdf' }, courses: about }) + '\n');

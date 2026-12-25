@@ -1,0 +1,373 @@
+# A second paragraph for each course: what it is good for and who may enjoy it. General knowledge in our own words, not taken from the Bulletin. One line per course; same-subject codes share the line of the first code in about.txt.
+AN F314|You start with why a wing lifts and end with what limits how fast and how high an aircraft can go. A good first step if you like planes, drones or rockets.
+BIO F211|Almost every later biology and pharmacy course leans on this. It explains what enzymes do, where the energy in food goes and how a cell copies its instructions.
+BIO F212|It explains why milk turns sour, how infections spread and why antibiotics stop working. Useful for medicine, food and environmental work.
+BIO F213|Many diseases, cancer among them, begin with a cell process going wrong. This course gives you the normal picture first, so those faults make sense.
+BIO F214|It joins ideas that are usually taught in separate courses, so you see how evolution, diversity and daily life connect.
+BIO F215|It suits students who like physics but want to use it on living things, for example how a protein holds its shape or how a nerve carries a signal.
+BIO F241|It helps you judge real questions, such as what a dam does to a river or why one missing species can upset a whole forest.
+BIO F242|A useful bridge between biology and computing. Drug discovery, disease research and personal genetics all depend on these methods.
+BIO F243|You learn to work out how likely a trait or a disorder is to be passed on, and why some spread through a population while others fade.
+BIO F244|If you plan lab research, this tells you which instrument to use for which question, and how to trust the result.
+BIO F311|These are the methods behind lab-made insulin, modified crops and many vaccines. The course joins the theory with selected experiments.
+BIO F312|It answers everyday questions, such as why plants wilt, how they know when to flower and how some survive drought. Useful for farming and climate work.
+BIO F313|You see how the heart, lungs, nerves and hormones keep the body steady. A strong base for medicine, sports science and drug research.
+BIO F314|It mixes biology with policy, because saving a species needs both. A good choice if you care about wildlife and like being outdoors.
+BIO F315|It helps you tell real nutrition science from advertising claims. Useful for health, food business or simply eating better.
+BIO F341|It asks one of the most striking questions in biology: how does one cell know how to become an eye, a hand or a heart? It also leads into stem cell research.
+BIO F342|It explains how vaccines work, why allergies happen and why transplants can be rejected. Useful for medicine, pharmacy and biotechnology.
+BIO F417|A protein's shape decides what it does. This course shows how computers predict and test that shape, which is central to modern drug design.
+BIO F418|Reading about cloning and doing it are different things. This is for students who want hands-on lab skills for research or biotech work.
+BIO F421|Enzymes run everything from digestion to washing powder. You learn to measure how well they work and what slows them down.
+BIOT F424|You meet the science behind curd, cheese and bread, and the checks that keep packaged food safe. Useful for the food industry.
+BITS F214|It asks you to question the idea that new technology always means progress. Expect reading and discussion more than calculation.
+BITS F219|It gives students outside chemical engineering a quick view of how materials are heated, mixed, dried and separated at scale.
+BITS F225|It gives everyone a shared base on climate, pollution and nature, so you can follow the debates and see how your own field affects them.
+BITS F226|It works on things interviews and teams test but most courses do not teach, such as listening, handling feedback and managing your time.
+BITS F232|This is the base for coding interviews and most software work. It is the usual route into programming depth for students of other branches.
+BITS F314|It explains price wars, auctions, voting and why people sometimes fail to cooperate even when it would help everyone. Good for economics, business and computer science.
+BITS F327|You go from a robot that only follows orders to one that sees, decides and moves around obstacles. A strong fit with robotics clubs and projects.
+BITS F332|If the title is a fair guide, expect to think about impact and income together, since a social venture needs both to last.
+BITS F343|Ordinary logic says a room is hot or not hot. Fuzzy logic can say "rather warm", which is closer to how people think and how some appliances are controlled.
+BITS F364|You learn why some apps feel obvious and others frustrate, and how to test a design on real users. Useful for product, design and software roles.
+BITS F385|It gives you the ideas and vocabulary to discuss fairness at home, at work and in law with evidence. Expect reading, discussion and writing.
+BITS F415|The sensors that tell your phone which way up it is are MEMS devices. The course joins mechanics, electronics and manufacturing.
+BITS F416|Gold can look red and carbon can beat steel when structures get small enough. This is a broad entry to a field that cuts across every branch.
+BITS F428|It gives you a way to look at any company and ask why it wins or loses. Useful for consulting, product and startup careers.
+BITS F429|It links materials science to two urgent problems, energy and clean water, and also looks honestly at the risks of nanomaterials.
+BITS F431|It shows how a car plant can build different models on one line. Useful for manufacturing, automation and operations roles.
+BITS F437|Good technical work is often lost to poor writing. This helps with reports, research papers, theses and the talks you give about them.
+BITS F446|Face unlock and handwriting reading are pattern recognition problems. It is more mathematical than a coding course, and a good base for machine learning.
+BITS F462|It compares the main options on how they work, what they cost and where they fit, then looks at the jobs growing around them.
+BITS F463|Every online payment and private message relies on these ideas. It suits students who enjoy number theory and careful proofs.
+BITS F464|It covers the ideas that sit under today's AI tools, rather than one library or product. Some comfort with probability and programming helps.
+BITS F467|New powers over genes and cells raise hard questions. This course sets out the rules, the reasons behind them and the open debates.
+BITS F468|You work through what an investor would ask: who the customer is, what the competition does and how the business makes money.
+BITS F469|A bridge or a power plant takes years to pay back. This shows how governments and companies decide if it is worth building, and who carries the risk.
+BITS F471|It is close to what AI teams do now: getting reliable answers from a model, giving it your own data and checking its work.
+BITS F482|It covers the whole path of a company, including the parts founders often learn late, such as legal basics, team building and reading accounts.
+BITS F494|Big projects in many countries need this study before work begins. Useful for civil and environmental engineers, and for anyone going into policy.
+CE F211|This is the base for almost every structure and machine you will design. It turns "will it break?" into a calculation.
+CE F213|Every road, dam and building starts with a survey. You learn to measure, spot errors and turn field readings into a map.
+CE F230|Choosing and testing material well decides how long a building lasts. The course joins the chemistry of cement with standard site tests.
+CE F231|It prepares you for later courses on canals, pipes and dams, and for any problem where water pushes on something.
+CE F241|Real buildings have more supports than simple balance can solve. This course gives you the methods, which are also what structural software uses.
+CE F242|It is about getting a project finished on time and within budget, which is where many civil engineers spend their careers.
+CE F243|Everything we build rests on soil, and soil varies. You learn why buildings sink or slopes slide, and how to predict it.
+CE F244|It covers why a highway curves and tilts the way it does, how thick the road must be and how traffic is counted and planned.
+CE F312|From the pressure in a city's water pipes to flow in a canal, this is the working toolkit for water engineering.
+CE F313|A foundation is expensive to fix later, so getting it right first matters. The course builds directly on soil mechanics.
+CE F320|Concrete is strong when squeezed and weak when pulled, so steel is added. You learn how much, where, and how the code asks you to check it.
+CE F321|It answers questions such as how big a flood to plan for and how much water a river can safely give.
+CE F323|It gives a working view of how a city handles its water, air and waste, and how an engineer measures the damage and limits it.
+CE F331|A soil sample changes once you dig it up, so many tests are done in the ground. This is practical knowledge for geotechnical site work.
+CE F342|It takes you through a treatment plant step by step and shows how each unit is sized. Direct preparation for water and sanitation work.
+CE F343|Towers, factories and bridges often use steel. You learn how members and joints fail, and how to stop that with a safe and economical design.
+CE F415|It is how long bridges and wide floors are built without heavy beams. It follows naturally from reinforced concrete design.
+CE F416|Offices expect you to know these tools. You practise on realistic problems, so the output is something you can explain and not just print.
+CE F417|It looks at where data can beat formulas, such as predicting strength, traffic or damage. Useful if you want to join civil work with coding.
+CE F419|Shaking can make solid ground behave like a liquid. This course explains why, and how foundations are designed to survive it.
+CE F422|Concrete stops rain from soaking in, so cities flood. You study models and designs that slow the water down and use it better.
+CE F423|Cooling and lighting use a lot of a building's energy. The course shows how shape, material and shade can cut that before any machine is added.
+CE F425|It covers transport beyond roads: how runways are sized, how tracks carry load and how harbours stay usable.
+CE F429|It goes past the first foundation course to the harder cases, such as weak soil, tall buildings and vibrating machines.
+CE F431|Maps on a computer can answer questions, such as which areas will flood or where a hospital should go. Useful for planning and environment work too.
+CE F432|A building in an earthquake or a footbridge under a crowd moves in ways simple formulas miss. This gives you the tools to predict that movement.
+CE F435|This is what runs inside most engineering simulation software. Knowing the method helps you spot when a colourful result is wrong.
+CHE F211|It is the first habit of a chemical engineer: what goes in must come out or stay. Everything later in the branch uses it.
+CHE F212|Moving fluids is a large part of running a plant. You learn what pressure is lost on the way and how to pick a pump.
+CHE F213|It tells you what is possible: how far a reaction can go, how a mixture boils and how much work a process truly needs.
+CHE F214|It connects chemistry to problems on site, such as scale in boilers, rusting pipes and the quality of fuel.
+CHE F241|Nearly every process heats or cools something. You learn to estimate how fast, and to size the equipment that does it.
+CHE F242|Many real equations have no neat answer. You learn to get a good one by computer and to know how far to trust it.
+CHE F243|A wrong material can corrode, crack or contaminate a product. This gives you the reasons behind a good choice.
+CHE F244|Making a product is often easier than purifying it. You learn how towers and columns do that job, and how tall they must be.
+CHE F311|The reactor is the heart of a plant. You learn to choose its type and size so you get more product and less waste.
+CHE F312|You see the theory at work on real equipment, and learn to deal with leaks, noise and readings that do not agree.
+CHE F313|It covers the operations behind dry powders, sugar crystals and clean water. It follows on from the first separation course.
+CHE F314|Earlier courses teach one unit at a time. This one asks how to arrange them all, and how to reuse heat that would be wasted.
+CHE F315|Plants record huge amounts of data. The course shows how to use it to predict quality, spot faults and improve a process.
+CHE F341|The second lab course is closer to plant work, with reactors and controllers whose behaviour you have to explain.
+CHE F342|Feeds, weather and demand change all the time. You learn how a controller notices and corrects, without making things swing.
+CHE F343|A process that works in theory can still lose money. Here you put a price on it and look for a better version.
+CHE F411|It looks at pollution from the plant's side: what is released, how it is measured and which treatment fits.
+CHE F413|Most serious accidents follow from small, known causes. You learn to find them early and to plan for the worst. Valued in every process industry.
+CHE F414|Heat, flow and diffusion follow the same kind of mathematics. Seeing that makes hard problems simpler, and it helps a lot if you want a masters.
+CHE F415|It explains where the numbers in property tables come from. A good fit if you enjoy theory and are thinking of research.
+CHE F418|Testing on a real plant is costly and risky, so engineers test on a model first. You learn to build one and check that it makes sense.
+CHE F419|It is a tour of how soap, paper, fertilizer and plastics are made. Useful for core interviews, where knowing real processes counts.
+CHE F422|It follows crude oil through a refinery and explains why each unit is there. Aimed at anyone looking at oil, gas or petrochemical jobs.
+CHE F423|Membranes clean seawater, treat waste and purify gases with little heat. You learn how they are made, how they clog and what they cost.
+CHE F425|Technical skill is not enough if a plant breaks the law. This covers the systems and audits that keep a company within it.
+CHE F497|It lets you watch molecules move on a screen and measure things that are hard to test in a lab. Good preparation for research in materials.
+CHEM F212|Instead of memorising reactions, you learn to follow the electrons. That makes new reactions easier to predict.
+CHEM F213|It explains why atoms bond, why molecules have colour and why the periodic table looks the way it does. Expect a fair amount of mathematics.
+CHEM F214|It covers the rest of the periodic table beyond carbon, and why the elements behave in families.
+CHEM F241|Many colours, catalysts and medicines depend on metals held inside a complex. This course explains how they are bound and how they react.
+CHEM F243|Two molecules can be mirror images and still act very differently in the body. You learn to see and control that difference.
+CHEM F244|Symmetry saves a lot of calculation. It tells you which transitions are allowed before you compute anything.
+CHEM F311|It is like solving a puzzle backwards: look at the target and work out which simple pieces could build it.
+CHEM F312|It deals with how fast things happen and what surfaces do, which is the basis of catalysts and batteries.
+CHEM F313|You are handed a spectrum and asked, "What is this?" By the end you should be able to answer.
+CHEM F320|You learn to test an idea on a computer before going to the lab. Useful for research in chemistry, materials or drugs.
+CHEM F323|It shows how weak forces add up to fold a protein or hold a cell membrane together.
+CHEM F325|Bottles, tyres, paints and clothes are polymers. You learn how chain length and structure decide whether one is soft, tough or stretchy.
+CHEM F330|Glow-in-the-dark dyes, sensors and medical imaging all use these effects. The course joins theory with lab work.
+CHEM F333|It explains why glass is clear, why some solids conduct and why metals rust, starting from how their atoms are arranged.
+CHEM F335|You see how chemists change a molecule bit by bit until it works better and harms less. Good for careers in pharma.
+CHEM F336|It pairs the ideas with practical work, so you make and study particles that are far too small to see.
+CHEM F337|It asks whether a reaction can use safer solvents, fewer steps and less energy. More and more relevant to industry.
+CHEM F341|It builds careful habits in separation and measurement, which carry over to any later research project.
+CHEM F342|Many medicines and flavours come from natural ring compounds. You learn how they are put together and how they react.
+CHEM F343|Iron carries oxygen in your blood, and other metals run key enzymes. It also covers what happens when a metal becomes a poison.
+CHEM F415|It brings you close to current research, where chemists look for shorter and cleaner ways to join atoms. Best after the core organic courses.
+CHEM F422|It connects two worlds you already know, single molecules and bulk matter, using probability.
+CHEM F430|It explains the science behind headlines on ozone, smog and warming. Useful for environment and policy interests too.
+CS F211|This is the course most coding interviews are built on. The main skill is choosing the right structure for the problem.
+CS F212|Almost every app sits on a database. You learn to design one that stays correct even when many people use it at once.
+CS F213|Large programs are hard to change. You learn to divide them so that each part can be understood and replaced alone.
+CS F214|It shows how to prove a program right instead of only testing it. It suits students who like careful reasoning.
+CS F215|You begin with single gates and finish with circuits that count, remember and decide. It is the link between electronics and software.
+CS F222|Proofs, counting and graphs appear in algorithms, networks and cryptography. This course gives you the language for all of them.
+CS F241|You see what really happens when code runs. Useful for embedded systems, robotics and electronics projects.
+CS F301|After this, a new language is easier to pick up, because you can see which ideas it shares with the ones you know.
+CS F303|It follows a web page from a server to your screen and explains each step. Useful for backend, cloud and security work.
+CS F317|It is the method behind programs that learn games and robots that learn to walk. Comfort with probability and coding helps.
+CS F320|It is about knowing what your data can and cannot tell you. More statistics than coding, and a strong base for machine learning.
+CS F342|It explains why one program runs faster than another on the same machine. Useful for systems, hardware and performance work.
+CS F351|It is a theory course with proofs. The reward is knowing that some problems have no solution, however fast the computer.
+CS F363|You see how code you write becomes something a machine can run. The ideas also help in building small languages and tools.
+CS F364|You learn to recognise a familiar pattern in a new problem, and to prove that your answer is right and fast enough.
+CS F372|It explains why programs hang, why memory runs out and how many programs share one machine. Needed for systems work.
+CS F407|It gives the classic view of AI, including search and reasoning, which still sits under many modern systems.
+CS F415|Shops, banks and hospitals collect more data than anyone can read. You learn to pull out patterns and to check that they are real.
+CS F422|Faster computers now mean more processors, not quicker ones. You learn to split work between them without wasting time on talking.
+CS F425|These networks are behind image recognition, translation and speech. You learn how they work inside, not only how to call a library.
+CS F426|It answers questions such as who is most influential in a network or which friend to suggest next.
+CS F429|Search, translation, spam filters and chatbots all depend on this. It moves from simple word counts to modern methods.
+CS F437|It explains the ideas behind tools that create pictures and text. It is best taken after a course in machine learning or deep learning.
+CS F446|Every photo you upload is stored somewhere, more than once. The course explains how large systems keep it safe and quick to reach.
+CS F469|It looks inside a search engine: how pages are indexed, ranked and judged for quality.
+ECE F211|Motors use a large part of the world's electricity. You learn how they start, how their speed is controlled and where energy is lost.
+ECE F212|It explains how energy moves through empty space, which is the basis of wireless, radar and light. The vector calculus is the hard part.
+ECE F214|You learn why a transistor can switch and amplify, starting from how electrons behave in a crystal.
+ECE F242|Cruise control, drones and air conditioners use these ideas. You learn to correct an error without overshooting.
+ECE F243|Sound, images and radio all become signals. Seeing them as a mix of frequencies is the key idea of the course.
+ECE F244|It takes you from a single transistor to a full amplifier, with attention to the trade-off between gain, speed and stability.
+ECE F311|It explains how a voice or a file survives a noisy channel, and why some methods need less power than others.
+ECE F314|At high frequency a plain wire no longer acts like a wire. This is the base for antennas, radar and mobile hardware.
+ECE F331|Radar, satellites and 5G work in this range. The course follows on from electromagnetic theory.
+ECE F341|With a few op-amps you can filter, compare and convert signals. It is the toolkit behind most sensor circuits.
+ECE F343|It looks at networks through numbers, such as delay and throughput, so you can compare designs instead of guessing.
+ECE F344|It sets the limits of what any system can do, then shows codes that come close. Good for students who like probability.
+ECE F434|Noise-cancelling headphones and phone calls depend on it. You learn to design filters and run them on real hardware.
+ECON F211|It gives you a way to think about prices, jobs and policy. Useful in any career, and the base for every other economics course.
+ECON F212|You learn to open a company's annual report and understand it. Useful for finance, startups and your own investing.
+ECON F213|Claims about the economy rest on samples. This teaches you to draw a fair conclusion and say how sure you are.
+ECON F214|It explains why an interest rate change or a trade rule can matter to a business as much as its own decisions.
+ECON F215|It turns theory into something you can run. A good choice if you want data skills along with economics.
+ECON F241|Going by the title, it is about separating cause from coincidence, for example whether more schooling really raises income.
+ECON F242|It takes the ideas of the first course and makes them exact. Expect graphs, some calculus and careful reasoning.
+ECON F243|It helps you follow news on growth, jobs and inflation, and see why experts disagree about what to do.
+ECON F244|It looks at the largest question in economics with models and evidence. Useful for policy work and civil services preparation.
+ECON F311|It explains who gains and who loses from trade, and why a weaker rupee helps some and hurts others.
+ECON F312|You learn how a central bank's decision reaches your loan. Useful for banking and finance careers.
+ECON F313|It looks at poverty, health, schooling and cities together, because fixing one alone seldom works.
+ECON F315|It covers the three choices every company makes: where to invest, how to pay for it and what to give back to owners.
+ECON F341|It explains who really pays a tax and what governments should provide. Useful for policy and civil services.
+ECON F342|It is for students who already know basic econometrics and want to handle messy, real data for research or analyst work.
+ECON F343|Good intentions do not make a good policy. You learn to check whether a scheme worked and what it cost.
+ECON F353|Energy decisions mix engineering, money and politics. This course puts all three together, so it suits engineers too.
+ECON F354|These contracts can protect a business or sink it. You learn how they are priced and how risk is measured.
+ECON F355|It joins the story of a business with its numbers. Useful for investment, consulting and startup careers.
+ECON F412|It teaches you to judge a share on evidence and to spread risk. This is study material, not advice on what to buy.
+ECON F413|It treats finance as construction: complex products are taken apart and rebuilt from simple ones. Expect a good deal of mathematics.
+ECON F415|You work through what an investor would ask: who the customer is, what the competition does and how the business makes money.
+ECON F417|If the title is a fair guide, it covers how insurers price uncertain events and how people and firms protect themselves.
+ECON F435|If the title is a fair guide, it is about planning a study, asking good questions and turning answers into decisions.
+EEE F312|It explains why a fault in one place can put out the lights in another, and how engineers prevent that.
+EEE F313|This is the entry point to chip design. You learn how size, speed and power pull against each other.
+EEE F314|An FPGA is hardware you can rewrite. It is a hands-on route to digital design without having to make a chip.
+EEE F342|Phone chargers, solar systems and electric cars all need it. You learn to change voltage and frequency without wasting energy.
+EEE F346|It covers the parts that connect computers, from cables to protocols, and what keeps them secure.
+EEE F411|It takes you from a sensor on your desk to data in the cloud. A good base for projects and hackathons.
+EEE F416|It explains how phones deliver clear calls and fast data over a poor signal. It follows on from communication systems.
+EEE F419|Think of health patches and folding screens. It joins materials, mechanics and circuits, so it suits several branches.
+EEE F422|The first control course handles simple systems. This one deals with several inputs and with behaviour that is not a straight line.
+EEE F424|Sun and wind do not follow demand. The course looks at how a grid can balance them with storage and data.
+EEE F426|Most internet traffic crosses the world as light in glass. You learn how it stays strong and what sends and receives it.
+EEE F430|Networks use more power every year. It looks at how to carry more data with less energy.
+EEE F431|It explains how a call continues while you travel, and how one frequency can serve many people at once.
+EEE F432|You learn how machines pick up very small signals from the body and show them safely. Useful for health technology.
+EEE F435|It is the base for photo editing, medical scans and computer vision. You see the result of each method on real images.
+EEE F437|Few places in the world can make advanced chips. The course explains why it is so hard, one process at a time.
+EEE F438|It covers the whole vehicle, from the battery to the road and back to the grid. It joins electrical and mechanical ideas.
+EEE F439|It treats a drone as a flying computer on a network. A strong fit with robotics and aerial clubs.
+EEE F472|It explains how a small dish can pick up a signal from thousands of kilometres away. Useful for space and telecom.
+EEE F477|As transistors shrink, old formulas stop working. This is for students heading towards semiconductor research or design.
+FIN F414|Banks must show they can survive bad days. You learn how they measure that, and where the measures can fail.
+GS F211|It gives you the ideas behind words we use every day, such as rights, democracy and freedom. Good for debate and civil services.
+GS F212|It looks at a hard question: how can poorer countries grow without making the climate worse? It draws on science, policy and economics.
+GS F213|If the title is a fair guide, you will compare theories on why some societies prosper and what "development" should mean.
+GS F221|It is practical: emails, meetings, presentations and persuading people who are busy. Useful right away in clubs and internships.
+GS F222|You learn by doing, in a lab setting. It suits students who want to be more fluent and accurate in English.
+GS F223|It helps you see how messages are shaped before they reach you. A light way into journalism, advertising or public relations.
+GS F224|You learn why some advertisements stay in your head, and how a campaign goes from an idea to a finished piece.
+GS F231|It gives you a way to make sense of changes around you, in families, villages, cities and laws.
+GS F232|It explains why memory fails, how habits form and what tests can and cannot say about you. Popular with students of every branch.
+GS F233|It shows how a problem becomes a law or a scheme, and who shapes it on the way. Useful for civil services and policy work.
+GS F234|It looks at why poverty lasts and what helps, using economics without heavy mathematics.
+GS F241|You learn by writing and by reading closely. Good for students who want a course with a finished piece of their own at the end.
+GS F242|It treats films, books and art as evidence of what a society believes. Expect reading, discussion and essays.
+GS F243|It builds the habit of checking where a story comes from and what is left out. Useful for debates, interviews and civil services.
+GS F244|You practise finding the main point and saying it first. It is a useful skill for any kind of writing.
+GS F245|Most people fear speaking in public, and practice is what helps. You give speeches and learn to handle nerves.
+GS F311|Conflict is part of teams, families and nations. You learn to see what each side needs, which is often not what they say.
+GS F312|It takes ideas out of books and uses them on questions you already argue about, such as online privacy and fairness.
+GS F313|Whether or not you agree with Marx, his ideas shaped the last century. The course helps you understand them from the source.
+GS F321|You learn to make information clear and attractive on a page. Useful for club publicity, marketing and media work.
+GS F322|You learn to see how a scene or a sentence creates its effect. It changes the way you watch films.
+GS F331|Interviews and surveys are easy to do badly. This is good preparation for research projects and user studies.
+GS F332|It gives a rounded view of the country, from Parliament to cinema. Useful for civil services preparation.
+GS F333|It explains why government works the way it does, and where it gets stuck. A common choice for civil services aspirants.
+GS F334|It connects patents, trade rules and new technology to the fate of companies. Useful for management and startup interests.
+GS F342|If the title is a fair guide, it looks at how email, chat and social media change what we say and how we say it.
+GS F343|It is hands-on and needs time outside class for shooting and editing. You finish knowing how a film is really made.
+GS F344|You learn to write for one reader and one goal. Useful for marketing, startups, clubs and freelance work.
+HSS F221|You read closely and discuss how each writer builds character and conflict. It suits students who enjoy literature and theatre.
+HSS F222|It shows the hidden rules in the languages you already speak. Also useful if you are interested in language technology.
+HSS F223|You do not need to be a musician. The aim is to hear more in a performance: the mood of a raag and the cycle of a taal.
+HSS F224|It helps with essays, reports and research papers, especially if you plan to study further.
+HSS F226|It asks whether there is one true story about anything. Expect demanding reading and open discussion.
+HSS F227|It helps with exchange programmes, foreign studies and teams spread over several countries. The focus is on understanding before judging.
+HSS F235|You learn to argue clearly and to doubt well. There are few final answers, and that is the point.
+HSS F236|It is the most mathematical of the humanities electives. Students who like proofs and programming often feel at home here.
+HSS F247|It looks at the social side of the systems engineers build. A natural pick if you study or work with software and data.
+HSS F250|It takes something you may read for fun and shows what it says about power, humour and identity.
+HSS F316|It brings in voices that school textbooks often leave out. Expect stories and films, and discussion about them.
+HSS F323|It helps you understand your future boss, team and self. Useful for management careers and for running a club now.
+HSS F324|If the title is a fair guide, you will read stories that use the future to ask questions about the present.
+HSS F328|It shows the other side of the interview table. Useful for management, consulting and anyone who will lead a team.
+HSS F329|It looks at music from several sides, including its link with numbers and healing. No performance skill is needed for the ideas.
+HSS F332|You watch films from many countries and learn the words to explain why a shot or a cut works.
+HSS F334|It reads the text for its ideas on duty, action and the self. Suitable for anyone curious about Indian philosophy.
+HSS F343|You apply ethical ideas to cases such as unsafe designs, honest reporting and fair treatment. It is useful for any engineer or manager.
+HSS F346|It helps you see how past wars and alliances still shape today's news. Useful for civil services and debate.
+HSS F349|It asks how the stories we tell affect the way we treat the planet. It suits students who care about both books and the environment.
+HSS F380|It argues that we all perform, in festivals, courtrooms and on social media. It suits students from drama, dance or music clubs.
+HSS F381|It works like a startup course with one theme. You look for a real problem, test it with customers and build a pitch.
+INSTR F311|Good measurement is more than a reading on a screen. You learn what makes an instrument reliable and how noise creeps in.
+INSTR F312|Every robot, car and medical device needs sensors. You learn to choose one and to make its small signal usable.
+INSTR F343|It shows how a refinery or a power station is run from a control room. Direct preparation for automation jobs.
+MATH F211|These methods appear in vibration, heat flow and signals, so most branches use them again soon after.
+MATH F212|Airlines, factories and delivery apps solve such problems daily. You learn to turn a situation into a model, then solve it.
+MATH F213|It trains you to count without listing and to prove without doubt. Useful for algorithms and competitive programming.
+MATH F214|You go back to calculus and prove what you used to assume. It is a big step in learning to think like a mathematician.
+MATH F215|It studies patterns that clocks, puzzles and codes have in common. The ideas return in cryptography and physics.
+MATH F231|Simple questions about whole numbers can be very deep, and they protect your passwords too. Good for competitive programmers.
+MATH F241|It gives you ways to turn a hard equation into an easier one. Physics and electronics students will use it often.
+MATH F242|Going by the title, it suits students interested in logistics, operations and consulting.
+MATH F243|Roads, friendships and circuits are all graphs. The course mixes neat proofs with practical algorithms.
+MATH F244|It repairs gaps in ordinary integration and is the base for modern probability. Best after real analysis.
+MATH F311|It asks what stays the same when a shape is stretched. Abstract, but central to higher mathematics.
+MATH F312|Instead of only solving equations, you learn what solutions must do. Useful for control and physics as well.
+MATH F313|Most real problems are solved by computer, and every answer has some error. You learn to keep it small.
+MATH F341|It extends geometry to spaces of functions. Quantum mechanics and signal theory are built on it.
+MATH F342|It explains why no flat map of the Earth can be perfect. It also leads into relativity.
+MATH F343|Heat, sound and flow all obey such equations. You learn what kind each one is and how to solve it.
+MATH F353|It covers how to plan an experiment before collecting data, which is where most mistakes begin. Useful for research and quality work.
+MATH F421|It suits students who enjoy olympiad-style problems and clever arguments.
+MATH F422|It is what weather models and flow simulation rest on. A mix of theory and programming.
+MATH F424|Queues, share prices and populations all move with chance. You learn to say something definite about them anyway.
+MATH F425|Search engines, simulation and machine learning all come down to large matrices. This is a practical and useful course.
+MATH F427|When a formula is out of reach, you can simulate instead. Useful for finance, data science and research.
+MATH F428|Sales, rainfall and demand are recorded over time. You learn to find the pattern and to say how sure the forecast is.
+MATH F432|It is a toolbox course: you learn which method suits which question. Handy for data and research jobs.
+MATH F444|It explains why one solver works and another blows up. Useful with physics, control or simulation.
+ME F212|Pumps, pipes, wings and blood flow all follow these laws. It is one of the base courses of mechanical engineering.
+ME F216|It explains why steel can be made hard or tough and why some parts crack. You also test real samples in the lab.
+ME F217|It takes the first thermodynamics course and puts it inside real machines. Questions from it are common in core interviews and GATE.
+ME F218|Hooks, crane beams and pressure cylinders need more than the basic formulas. This fills that gap.
+ME F219|A design is only useful if it can be made. You learn what each process does well, and what goes wrong.
+ME F220|From cooling a laptop to sizing a radiator, it is one of the most used subjects in the branch. It has a lab as well.
+ME F221|You learn to turn rotation into any motion you need, and to keep a fast machine from shaking itself apart.
+ME F314|This is where solids, materials and mechanisms come together. You make choices, use standards and defend your design.
+ME F315|It shows how parts are made when ordinary cutting is too rough or too slow. Useful for aerospace, medical and precision work.
+ME F316|It moves from making one part to making thousands on time. Useful for operations and supply chain roles.
+ME F317|It compares today's engines with what may replace them, so you can judge the claims about each.
+ME F318|You learn what sits behind the CAD software you use, along with practice on it. Useful for design jobs and club projects.
+ME F319|Vibration can loosen bolts and crack blades. The course joins it with control, which is how modern machines stay smooth.
+ME F320|You learn to turn "make it lighter and cheaper" into mathematics a computer can solve. Useful well beyond mechanical work.
+ME F321|It brings machine learning to the shop floor, for example to notice a tool wearing out before it fails.
+ME F323|Clean power needs storage, because the sun sets. The course compares the options without favouring one.
+ME F325|Shampoo, cream and blood are neither simple liquids nor solids. It is a mix of physics, chemistry and mechanics, with a lab.
+ME F340|It looks at how people move and how equipment can help. A fun way to use mechanics if you play or follow sports.
+ME F341|These machines move water, make power and drive aircraft. The course has a lab where you test them.
+ME F415|Past the speed of sound, air behaves in surprising ways. Needed for jets, rockets and high-speed turbines.
+ME F423|At this scale water behaves more like honey. Used in medical test chips and lab devices.
+ME F424|It pays for itself in industry, because saved energy is saved money. It leads to work such as energy auditing.
+ME F425|It goes beyond hobby printers to metal parts used in aircraft and implants, and explains what decides their quality.
+ME F427|It is one of the most mathematical courses in the branch, and a strong base for a masters or research in mechanics.
+ME F428|Such materials can act as sensor and muscle at once. Useful for robotics, aerospace and medical devices.
+ME F430|Bridges have fallen and wings have broken because of these effects. It needs both solids and fluids behind you.
+ME F434|It mixes sensors, physics and AI in one course. Useful if you want to work on modern maintenance and automation.
+ME F441|It follows power from the engine to the road. A natural choice if you like cars or work with a racing team.
+ME F443|It teaches you to notice a problem before the customer does. Quality roles exist in almost every industry.
+ME F452|Aircraft, racing cars, wind turbine blades and sports gear use them. You learn why they are strong in one direction and how to design with that.
+ME F461|It turns thermodynamics into a system you can size for a real room or cold store. Good for core jobs in cooling.
+ME F485|Instead of only using simulation software, you learn to write the solver. A strong base for research in thermal and fluid work.
+MF F217|A drawing is the contract between design and workshop. You learn to say exactly what you want made.
+MF F218|It puts flow and heat into one course, aimed at casting, welding and other hot processes.
+MF F219|It is about using people, machines and stock well. The ideas work in hospitals and restaurants as much as in factories.
+MF F220|Parts made in different cities must still fit. This course explains how that is guaranteed.
+MF F222|These are the processes behind engines, car bodies and ships. You learn the mechanics and how to find defects.
+MF F315|It covers what makes a machine run by itself. Useful for automation jobs and robotics projects.
+MF F316|Machining is still how most accurate parts are finished. You learn what decides tool life, cost and surface quality.
+MF F317|It explains the full path from a model on screen to a part on a machine. Useful for design and production roles.
+MF F318|Some materials are too hard, and some shapes too fine, for a normal tool. Sparks, chemicals and beams do the job instead.
+MF F319|A late part can stop a whole factory. You learn to balance cost, speed and stock, which many companies hire for.
+MF F418|It comes from car makers in Japan and is now used in software and hospitals too. You learn to see waste others miss.
+MF F422|It suits students thinking of a research project or a masters in supply chain, because the focus is on evidence.
+MF F473|You practise finding out what people need, choosing between ideas and testing early. Useful for design, startups and clubs.
+MGTS F211|It is a first look at how teams and companies are run. Useful whether you plan an MBA, a startup or a management role.
+PHA F211|A small error in strength can harm a patient. You learn careful methods that hold up to checking.
+PHA F215|Modern medicines often act on genes and immune cells, so this is needed before the later courses.
+PHA F241|It helps you see why a small change in a molecule can turn it into a medicine or a poison.
+PHA F242|It explains what goes wrong in conditions such as diabetes, starting from normal chemistry.
+PHA F244|It explains why one tablet dissolves in minutes and another in hours, and why some medicines separate on the shelf.
+PHA F311|You learn why the same drug can heal at one dose and harm at another. A central course in pharmacy.
+PHA F312|It links the drawing of a molecule to its action in the body, which is how new drugs are planned.
+PHA F315|Getting a drug to the right place at the right speed can matter as much as the drug itself.
+PHA F316|It explains why a new drug takes years to reach the shops. Useful for regulatory jobs in pharma.
+PHA F341|It completes the first pharmacology course with more organ systems, and shows what happens when medicines are taken together.
+PHA F342|It continues the first course with major disease groups, and shows how computers help design new drugs.
+PHA F343|It covers the responsibilities that come with handling medicines, and why the rules exist.
+PHA F344|Many modern drugs began as plants. You learn to identify them and to catch fakes.
+PHA F413|It shows what happens between a lab recipe and a million identical tablets.
+PHA F415|You learn what disease does to cells and organs, so that treatment makes sense.
+PHA F417|Health budgets are limited, so choices must be made fairly. It joins medicine with economics.
+PHA F418|It answers practical questions: how much, how often and by which route.
+PHA F419|Natural does not always mean safe. The course looks at how to test and standardise herbal products.
+PHY F211|It solves problems that are painful with forces alone, and it opens the way to quantum mechanics.
+PHY F212|You build up, law by law, to equations that explain light itself. A core course for every physicist.
+PHY F213|It explains rainbows, cameras and the colours of a soap bubble, then moves on to modern uses of light.
+PHY F214|You set up, measure and explain. Good practice in writing down errors honestly.
+PHY F215|It uses physics you know to explain things you can only look at. Open to anyone curious about space.
+PHY F241|It follows the first electromagnetism course and shows how a moving charge sends out waves.
+PHY F242|It is where physics stops matching common sense. You learn the rules and solve the standard problems.
+PHY F243|Later physics courses move quickly if you already have these tools. More method than proof.
+PHY F244|You repeat experiments that changed how we see matter and light.
+PHY F311|It moves from simple boxes to real atoms, and to methods for problems with no exact answer.
+PHY F312|It explains how order, heat and pressure come from countless random particles, even inside dying stars.
+PHY F313|Few real problems can be solved by hand. You learn to code the solution and check that it makes physical sense.
+PHY F315|It changes how you think about time and distance, using surprisingly little mathematics at the start.
+PHY F318|It is a good entry to quantum technology, such as secure communication and very exact clocks.
+PHY F341|It is the physics behind chips, magnets and batteries. Useful for electronics and materials as well.
+PHY F342|The light from a lamp or a star can tell you what it is made of. This course explains how.
+PHY F343|It goes inside the nucleus, from radioactive decay to quarks. Useful for energy, medicine and research.
+PHY F344|These are longer and more demanding experiments, close to what you would meet in a research lab.
+PHY F413|It explains what experiments at large colliders are looking for. Best after two courses in quantum mechanics.
+PHY F415|It covers bent light, black holes and the beginning of the universe. The mathematics is heavy but worth it.
+PHY F416|It explains things that are easily bent or squashed, and it links physics with chemistry and biology.
+PHY F422|Symmetry can tell you the answer before you calculate. The ideas are used in crystals, molecules and particles.
+PHY F426|If the title is a fair guide, it is about what happens inside diodes, transistors and similar devices.
