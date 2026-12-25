@@ -39,3 +39,10 @@ test('exams on one day are shown and allowed, exams at one time are not', () => 
   const sp = career => { const s = new Map([[b.no, { ...E.scoreCourse(b, P, []) }]]); s.get(b.no).factors = { ...s.get(b.no).factors, career }; return E.scoreCombo([b], s, P, [a]).parts.spacing; };
   assert.equal(sp(.9), 1); assert.ok(sp(.2) < sp(.6));
 });
+test('what matters most changes the picks', () => {
+  const pick = p => { const [s, t] = setup(p); return E.generateCombos({ DEL: 1, HUEL: 1, OPEL: 1 }, t, s, p, me, {}, 1).combos[0].courses.map(c => c.no); }, b = { cgpa: 6.8, career: 'Finance' };
+  const w = pick({ ...b, priority: 'cgpa', strengths: ['writing'] }), q = pick({ ...b, priority: 'cgpa', strengths: ['quant'] }), c = pick({ ...b, priority: 'skills', strengths: [] }), l = pick({ ...b, priority: 'light', strengths: ['reading'] });
+  assert.equal(new Set([w, q, c, l].map(String)).size, 4); assert.ok(C(w[1]).tags.skills.includes('writing'));
+  const s = x => E.scoreCourse(C('GS F232'), { ...b, priority: 'cgpa', strengths: ['reading'] }, [], [{ no: 'GS F232', avg: x, max: 100, cuts: { A: 80, 'A-': 70, B: 60, 'B-': 50, C: 40 } }]);
+  assert.ok(s(72).score > s(42).score, 'real grade data counts'); assert.ok(s(72).why.some(w => w.f === 'grading')); assert.ok(!E.scoreCourse(C('GS F232'), { ...b, priority: 'cgpa' }, []).why.some(w => w.f === 'grading'), 'no data, no claim');
+});

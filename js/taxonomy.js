@@ -3,11 +3,13 @@ export const SKILLS = { quant:'Problem solving', coding:'Coding', writing:'Writi
 export const STYLES = { exams:'Written exams', quizzes:'Quizzes', projects:'Projects', writing:'Essays and papers', presentations:'Presentations', labs:'Labs' };
 export const PRIORITIES = {
   balanced: { name:'Balanced semester', w:{ interest:20, strength:16, style:8, workload:18, research:6, career:24, grading:8 } },
-  cgpa:     { name:'CGPA improvement',  w:{ interest:14, strength:34, style:18, workload:14, research:0, career:0, grading:20 } },
+  cgpa:     { name:'CGPA improvement',  w:{ interest:10, strength:36, style:10, workload:24, research:0, career:8, grading:40 } },
   research: { name:'Research or SOP',   w:{ interest:14, strength:14, style:6,  workload:8,  research:50, career:4, grading:4 } },
-  light:    { name:'Low workload',      w:{ interest:16, strength:16, style:12, workload:46, research:0, career:0, grading:10 } },
+  light:    { name:'Low workload',      w:{ interest:10, strength:18, style:8, workload:46, research:0, career:8, grading:14 } },
   skills:   { name:'Skill development', w:{ interest:18, strength:8,  style:8,  workload:8,  research:8, career:46, grading:4 } }
 };
+// What the form asks. Career comes first for some students, marks for others.
+export const GOALS = [['cgpa', 'Improve my CG'], ['light', 'Easy semester'], ['skills', 'My career'], ['balanced', 'A bit of each']];
 export const FACTORS = { interest:'Interests', strength:'Academic strengths', style:'Assessment style', workload:'Workload', research:'Research and SOP', career:'Career goals', grading:'Grading reports' };
 export const GRADES = { A:10, 'A-':9, B:8, 'B-':7, C:6, 'C-':5, D:4, E:2 };
 // Words students write -> topics. Plain data, so it can be read, tested and extended.

@@ -1,6 +1,6 @@
 # ElectiveIQ
 
-Helps BITS Pilani students in 2-2 choose electives. Branch code, CGPA and career path in; one DEL, one HUEL and one OPEL out, with no clashes against the CDCs.
+Helps BITS Pilani students in 2-2 choose electives. Branch code, CGPA, what matters most and career path in; one DEL, one HUEL and one OPEL out, with no clashes against the CDCs.
 
 Live: https://sujal77.github.io/electiveiq/
 

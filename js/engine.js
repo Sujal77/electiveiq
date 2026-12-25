@@ -118,19 +118,22 @@ export function scoreCourse(c, p, reports, curves) {
 
   const load = loadOf(c, reports), tol = ({ light: .25, moderate: .5, heavy: .8 })[p.workload] ?? .5;
   const room = clamp(tol + cgpaShift(p.cgpa) - ((p.commitments || 0) * .03), .1, 1);
-  f.workload = p.priority === 'light' ? clamp(1 - load.value * 1.3) : clamp(1 - Math.max(0, load.value - room) * 1.8 - Math.max(0, room - load.value) * .25);
-  if (f.workload > .85) why.push({ f: 'workload', t: 'Its weekly load keeps the semester balanced' });
-  else if (load.value > room + .2) watch.push('Heavier than suits a balanced semester for you');
+  const marks = ['cgpa', 'light'].includes(p.priority), level = +(/ F(\d)/.exec(c.no)?.[1] || 2);
+  f.workload = marks ? clamp(1 - load.value * 1.3) : clamp(1 - Math.max(0, load.value - room) * 1.8 - Math.max(0, room - load.value) * .25);
+  if (marks) { if (load.value < .3) why.push({ f: 'workload', t: `Light: ${load.hours ? load.hours + ' class hours a week' : 'students report a low workload'}` }); }
+  else if (f.workload > .85) why.push({ f: 'workload', t: 'Its weekly load keeps the semester balanced' });
+  if (load.value > room + .2) watch.push('Heavier than suits a balanced semester for you');
 
   const g = gradingOf(reports);
   f.grading = curveScore(curves) ?? (g.usable ? clamp((g.mean - 4) / 6) : null);
 
+  if (f.grading != null) { const g10 = 4 + 6 * f.grading; if (g10 >= 7) why.push({ f: 'grading', t: `An average student got about ${g10 >= 8.5 ? 'an A-' : g10 >= 7.5 ? 'a B' : 'a B-'} here` }); }
   const w = (PRIORITIES[p.priority] || PRIORITIES.balanced).w;
   let sum = 0, tot = 0, all = 0;
   for (const k in w) { all += w[k]; if (f[k] != null) { sum += w[k] * f[k]; tot += w[k]; } }
   if (/ F4\d\d/.test(c.no) && !c.prereq?.length) watch.unshift('A 400-level course, usually taken later. No prerequisite is listed for it');
   why.sort((a, b) => w[b.f] * (f[b.f] || 0) - w[a.f] * (f[a.f] || 0));
-  const early = / F4\d\d/.test(c.no) ? .06 : 0; // 400-level courses usually come later
+  const early = level > 3 ? (marks ? .14 : .06) : level > 2 && marks ? .05 : 0; // higher levels come later, and are a risk when marks matter most
   return { score: Math.round(100 * clamp((tot ? sum / tot : 0) - early)), factors: f, weights: w, coverage: all ? tot / all : 0, why, watch, load, grading: g };
 }
 
@@ -205,10 +208,10 @@ export function scoreCombo(courses, scored, p, base = [], pins = {}) {
   // Two exams in a day count against an elective only as far as it is a weak match for the career. Three always count.
   let doubled = 0, strain = 0;
   courses.forEach((c, i) => { for (const d of sameDay(c, all)) { doubled++; strain += d.with.length > 1 ? 1 : clamp((.8 - (s[i].factors.career ?? s[i].factors.interest ?? 0)) / .5); } });
-  const spacing = clamp(1 - strain * .2);
+  const spacing = clamp(1 - (['cgpa', 'light'].includes(p.priority) ? doubled : strain) * .2); // when marks come first, clear exam days always help
   const g = s.map(x => x.factors.grading).filter(x => x != null);
   const parts = { fit, interest: best('interest'), research: best('research'), career: best('career'), workload, grading: g.length === s.length ? avg(g) : null, spacing, variety };
-  const W = { fit: 62, workload: p.priority === 'light' ? 22 : 10, spacing: 10, variety: p.priority === 'balanced' ? 10 : 5, research: p.priority === 'research' ? 14 : 0, career: p.priority === 'skills' ? 14 : 0 };
+  const W = { fit: 62, workload: p.priority === 'light' ? 22 : 10, spacing: ['cgpa', 'light'].includes(p.priority) ? 16 : 10, variety: p.priority === 'balanced' ? 10 : 5, research: p.priority === 'research' ? 14 : 0, career: p.priority === 'skills' ? 14 : 0 };
   let sum = 0, tot = 0; for (const k in W) if (W[k] && parts[k] != null) { sum += W[k] * parts[k]; tot += W[k]; }
   const issues = [];
   if (!tt.ok) issues.push('No clash-free timetable: ' + (pairClashes(all, pins).map(x => x.join(' and ')).join(', ') || 'the full set does not fit together'));

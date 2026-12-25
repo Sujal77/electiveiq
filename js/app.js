@@ -1,16 +1,17 @@
 // Branch code, CGPA and career path in; one DEL, one HUEL and one OPEL out. Everything else opens only when asked for.
 import * as E from './engine.js';
-import { TOPICS, STYLES, CAREERS, DAY } from './taxonomy.js';
+import { TOPICS, STYLES, SKILLS, GOALS, CAREERS, DAY } from './taxonomy.js';
 import { parseAny } from './importer.js';
 import { CUTS, problem } from './grading.js';
 import { curve, calc, gradeBlock, gradeForm } from './grading-view.js';
 
 const $ = s => document.querySelector(s), h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const view = $('#view'), sheet = $('#sheet'), T = ['DEL', 'HUEL', 'OPEL'], KEY = 'electiveiq.v2';
-const FRESH = { code: '', cgpa: '', career: '', done: false, base: null, picks: null, book: [], imported: null };
+const FRESH = { code: '', cgpa: '', career: '', goal: 'balanced', good: [], done: false, base: null, picks: null, book: [], imported: null };
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 let S = { ...FRESH, ...read() }, db, book = [], M, openNo;
 const UI = { turned: {}, more: false, edit: false, q: '', n: 5 };
+const marks = () => ['cgpa', 'light'].includes(S.goal);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage may be blocked */ } };
 const route = () => (['courses', 'data'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
 const byNo = n => M.map.get(n);
@@ -19,7 +20,7 @@ const byNo = n => M.map.get(n);
 function model() {
   const code = E.branchOf(S.code, db), b = db.branches[code], courses = db.courses;
   const map = new Map(courses.map(c => [c.no, c])), base = b ? (S.base || b.preset).map(n => map.get(n)).filter(Boolean) : [];
-  const p = { cgpa: S.cgpa, career: S.career, priority: 'balanced' }, inBase = new Set(base.map(c => c.no));
+  const p = { cgpa: S.cgpa, career: marks() ? '' : S.career, priority: S.goal, strengths: S.good }, inBase = new Set(base.map(c => c.no));
   const curves = no => [...book.filter(r => r.no === no), ...S.book.map((r, i) => ({ ...r, mine: i })).filter(r => r.no === no)];
   const scored = new Map(courses.map(c => [c.no, E.scoreCourse(c, p, [], curves(c.no))]));
   const now = base.map(c => c.no), pre = c => E.prereqStatus(c, code, db, now);
@@ -72,16 +73,17 @@ const V = {
   home() {
     if (!S.done || !M.b) return `<section class="page"><h1>Find electives that fit you</h1><form id="home" class="ask"><div class="stackv"><label>Branch code<input id="f-code" data-f="code" value="${h(S.code)}" placeholder="A4, A7, B4A7 or your BITS ID" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div id="cdc">${cdcBox()}</div></div>
 <label>CGPA<input id="f-cgpa" data-f="cgpa" value="${h(S.cgpa)}" inputmode="decimal" placeholder="Out of 10" autocomplete="off"></label>
-<div class="stackv"><label>Career path<input id="f-career" data-f="career" value="${h(S.career)}" placeholder="Type yours, or pick one" autocomplete="off"></label><div class="chips">${CAREERS.filter((c, i) => UI.more || i < 4 || S.career === c.name).map(c => `<button type="button" data-a="career" data-v="${h(c.name)}" aria-pressed="${S.career === c.name}">${h(c.name)}</button>`).join('')}${UI.more ? '' : '<button type="button" data-a="more">More</button>'}</div></div>
+<div class="stackv" role="group" aria-labelledby="gl"><span class="lab" id="gl">What matters most?</span><div class="chips">${GOALS.map(([k, t]) => `<button type="button" data-a="goal" data-v="${k}" aria-pressed="${S.goal === k}">${t}</button>`).join('')}</div></div>
+${marks() ? `<div class="stackv" role="group" aria-labelledby="sl"><span class="lab" id="sl">What do you score well in?</span><div class="chips">${Object.entries(SKILLS).map(([k, t]) => `<button type="button" data-a="good" data-v="${k}" aria-pressed="${S.good.includes(k)}">${h(t)}</button>`).join('')}</div></div>` : `<div class="stackv"><label>Career path<input id="f-career" data-f="career" value="${h(S.career)}" placeholder="Type yours, or pick one" autocomplete="off"></label><div class="chips">${CAREERS.filter((c, i) => UI.more || i < 4 || S.career === c.name).map(c => `<button type="button" data-a="career" data-v="${h(c.name)}" aria-pressed="${S.career === c.name}">${h(c.name)}</button>`).join('')}${UI.more ? '' : '<button type="button" data-a="more">More</button>'}</div></div>`}
 <div id="msg"></div><button class="pri big">Find my electives</button></form></section>`;
     const ps = picks(), cs = ps.map(x => x.c).filter(Boolean), k = E.scoreCombo(cs, M.scored, M.p, M.base);
     const card = ({ t, c, list }) => {
       if (!c) return `<article class="pick none"><b>${t}</b><p>${later(t).length ? `Every ${t} that fits your timetable needs a course you have not done yet: ${h(later(t).map(c => c.title).join(', '))}. Take a second HUEL or OPEL this time.` : 'Nothing fits your timetable.'}</p></article>`;
       const s = M.scored.get(c.no), at = list.indexOf(c) + 1;
-      return `<article class="pick ${t}"><b>${t}</b><h2>${h(c.title)}</h2><p>${h(c.no)}. ${h(s.why[0]?.t || 'Fits your timetable')}.</p><p class="pre">${h(preLine(c))}${dayLines(c).map(l => '<br>' + h(l)).join('')}</p><div class="row"><button data-a="open" data-v="${h(c.no)}">Details</button>${list.length < 2 ? '' : UI.turned[t] ? `<span class="pg"><button data-a="turn" data-t="${t}" data-v="-1" aria-label="Previous ${t}" ${at < 2 ? 'disabled' : ''}>‹</button>${at} of ${list.length}<button data-a="turn" data-t="${t}" data-v="1" aria-label="Next ${t}" ${at >= list.length ? 'disabled' : ''}>›</button></span>` : `<button data-a="turn" data-t="${t}" data-v="1">Show another</button>`}</div></article>`;
+      return `<article class="pick ${t}"><b>${t}</b><h2>${h(c.title)}</h2><p>${h(c.no)}. ${h(s.why[0]?.t || (list.length < 2 ? `The only ${t} that fits with the other two` : 'Fits your timetable'))}.</p><p class="pre">${h(preLine(c))}${dayLines(c).map(l => '<br>' + h(l)).join('')}</p><div class="row"><button data-a="open" data-v="${h(c.no)}">Details</button>${list.length < 2 ? '' : UI.turned[t] ? `<span class="pg"><button data-a="turn" data-t="${t}" data-v="-1" aria-label="Previous ${t}" ${at < 2 ? 'disabled' : ''}>‹</button>${at} of ${list.length}<button data-a="turn" data-t="${t}" data-v="1" aria-label="Next ${t}" ${at >= list.length ? 'disabled' : ''}>›</button></span>` : `<button data-a="turn" data-t="${t}" data-v="1">Show another</button>`}</div></article>`;
     };
-    return `<section class="page wide"><div class="intro"><h1>Your electives</h1><p>${h(M.code)}, CGPA ${h(S.cgpa)}, ${h(E.careerTopics(S.career).names[0] || S.career)} <button class="inl" data-a="again">Change</button></p></div><div class="picks">${ps.map(card).join('')}</div>
-<div class="intro"><p>${k.issues.length ? h(k.issues[0]) : `No classes or exams at the same time. ${k.units} units in all, so check your limit.`} Slots and exam dates are from last year’s timetable.</p><div class="row"><button class="pri" data-a="copy">Copy my electives</button></div></div>
+    return `<section class="page wide"><div class="intro"><h1>Your electives</h1><p>${h(M.code)}, CGPA ${h(S.cgpa)}, ${h([marks() ? GOALS.find(g => g[0] === S.goal)[1] : E.careerTopics(S.career).names[0] || S.career].join(''))} <button class="inl" data-a="again">Change</button></p></div><div class="picks">${ps.map(card).join('')}</div>
+<div class="intro"><p>${k.issues.length ? h(k.issues[0]) : `No classes or exams at the same time. ${k.units} units in all, so check your limit.`} Slots and exam dates are from last year’s timetable.${marks() && cs.some(c => !M.curves(c.no).length) ? ' We don’t have grade averages for these courses yet, so they go by what you score well in, class hours and level.' : ''}</p><div class="row"><button class="pri" data-a="copy">Copy my electives</button></div></div>
 <details class="fold"><summary>See my week</summary>${k.timetable.ok ? week(k.timetable.picks) : ''}</details></section>`;
   },
   courses: () => `<section class="page"><h1>Look up a course</h1><input id="q" class="bigq" type="search" data-q value="${h(UI.q)}" placeholder="Course ID or name, such as GS F232" aria-label="Course ID or name" autocomplete="off"><div id="list" class="stackv">${found()}</div></section>`,
@@ -114,6 +116,7 @@ const setBase = fn => redo(() => { S.base = fn(M.base.map(c => c.no)); S.picks =
 const A = {
   open: openCourse, close: () => sheet.close(), edit: () => { UI.edit = !UI.edit; $('#cdc').innerHTML = cdcBox(); },
   drop: v => setBase(a => a.filter(x => x !== v)), add: v => setBase(a => [...a, v]), reset: () => redo(() => { S.base = null; S.picks = null; }),
+  goal: v => redo(() => { S.goal = v; S.picks = null; }), good: v => redo(() => { S.good = S.good.includes(v) ? S.good.filter(x => x !== v) : [...S.good, v]; S.picks = null; }),
   career: v => redo(() => { S.career = v; }), more: () => { UI.more = true; render(); },
   again: () => { redo(() => { S.done = false; }); scrollTo(0, 0); },
   turn: (v, el) => { const t = el.dataset.t, x = picks().find(p => p.t === t), n = x.list[x.list.indexOf(x.c) + +v]; if (n) { UI.turned[t] = true; S.picks = { ...S.picks, [t]: n.no }; const was = $('.fold')?.open; save(); render(); if (was) $('.fold').open = true; } },
@@ -138,7 +141,7 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   if (!db) return;
   if (e.target.id === 'home') {
-    const g = +S.cgpa, m = !M.b ? 'Enter your branch code, such as A4 or A7.' : !(g > 0 && g <= 10) ? 'Enter your CGPA, up to 10.' : !E.careerTopics(S.career).main.length ? 'Pick a career path, or name a field such as finance or robotics.' : '';
+    const g = +S.cgpa, m = !M.b ? 'Enter your branch code, such as A4 or A7.' : !(g > 0 && g <= 10) ? 'Enter your CGPA, up to 10.' : marks() && !S.good.length ? 'Pick at least one thing you score well in.' : !marks() && !E.careerTopics(S.career).main.length ? 'Pick a career path, or name a field such as finance or robotics.' : '';
     if (m) { $('#msg').innerHTML = `<p class="note no">${m}</p>`; return; }
     UI.turned = {}; redo(() => { S.done = true; S.picks = null; }); scrollTo(0, 0);
   }
