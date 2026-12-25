@@ -43,3 +43,5 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(600px,
 
 .pick.PROJ{grid-column:1/-1;background:var(--panel);color:var(--ink);min-height:0;grid-template-rows:none}.pick.PROJ .row button:first-child{background:var(--ink);color:var(--bg)}.pick.PROJ .row button:not(:first-child){background:var(--bg);color:var(--ink)}.pick.PROJ :focus-visible{outline-color:var(--ink)}
 .mail{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit;font-size:15px;line-height:1.5;background:var(--panel);border-radius:16px;padding:16px 18px}
+
+.pick .few{color:inherit;flex-basis:100%;font-size:.9rem;line-height:1.45}

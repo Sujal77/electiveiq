@@ -21,6 +21,7 @@ Live: https://sujal77.github.io/electiveiq/
 | `scripts/curve.txt` | Past grading, from The Curve |
 | `scripts/projects.txt` | Study project areas and professors |
 | `scripts/odd.txt` | Courses in the odd-semester timetable |
+| `scripts/del.txt` | Other departments' courses that count as a DEL |
 | `scripts/tags.txt` | Our own topic and assessment tags |
 | `scripts/build-data.mjs` | Branch codes, CDC lists, and the data build |
 | `data/grading.json` | Grade records shown to everyone. Each needs a source |

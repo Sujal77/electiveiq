@@ -65,3 +65,7 @@ test('even and odd semesters are told apart', () => {
   const only = new Map(db.odd.only); assert.ok(only.has('BITS F464')); for (const n of only.keys()) assert.ok(!C(n), n);
   console.log('both', db.courses.filter(c => c.odd).length, 'odd only', only.size);
 });
+test('official lists: some courses of other departments are DELs', () => {
+  for (const [b, n] of [['A1', 'CHEM F325'], ['A3', 'CS F213'], ['A8', 'CS F213'], ['AA', 'CS F213'], ['A7', 'MATH F231'], ['AB', 'ME F424'], ['B3', 'MATH F424'], ['B5', 'MATH F424'], ['A4', 'EEE F242']]) assert.equal(E.electiveType(C(n), b, db), 'DEL', b + ' ' + n);
+  assert.equal(E.electiveType(C('MF F473'), 'A4', db), 'OPEL'); assert.equal(E.electiveType(C('CHEM F325'), 'A4', db), 'OPEL');
+});

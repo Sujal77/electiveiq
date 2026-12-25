@@ -53,6 +53,12 @@ for (const l of readFileSync(new URL('odd.txt', here), 'utf8').split('\n').filte
   if (!l.includes('|')) { for (const n of l.match(/[A-Z]+ F\d+/g)) { if (!courses.some(c => c.no === n)) throw new Error('Not an even-semester course: ' + n); both.add(n); } continue; }
   const [no, title] = l.split('|'); if (courses.some(c => c.no === no)) throw new Error('Also in the even semester: ' + no); oddOnly.push([no, title]);
 }
+// Courses of another department that the official lists count as a discipline elective.
+const dels = {};
+for (const l of readFileSync(new URL('del.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#')) {
+  const [d, list] = l.split('|'); dels[d] = list.match(/[A-Z]+ F\d+/g);
+  for (const n of dels[d]) if (!courses.some(c => c.no === n)) throw new Error('Not loaded: ' + n);
+}
 const allCore = new Set(Object.values(PRESET).flatMap(p => p[2].split(',')));
 const out = courses.map(c => {
   const dept = c.no.split(' ')[0], t = tags.get(c.no) || tags.get(c.same) || (allCore.has(c.no) ? { topics: [], skills: [], styles: [] } : null);
@@ -67,6 +73,7 @@ const db = {
   prereqs: { title: 'Prerequisites list (22 November 2025)', url: 'https://academic.bits-pilani.ac.in/Downloads/Pre-requisite_Website_22-11-2025.pdf' },
   curve: { title: 'The Curve', url: 'https://curve.thepilani.online' },
   odd: { title: 'Timetable, First Semester 2026-27 (17 August 2026)', url: 'https://academic.bits-pilani.ac.in/Downloads/Time-Table/Timetable_17_Aug_2026_4fdfacd4-f4d2-4008-b8d7-5f9f8de95a1e.pdf', only: oddOnly },
+  dels: { url: 'https://www.bits-pilani.ac.in/wp-content/uploads/DETAILS_OF_PROGRAMMES.pdf', ...dels },
   projects,
   names: NAMES, equal: EQUAL, first: FIRST.split(','),
   branches: Object.fromEntries(Object.entries(PRESET).map(([k, [name, depts, preset, note]]) => [k, { name, depts, preset: preset.split(','), before: ['MATH F211', ...SECOND[k].split(',')], ...(note && { note }) }])),

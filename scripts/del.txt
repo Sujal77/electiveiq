@@ -1,0 +1,13 @@
+# Discipline electives that carry another department's code, from the official course lists.
+# https://www.bits-pilani.ac.in/wp-content/uploads/DETAILS_OF_PROGRAMMES.pdf (read 25 December 2026)
+# Only courses in our even-semester timetable. DEPARTMENT|codes
+CHE|CHEM F325
+CS|MATH F231
+EEE|CS F213
+ECE|CS F213
+INSTR|CS F213
+ME|EEE F242
+MF|ME F424 ME F425
+ECON|MATH F242 MATH F424
+MATH|CS F211
+PHY|BIO F215 MATH F424

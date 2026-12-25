@@ -42,6 +42,7 @@ const OPEN_CORE = ['CS', 'ECON', 'MATH']; // other branches' core courses worth 
 export function electiveType(c, code, db) {
   const b = db.branches[code]; if (!b || c.institute || b.preset.includes(c.no)) return null;
   if (c.humanities) return 'HUEL';
+  if (b.depts.some(d => db.dels?.[d]?.includes(c.no))) return 'DEL'; // another department's course on this branch's official list
   if (c.own && !b.depts.includes(c.dept)) return null; // written for one department's students
   if (c.core && !(OPEN_CORE.includes(c.dept) && !b.depts.includes(c.dept))) return null;
   // One class can be listed under several codes: keep the student's own, or the main one.
