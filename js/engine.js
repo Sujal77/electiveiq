@@ -405,3 +405,11 @@ export function generateCombos(pattern, byType, scored, p, base = [], pins = {},
   out.sort((a, b) => b.score - a.score);
   return { combos: out.slice(0, limit), overUnits: !out.length && units.length ? Math.min(...units) : null };
 }
+const MONTH = ' Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+/** "09/03 AN1" -> "9 Mar, afternoon" */
+export const when = x => { const m = /^(\d+)\/(\d+)\s*(FN|AN)?/.exec(x || ''); return m ? `${+m[1]} ${MONTH[+m[2]]}${m[3] ? `, ${m[3] === 'FN' ? 'morning' : 'afternoon'}` : ''}` : 'not listed'; };
+/** Courses matching what has been typed so far, by name or course ID. Every word must match; the start of the name comes first, then the start of a word, then the list's own order. */
+export function findCourses(list, q) {
+  const flat = s => String(s).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim(), t = flat(q), ws = t.split(' '); if (!t) return [...list];
+  return list.map(c => { const n = flat(c.title), all = ` ${n} ${flat(c.no)}`, tight = flat(c.no).replace(/ /g, ''); return { c, s: n.startsWith(t) ? 3 : ws.every(w => all.includes(' ' + w)) ? 2 : tight.startsWith(t.replace(/ /g, '')) ? 2 : ws.every(w => all.includes(w)) ? 1 : 0 }; }).filter(x => x.s).sort((a, b) => b.s - a.s).map(x => x.c);
+}

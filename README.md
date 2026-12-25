@@ -44,8 +44,8 @@ The Supabase login and database schema from the first version were removed to ke
 
 Not affiliated with BITS Pilani.
 
-## Comparison and questions
+## Comparison
 
-Each row of the comparison has a "Why?" that shows the working, course by course. Under it, a student can ask a question or add a fact about themselves (`js/ask.js`). This matches words against the course data. It is not an AI, and it says so when it cannot answer.
+Each row of the comparison has a "Why?" that shows the working, course by course. Tap a course name to type another one; matches come from the student's own suggestions in that category (`findCourses()` in `js/engine.js`).
 
 The Courses tab lists the student's own suggested HUELs, OPELs and DELs, highest past grade first.
