@@ -40,18 +40,20 @@ for (const l of readFileSync(new URL('prereqs.txt', here), 'utf8').split('\n').f
   for (const n of who.match(/[A-Z]+ F\d+/g)) { if (pre.has(n)) throw new Error('Listed twice: ' + n); if (!courses.some(c => c.no === n)) throw new Error('Not loaded: ' + n); pre.set(n, v); }
 }
 for (const g of [...pre.values()].flat()) if (!g.some(n => NAMES[n.replace('~', '')] || courses.some(c => c.no === n.replace('~', '')))) throw new Error('No title for ' + g);
+const past = new Map(readFileSync(new URL('curve.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => { const [no, g, up, n] = l.split('|'); if (!courses.some(c => c.no === no)) throw new Error('Not loaded: ' + no); if (g && !/^(A|A-|B|B-|C|C-|D)$/.test(g)) throw new Error('Bad grade: ' + l); return [no, { g: g || null, up: up === '' ? null : +up, n: +n }]; }));
 const allCore = new Set(Object.values(PRESET).flatMap(p => p[2].split(',')));
 const out = courses.map(c => {
   const dept = c.no.split(' ')[0], t = tags.get(c.no) || tags.get(c.same) || (allCore.has(c.no) ? { topics: [], skills: [], styles: [] } : null);
   if (!t) throw new Error('No tags for ' + c.no);
   const humanities = (['GS', 'HSS'].includes(dept) || ['BITS F214', 'BITS F226', 'BITS F385'].includes(c.no)) && !notInPool.has(c.no);
-  return { ...c, dept, humanities, institute: required.has(c.no), core: allCore.has(c.no), own: ['CHE F315', 'CE F416'].includes(c.no) || undefined, prereq: pre.get(c.no) ?? pre.get(c.same) ?? null, tags: t };
+  return { ...c, dept, humanities, institute: required.has(c.no), core: allCore.has(c.no), own: ['CHE F315', 'CE F416'].includes(c.no) || undefined, past: past.get(c.no) ?? past.get(c.same), prereq: pre.get(c.no) ?? pre.get(c.same) ?? null, tags: t };
 });
 const db = {
   id: 'pilani-2025-26-2', campus: 'Pilani', semester: 'Second Semester 2025-26', target: 'Second Semester 2026-27',
   source: { title: 'Timetable, Second Semester 2025-26 (3 March 2026)', url: 'https://academic.bits-pilani.ac.in/Downloads/Time-Table/Timetable_03_Mar_2026.pdf' },
   structure: { title: 'Details of Programmes', url: 'https://www.bits-pilani.ac.in/wp-content/uploads/DETAILS_OF_PROGRAMMES.pdf' },
   prereqs: { title: 'Prerequisites list (22 November 2025)', url: 'https://academic.bits-pilani.ac.in/Downloads/Pre-requisite_Website_22-11-2025.pdf' },
+  curve: { title: 'The Curve', url: 'https://curve.thepilani.online' },
   names: NAMES, equal: EQUAL, first: FIRST.split(','),
   branches: Object.fromEntries(Object.entries(PRESET).map(([k, [name, depts, preset, note]]) => [k, { name, depts, preset: preset.split(','), before: ['MATH F211', ...SECOND[k].split(',')], ...(note && { note }) }])),
   courses: out

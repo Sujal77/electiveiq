@@ -1,5 +1,5 @@
 // ElectiveIQ recommendation engine. Pure functions on structured data: no AI, no network, no DOM.
-import { curveScore } from './grading.js';
+import { curveScore, pastScore } from './grading.js';
 import { CAREERS, LEXICON, PRIORITIES, GRADES, TOPICS, SKILLS, STYLES, FACTORS } from './taxonomy.js';
 
 export const MIN_REPORTS = 5; // below this, student reports are shown but never affect a score
@@ -125,12 +125,17 @@ export function scoreCourse(c, p, reports, curves) {
   if (load.value > room + .2) watch.push('Heavier than suits a balanced semester for you');
 
   const g = gradingOf(reports);
-  f.grading = curveScore(curves) ?? (g.usable ? clamp((g.mean - 4) / 6) : null);
+  f.grading = curveScore(curves) ?? pastScore(c.past) ?? (g.usable ? clamp((g.mean - 4) / 6) : null);
 
-  if (f.grading != null) { const g10 = 4 + 6 * f.grading; if (g10 >= 7) why.push({ f: 'grading', t: `An average student got about ${g10 >= 8.5 ? 'an A-' : g10 >= 7.5 ? 'a B' : 'a B-'} here` }); }
+  if (c.past && !curves?.length) { // say what happened, never a promise
+    const { g, up } = c.past, a = x => (x[0] === 'A' ? 'an ' : 'a ') + x;
+    if (f.grading >= .56) why.push({ f: 'grading', t: up != null && up <= 0 ? `The average student got an A last time${c.past.n < 2 ? ', though only one semester is on record' : ''}` : g && up != null && up <= 18 ? `Graded kindly: the average student got ${a(g)}, and an A was only ${up}% above the average` : `Graded kindly: the average student got ${a(g)}` });
+    else if (marks && f.grading < .42) watch.push(up >= 35 ? `Tougher grading: an A was ${up}% above the class average` : `Tougher grading: the average student got ${a(g)}`);
+  }
   const w = (PRIORITIES[p.priority] || PRIORITIES.balanced).w;
   let sum = 0, tot = 0, all = 0;
   for (const k in w) { all += w[k]; if (f[k] != null) { sum += w[k] * f[k]; tot += w[k]; } }
+  if (marks && f.grading == null) { sum += w.grading * .4; tot += w.grading; } // unknown grading is a small risk, never a plus
   if (/ F4\d\d/.test(c.no) && !c.prereq?.length) watch.unshift('A 400-level course, usually taken later. No prerequisite is listed for it');
   why.sort((a, b) => w[b.f] * (f[b.f] || 0) - w[a.f] * (f[a.f] || 0));
   const early = level > 3 ? (marks ? .14 : .06) : level > 2 && marks ? .05 : 0; // higher levels come later, and are a risk when marks matter most

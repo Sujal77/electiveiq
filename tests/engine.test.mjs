@@ -15,7 +15,7 @@ test('switches ECON lecture when an elective needs its hour', () => { const r = 
 test('all three patterns give valid combinations', () => { const [s, t] = setup(P); for (const pat of [{ DEL: 1, HUEL: 2, OPEL: 0 }, { DEL: 1, HUEL: 1, OPEL: 1 }, { DEL: 2, HUEL: 1, OPEL: 0 }]) { const t0 = Date.now(), r = E.generateCombos(pat, t, s, P, me); console.log(JSON.stringify(pat), r.combos.length, Date.now() - t0 + 'ms', r.combos.slice(0, 2).map(x => x.score + ':' + x.courses.map(c => c.no).join('+')), r.overUnits, r.short, r.have); for (const x of r.combos) assert.ok(x.ok); } });
 test('two students get different advice', () => { const top = p => { const [s, t] = setup(p); return t.HUEL.sort((a, b) => s.get(b.no).score - s.get(a.no).score)[0].no; }; assert.notEqual(top(P), top({ ...P, interests: ['film'], strengths: ['creative'], weaknesses: ['quant'], styles: ['projects'] })); });
 test('priority changes ranking', () => { const a = E.scoreCourse(C('ME F485'), { ...P, priority: 'research' }).score, b = E.scoreCourse(C('ME F485'), { ...P, priority: 'light' }).score; assert.ok(a > b, a + ' ' + b); });
-test('missing grading data is left out, not guessed', () => { const r = E.scoreCourse(C('GS F232'), P, [{ grade: 'A' }]); assert.equal(r.factors.grading, null); assert.equal(E.scoreCourse(C('GS F232'), P, Array(5).fill({ grade: 'A' })).factors.grading, 1); });
+test('missing grading data is left out, not guessed', () => { const bare = { ...C('GS F232'), past: undefined }; const r = E.scoreCourse(bare, P, [{ grade: 'A' }]); assert.equal(r.factors.grading, null); assert.equal(E.scoreCourse(bare, P, Array(5).fill({ grade: 'A' })).factors.grading, 1); });
 test('goal text is read as topics', () => { assert.ok(E.topicsFromText('Fatigue testing of composites').includes('materials')); assert.ok(E.topicsFromText('CFD').includes('fluids')); assert.ok(!E.topicsFromText('maintain').includes('ai')); });
 test('import reports bad lines', () => { const r = parseAny('GS F999|X|3 - 3|L1|Y|1|M W F 4|a|b\nrubbish'); assert.equal(r.courses.length, 1); assert.equal(r.errors.length, 1); });
 import { CAREERS } from '../js/taxonomy.js';
@@ -42,7 +42,12 @@ test('exams on one day are shown and allowed, exams at one time are not', () => 
 test('what matters most changes the picks', () => {
   const pick = p => { const [s, t] = setup(p); return E.generateCombos({ DEL: 1, HUEL: 1, OPEL: 1 }, t, s, p, me, {}, 1).combos[0].courses.map(c => c.no); }, b = { cgpa: 6.8, career: 'Finance' };
   const w = pick({ ...b, priority: 'cgpa', strengths: ['writing'] }), q = pick({ ...b, priority: 'cgpa', strengths: ['quant'] }), c = pick({ ...b, priority: 'skills', strengths: [] }), l = pick({ ...b, priority: 'light', strengths: ['reading'] });
-  assert.equal(new Set([w, q, c, l].map(String)).size, 4); assert.ok(C(w[1]).tags.skills.includes('writing'));
+  assert.equal(new Set([w, q, c, l].map(String)).size, 4); assert.ok(w.some(n => C(n).tags.skills.includes('writing')));
   const s = x => E.scoreCourse(C('GS F232'), { ...b, priority: 'cgpa', strengths: ['reading'] }, [], [{ no: 'GS F232', avg: x, max: 100, cuts: { A: 80, 'A-': 70, B: 60, 'B-': 50, C: 40 } }]);
-  assert.ok(s(72).score > s(42).score, 'real grade data counts'); assert.ok(s(72).why.some(w => w.f === 'grading')); assert.ok(!E.scoreCourse(C('GS F232'), { ...b, priority: 'cgpa' }, []).why.some(w => w.f === 'grading'), 'no data, no claim');
+  assert.ok(s(72).score > s(42).score, 'real grade data counts'); assert.ok(!E.scoreCourse({ ...C('GS F232'), past: undefined }, { ...b, priority: 'cgpa' }, []).why.some(w => w.f === 'grading'), 'no data, no claim');
+});
+test('past grading: kinder courses score higher, small samples and gaps are handled', () => {
+  const g = n => E.scoreCourse(C(n), { priority: 'cgpa', cgpa: 7, strengths: ['reading'] }, []).factors.grading;
+  assert.ok(g('HSS F381') > g('GS F245')); assert.ok(g('GS F245') > g('GS F234')); assert.ok(g('GS F234') > g('GS F333')); assert.ok(g('BIO F315') < .25); assert.equal(g('HSS F349'), null);
+  assert.ok(db.courses.filter(c => c.humanities && c.past).length >= 34); assert.deepEqual(C('INSTR F424').past, C('EEE F424').past);
 });

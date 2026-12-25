@@ -5,7 +5,7 @@ export const PRIORITIES = {
   balanced: { name:'Balanced semester', w:{ interest:20, strength:16, style:8, workload:18, research:6, career:24, grading:8 } },
   cgpa:     { name:'CGPA improvement',  w:{ interest:10, strength:36, style:10, workload:24, research:0, career:8, grading:40 } },
   research: { name:'Research or SOP',   w:{ interest:14, strength:14, style:6,  workload:8,  research:50, career:4, grading:4 } },
-  light:    { name:'Low workload',      w:{ interest:10, strength:18, style:8, workload:46, research:0, career:8, grading:14 } },
+  light:    { name:'Low workload',      w:{ interest:10, strength:18, style:8, workload:42, research:0, career:8, grading:28 } },
   skills:   { name:'Skill development', w:{ interest:18, strength:8,  style:8,  workload:8,  research:8, career:46, grading:4 } }
 };
 // What the form asks. Career comes first for some students, marks for others.
