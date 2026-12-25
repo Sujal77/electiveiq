@@ -188,7 +188,7 @@ function table(A, B, b) {
   const head = win ? `${win < 0 ? 'Yours' : b} is the better match overall` : 'They are about equal overall', part = [down && `yours is better on ${down}`, up && `${b} on ${up}`].filter(Boolean).join(' and ');
   return `<div class="ctop"><h3>Yours<small>${h(names(A))}</small></h3><h3>${b}<small>${h(names(B))}</small></h3>${side(A, 'a')}${side(B, 'b')}</div>
 <p class="verdict" aria-live="polite"><b>${head}.</b> ${part ? `Of the five below, ${part}.` : 'The five below come out level.'} Overall counts what you said matters most more heavily.</p>
-<div class="crow">${l.map(([q, sub, x, y, w, say]) => `<section><h3>${q}</h3><small>${sub}</small><div class="cpair"><div class="${w < 0 ? 'win' : ''}">${x}${w < 0 ? '<em>Better</em>' : ''}</div><div class="${w > 0 ? 'win' : ''}">${y}${w > 0 ? '<em>Better</em>' : ''}</div></div><p>${say}</p></section>`).join('')}</div>`;
+<div class="crow">${l.map(([q, sub, x, y, w, say]) => `<section><div class="cq"><h3>${q}</h3><small>${sub}</small></div><div class="cv ${w < 0 ? 'win' : w > 0 ? 'dim' : ''}">${x}${w < 0 ? '<em>Better</em>' : ''}</div><div class="cv r ${w > 0 ? 'win' : w < 0 ? 'dim' : ''}">${y}${w > 0 ? '<em>Better</em>' : ''}</div><p>${say}</p></section>`).join('')}</div>`;
 }
 /** Which option is on screen, a way to step through all of them, and the full list when asked for. */
 function chooser() {
