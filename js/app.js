@@ -7,7 +7,7 @@ import { curve, calc, gradeBlock, gradeForm } from './grading-view.js';
 
 const $ = s => document.querySelector(s), h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const view = $('#view'), sheet = $('#sheet'), T = ['DEL', 'HUEL', 'OPEL'], KEY = 'electiveiq.v2';
-const FRESH = { code: '', cgpa: '', career: '', goal: 'balanced', sem: '2-2', did: null, added: [], taken: [], proj: 'maybe', slots: null, mix: null, want: '', avoid: '', strong: '', plan: '', field: '', good: [], done: false, base: null, book: [], imported: null };
+const FRESH = { code: '', cgpa: '', career: '', goal: 'balanced', sem: '2-2', did: null, added: [], taken: [], proj: 'maybe', topicBy: 'find', topic: '', topicDept: '', topicProf: '', explore: '', pin: '', slots: null, mix: null, want: '', avoid: '', strong: '', plan: '', field: '', good: [], done: false, base: null, book: [], imported: null };
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 let S = { ...FRESH, ...read() }, all, odd, db, book = [], M, openNo;
 const UI = { turned: {}, rival: null, face: 0, drop: false, adding: false, aq: '', amsg: '', allMix: false, more: false, moref: false, edit: false, q: '', n: 5 };
@@ -26,25 +26,27 @@ function model() {
   const dual = /^(20\d\d)?B[1-5]A[1-9A-B]/i.test(S.code.replace(/[^0-9A-Za-z]/g, '')), code = E.branchOf(S.code, db), b = db.branches[code], courses = db.courses;
   const map = new Map(courses.map(c => [c.no, c])), put = n => { if (!map.has(n) && all.first.includes(n)) map.set(n, bare(n)); return map.get(n); };
   const cdc = b ? (S.base || b.preset).map(n => map.get(n)).filter(Boolean) : [], added = b ? S.added.map(put).filter(c => c && !cdc.includes(c)) : [], base = [...cdc, ...added];
-  const p = { cgpa: S.cgpa, year: +S.sem[0], career: marks() ? '' : S.career, priority: S.goal, strengths: marks() ? S.good : said().good, want: (S.want + S.avoid).trim() ? said() : null, study: S.plan && S.field.trim() ? { plan: S.plan, field: S.field } : null }, inBase = new Set(base.map(c => c.no));
+  const p = { cgpa: S.cgpa, year: +S.sem[0], career: marks() ? '' : S.career, priority: S.goal, strengths: marks() ? S.good : said().good, want: (S.want + S.avoid).trim() ? said() : null, study: S.plan && S.field.trim() ? { plan: S.plan, field: S.field } : null, explore: S.topicBy === 'find' ? S.explore : '', topic: hasTopic() ? { title: S.topic, dept: S.topicDept, prof: S.topicProf } : null }, inBase = new Set(base.map(c => c.no));
   const curves = no => [...book.filter(r => r.no === no), ...S.book.map((r, i) => ({ ...r, mine: i })).filter(r => r.no === no)];
   const scored = new Map(courses.map(c => [c.no, E.scoreCourse(c, p, [], curves(c.no))]));
   const now = base.map(c => c.no), pre = c => E.prereqStatus(c, code, db, now);
   const type = c => c.project ? c.type : (inBase.has(c.no) ? null : E.electiveType(c, code, db)), by = { DEL: [], HUEL: [], OPEL: [] };
   for (const c of courses) { const t = type(c); if (t && !S.taken.includes(c.no) && pre(c).state !== 'missing' && E.fits(base, c).ok) by[t].push(c); }
   for (const t of T) by[t].sort((x, y) => scored.get(y.no).score - scored.get(x.no).score);
-  const proj = canProject() && b ? E.projectsFor(code, db, p) : []; for (const x of proj) { map.set(x.c.no, x.c); scored.set(x.c.no, x.s); }
+  const proj = canProject() && b ? E.projectsFor(code, db, p) : [], best = proj.slice(0, 3), pin = proj.findIndex(x => x.c.no === S.pin); if (pin > 0) proj.unshift(...proj.splice(pin, 1)); for (const x of proj) { map.set(x.c.no, x.c); scored.set(x.c.no, x.s); }
   const repeats = b ? added.filter(c => b.before.includes(c.no) || all.first.includes(c.no)) : [], untimed = b ? b.untimed.filter(n => !S.base?.length || b.untimed.includes(n)) : [];
-  M = { proj: proj.map(x => x.c), code, b, map, base, cdc, added, repeats, untimed, p, curves, scored, type, by, pre, dual, plan: b && !dual && E.creditPlan(b, db, S.sem, did()), cap: E.LIMIT - untimed.reduce((n, x) => n + all.units[x], 0) };
+  M = { best, proj: proj.map(x => x.c), code, b, map, base, cdc, added, repeats, untimed, p, curves, scored, type, by, pre, dual, plan: b && !dual && E.creditPlan(b, db, S.sem, did()), cap: E.LIMIT - untimed.reduce((n, x) => n + all.units[x], 0) };
 }
 /** Projects start in 2-2. */
+/** The student has already decided what their project is about. */
+const hasTopic = () => S.topicBy === 'own' && S.proj !== 'no' && !!S.topic.trim();
 const canProject = () => S.sem !== '2-1';
 const mixes = () => M.mixes ||= E.mixes({ by: M.by, scored: M.scored, p: M.p, base: M.base, projects: M.proj, project: canProject() ? S.proj : 'no', plan: M.plan, cap: M.cap });
 const names = m => T.map(t => [t, m.slots.filter(x => x.t === t && !byNo(x.no).project).length]).filter(x => x[1]).map(([t, n]) => `${n} ${t}${n > 1 ? 's' : ''}`).concat(m.project ? [m.slots.find(x => byNo(x.no).project).t === 'DEL' ? 'a DEL project' : 'an OPEL project'] : []).join(' + ').replace(/^a/, 'A');
 /** The student's courses for this semester. Starts as the best mix without a project, unless they asked for one. */
 function picks() {
   const ok = S.slots?.length && S.slots.every(({ t, no }) => { const c = byNo(no); return c && (c.project ? c.type === t && S.proj !== 'no' : M.by[t].includes(c)); }) && E.solve([...M.base, ...S.slots.map(x => byNo(x.no))]).ok;
-  if (!ok) { const l = mixes(), top = l.find(m => !m.project) || l[0]; S.slots = top ? top.slots : []; S.mix = top?.key || null; UI.drop = true; }
+  if (!ok) { const l = mixes(), top = (hasTopic() ? l.find(m => m.project) : l.find(m => !m.project)) || l[0]; S.slots = top ? top.slots : []; S.mix = top?.key || null; UI.drop = true; }
   return S.slots.map(({ t, no }, i) => { const rest = S.slots.filter((_, k) => k !== i).map(x => byNo(x.no)); return { t, i, c: byNo(no), list: M.by[t].filter(c => !rest.includes(c) && E.fits([...M.base, ...rest], c).ok) }; });
 }
 /** The chosen courses as a mix, so swapping one course updates the comparison. */
@@ -133,7 +135,21 @@ function studyBlock() {
 }
 const PROJECT = [['yes', 'Yes'], ['no', 'No'], ['maybe', 'Show me both']];
 const semBlock = () => `<div class="stackv" role="group" aria-labelledby="sm"><span class="lab" id="sm">Which semester are you planning?</span><div class="chips">${E.SEMS.map(x => chip('sem', x, x, S.sem === x)).join('')}</div></div>`;
-const projectBlock = () => `<div class="stackv" role="group" aria-labelledby="pj"><span class="lab" id="pj">Taking a project (SOP)?</span>${canProject() ? `<div class="chips">${PROJECT.map(([k, t]) => chip('proj', k, t, S.proj === k)).join('')}</div><small>3 credits with a professor. No midsem or compre. One a semester.</small>` : '<small>Projects start from 2-2, so there are none this semester.</small>'}</div>`;
+/** What we make of the topic or the interest, redrawn while they type. */
+function topicNote() {
+  if (!M.b || !M.proj.length) return '';
+  const type = c => (c.type === 'DEL' ? 'a DEL' : 'an OPEL');
+  if (S.topicBy === 'own') {
+    if (!hasTopic()) return '';
+    const c = M.proj[0], a = c.project;
+    return `<small>${h(id(c))}, which counts as ${type(c)}.${a.area ? ` Closest listed area: ${h(a.area)}.` : ''}${!a.named && a.profs.length ? ` Professors in it: ${h(a.profs.join(', '))}.` : ''}</small>`;
+  }
+  const lost = S.explore.trim().length > 2 && !(M.best[0].wish > .15);
+  return `${lost ? '<small>No listed area matches that. Try another word, or choose “I have a topic” to use your own.</small>' : ''}<small class="grp">${S.explore.trim() && !lost ? 'Closest projects' : 'Best for you so far'}</small>${M.best.map(({ c }) => `<button type="button" class="hit PROJ" data-a="pin" data-v="${h(c.no)}" aria-pressed="${c === M.proj[0]}"><b>${h(c.title)}</b><small>${h(id(c))}, counts as ${type(c)}</small></button>`).join('')}`;
+}
+const deptPick = () => { const at = hasTopic() && M.b ? M.proj[0]?.dept : M.b && E.projectHome(M.b); return Object.entries(db.projects.depts).map(([k, d]) => `<option value="${k}" ${k === (S.topicDept || at) ? 'selected' : ''}>${h(d.name)}</option>`).join(''); };
+const projectBlock = () => `<div class="stackv" role="group" aria-labelledby="pj"><span class="lab" id="pj">Taking a project (SOP)?</span>${canProject() ? `<div class="chips">${PROJECT.map(([k, t]) => chip('proj', k, t, S.proj === k)).join('')}</div><small>3 credits with a professor. No midsem or compre. One a semester.</small>${S.proj === 'no' ? '' : `<div class="chips">${chip('topicBy', 'find', 'Find one for me', S.topicBy === 'find')}${chip('topicBy', 'own', 'I have a topic', S.topicBy === 'own')}</div>
+<div class="blanks">${S.topicBy === 'own' ? blank('topic', 'My topic is', 'fatigue of 3D-printed parts') + `<label class="blank"><span>Department</span><select id="f-topicDept" data-f="topicDept">${deptPick()}</select></label>` + blank('topicProf', 'Professor', 'if you know who') : blank('explore', 'Interested in', 'drones, batteries')}</div><div id="topic" class="stackv" aria-live="polite">${topicNote()}</div>`}` : '<small>Projects start from 2-2, so there are none this semester.</small>'}</div>`;
 /* ---------- comparing mixes ---------- */
 const PULL = { fit: 'Suits you', load: 'Lighter', exams: 'Exam gaps', grading: 'Grading', degree: 'Degree progress' };
 /** The average grade of the average student across a mix, as a letter. */
@@ -184,7 +200,7 @@ const V = {
     };
     const card = ({ t, c, list, i }) => {
       const s = M.scored.get(c.no), at = list.indexOf(c) + 1;
-      if (c.project) return `<article class="pick PROJ${drop}" style="--i:${i}"><b>Project, counts as ${t === 'DEL' ? 'a DEL' : 'an OPEL'}</b><h2>${h(c.title)}</h2><p>${h(id(c))}, with a ${h(db.projects.depts[c.dept].name)} professor. ${h(s.why.find(w => ['career', 'study', 'want', 'strength'].includes(w.f))?.t || (t === 'DEL' ? 'In your own department' : 'Outside your department'))}.</p><p class="pre">3 credits. No midsem or compre. ${h(hoursOf(c)[0].toUpperCase() + hoursOf(c).slice(1))} hours a week.<br>The professor must agree first.${['ms', 'phd'].includes(S.plan) ? `<br>Research work like this also helps ${PLAN_AS[S.plan]} application.` : ''}</p><div class="row"><button data-a="open" data-v="${h(c.no)}">Get this project</button><button data-a="pnext" data-v="${i}">Another area</button></div></article>`;
+      if (c.project) return `<article class="pick PROJ${drop}" style="--i:${i}"><b>Project, counts as ${t === 'DEL' ? 'a DEL' : 'an OPEL'}</b><h2>${h(c.title)}</h2><p>${h(id(c))}, with ${c.project.named ? 'Prof. ' + h(c.project.profs[0]) : `a ${h(db.projects.depts[c.dept].name)} professor`}. ${c.project.chosen ? 'Your own topic' : h(s.why.find(w => ['explore', 'career', 'study', 'want', 'strength'].includes(w.f))?.t || (t === 'DEL' ? 'In your own department' : 'Outside your department'))}.</p><p class="pre">3 credits. No midsem or compre. ${hoursOf(c) ? h(hoursOf(c)[0].toUpperCase() + hoursOf(c).slice(1)) + ' hours a week.' : ''}<br>The professor must agree first.${['ms', 'phd'].includes(S.plan) ? `<br>Research work like this also helps ${PLAN_AS[S.plan]} application.` : ''}</p><div class="row"><button data-a="open" data-v="${h(c.no)}">Get this project</button>${c.project.chosen ? '<button data-a="again">Change topic</button>' : `<button data-a="pnext" data-v="${i}">Another area</button>`}</div></article>`;
       return `<article class="pick ${t}${drop}" style="--i:${i}"><b>${t}</b><h2>${h(c.title)}</h2><p>${h(c.no)}. ${h(s.why[0]?.t || (list.length < 2 ? `The only ${t} that fits with the rest` : marks() && c.past?.g ? `The average student got ${/^A/.test(c.past.g) ? 'an' : 'a'} ${c.past.g}` : 'Fits your timetable'))}.</p><p class="pre">${c.U} units<br>${h(preLine(c))}<br>${runs(c)}${dayLines(c).map(l => '<br>' + h(l)).join('')}</p><div class="row"><button data-a="open" data-v="${h(c.no)}">Details</button>${list.length < 2 ? '' : UI.turned[i] ? `<span class="pg"><button data-a="turn" data-t="${i}" data-v="-1" aria-label="Previous ${t}" ${at < 2 ? 'disabled' : ''}>‹</button>${at} of ${list.length}<button data-a="turn" data-t="${i}" data-v="1" aria-label="Next ${t}" ${at >= list.length ? 'disabled' : ''}>›</button></span>` : `<button data-a="turn" data-t="${i}" data-v="1">Show another</button>`}${UI.turned[i] ? whyFew(t, list) : ''}</div></article>`;
     };
     const you = [h(M.code) + ' in ' + S.sem, 'CGPA ' + h(S.cgpa), h(marks() ? GOALS.find(g => g[0] === S.goal)[1] : E.careerTopics(S.career).names[0] || S.career), ...(S.plan ? ['then ' + h(E.studyAs(S.plan, S.field))] : []), ...(S.want.trim() ? ['learn ' + h(S.want.trim())] : []), ...(S.avoid.trim() ? ['avoid ' + h(S.avoid.trim())] : [])].join(', ');
@@ -215,10 +231,10 @@ function openProject(c) {
   const d = db.projects.depts[c.dept], a = c.project, s = M.scored.get(c.no), L = (u, t) => `<a href="${h(u)}" target="_blank" rel="noopener">${t}</a>`;
   sheet.innerHTML = `<div class="sheet"><button class="x" data-a="close" aria-label="Close">×</button><div class="stackv"><p><span class="ty ${c.type}">${c.type}</span> ${h(id(c))}, 3 units</p><h1>${h(c.title)}</h1><p>A study project with a ${h(d.name)} professor, in place of a class. No midsem or compre. You are judged on your work, reports and presentations.</p></div>
 ${s.why.filter(w => w.f !== 'workload').length ? `<section><h2>Why it suits you</h2><ul class="why">${s.why.filter(w => w.f !== 'workload').map(w => `<li>${h(w.t)}</li>`).join('')}</ul></section>` : ''}
-<section><h2>Who to ask</h2>${a.profs.length ? `<p>These professors list work in this area:</p><ul class="why">${a.profs.map(n => `<li>Prof. ${h(n)}</li>`).join('')}</ul><p>From the ${L(db.projects.faculty, 'department’s list')}. Newer professors may be missing.</p>` : `<p>The ${L(d.url, h(d.name) + ' department')} works in this area. Its faculty pages show who does what.</p>`}</section>
+<section><h2>Who to ask</h2>${a.named ? `<p>Prof. ${h(a.profs[0])}, as you entered. Ask whether they are taking students and whether the topic suits them.</p>` : a.profs.length ? `<p>These professors list work in ${a.chosen ? h(a.area.toLowerCase().includes('(') ? a.area : E.low(a.area)) + ', the closest area to your topic' : 'this area'}:</p><ul class="why">${a.profs.map(n => `<li>Prof. ${h(n)}</li>`).join('')}</ul><p>From the ${L(db.projects.faculty, 'department’s list')}. Newer professors may be missing.</p>` : `<p>${a.chosen ? `Look for a professor close to your topic in the ${d.url ? L(d.url, h(d.name) + ' department') : h(d.name) + ' department'}.` : `The ${L(d.url, h(d.name) + ' department')} works in this area.`} Its faculty pages show who does what.</p>`}</section>
 <section><h2>What to write</h2><pre class="mail" id="mail">${h(mail(c, a.profs[0]))}</pre><div><button class="pri" data-a="mail" data-v="${h(c.no)}">Copy email</button></div><p>Fill in the brackets. Professors reply more often to someone who has read their work.</p></section>
 <section><h2>How to get it</h2><ul class="why"><li>Email two or three professors now. Places fill first come, first served in many departments.</li><li>Once one agrees, apply for ${h(id(c))} on the ERP.</li><li>Also register for it as a course, or it will not count.</li></ul></section>
-<section><h2>Before you decide</h2><ul class="why"><li>Expect ${h(d.hours)} hours a week, by the student guide.</li><li>It is not an automatic A. Your professor grades your work.</li><li>One project a semester until final year, and only one study project in your degree.</li><li>Projects run in both semesters, so you can also do one in ${nextSem(1)}.</li><li>Up to 3 projects count as DELs, and 5 in all.</li></ul><p>Sources: ${L(db.projects.rules, 'ARCD questions')} and the ${L(db.projects.guide, 'Students’ Academic Cell guide, 2023')}.</p></section></div>`;
+<section><h2>Before you decide</h2><ul class="why">${a.chosen ? '<li>Agree the exact topic with your professor. They may narrow it or change it.</li>' : ''}${d.hours ? `<li>Expect ${h(d.hours)} hours a week, by the student guide.</li>` : ''}<li>It is not an automatic A. Your professor grades your work.</li><li>One project a semester until final year, and only one study project in your degree.</li><li>Projects run in both semesters, so you can also do one in ${nextSem(1)}.</li><li>Up to 3 projects count as DELs, and 5 in all.</li></ul><p>Sources: ${L(db.projects.rules, 'ARCD questions')} and the ${L(db.projects.guide, 'Students’ Academic Cell guide, 2023')}.</p></section></div>`;
   if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;
 }
 function openCourse(no) {
@@ -271,6 +287,7 @@ const A = {
   adding: () => { UI.adding = true; UI.amsg = ''; put('#cdc', cdcBox()); $('#f-add').focus(); }, add: addCourse, unadd: v => redo(() => { S.added = S.added.filter(x => x !== v); reset(); }),
   did: (v, el) => redo(() => { const k = el.dataset.k, d = did(); S.did = { ...d, [k]: Math.max(0, d[k] + +v) }; reset(); }),
   tookit: v => { sheet.close(); redo(() => { S.taken = [...S.taken, v]; reset(); }); toast('Hidden from your picks'); }, untake: () => redo(() => { S.taken = []; reset(); }),
+  topicBy: v => redo(() => { S.topicBy = v; S.pin = ''; reset(); }), pin: v => redo(() => { S.pin = v; reset(); }),
   proj: v => redo(() => { S.proj = v; reset(); }),
   rival: v => { stopFace(); UI.rival = v; put('#arena', arena()); }, allmix: () => { UI.allMix = true; put('#arena', arena()); },
   usemix: v => { const m = mixes().find(x => x.key === v), was = mine().key; if (m) { redo(() => { S.slots = m.slots; S.mix = m.key; UI.rival = was; UI.turned = {}; UI.drop = true; }); $('.picks').scrollIntoView({ block: 'center', behavior: 'smooth' }); } },
@@ -296,8 +313,10 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-a]')
 document.addEventListener('input', e => {
   if (!db) return;
   const el = e.target, d = el.dataset;
-  if (d.f) { S[d.f] = el.value; const words = ['want', 'avoid', 'strong'].includes(d.f); if (words && d.f !== 'strong') S.goal = E.readBlanks(d.f === 'want' ? S.want : '', d.f === 'avoid' ? S.avoid : '').goal || S.goal; if (d.f === 'code') { S.base = null; S.added = []; UI.edit = false; UI.adding = false; UI.amsg = ''; } S.slots = null; model(); save(); 
-    if (d.f === 'code') { put('#cdc', cdcBox()); put('#credits', creditBox()); put('#fit', fitBlock()); put('#study', studyBlock()); }
+  if (d.f) { S[d.f] = el.value; const words = ['want', 'avoid', 'strong'].includes(d.f); if (d.f === 'explore') S.pin = ''; if (words && d.f !== 'strong') S.goal = E.readBlanks(d.f === 'want' ? S.want : '', d.f === 'avoid' ? S.avoid : '').goal || S.goal; if (d.f === 'code') { S.base = null; S.added = []; UI.edit = false; UI.adding = false; UI.amsg = ''; } S.slots = null; model(); save(); 
+    if (d.f === 'code') { put('#project', projectBlock()); put('#cdc', cdcBox()); put('#credits', creditBox()); put('#fit', fitBlock()); put('#study', studyBlock()); }
+    if (d.f === 'topic') put('#f-topicDept', deptPick());
+    if (['topic', 'topicDept', 'topicProf', 'explore'].includes(d.f)) put('#topic', topicNote());
     if (words) { put('#goals', goalChips()); put('#want', wantNote()); put('#fit', fitBlock()); }
     if (d.f === 'career' || d.f === 'field') for (const b of document.querySelectorAll(`[data-a=${d.f}]`)) b.setAttribute('aria-pressed', b.dataset.v === el.value.trim());
   }
@@ -309,7 +328,7 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   if (!db) return;
   if (e.target.id === 'home') {
-    const g = +S.cgpa, m = !M.b ? 'Enter your branch code, such as A4 or A7.' : !(g > 0 && g <= 10) ? 'Enter your CGPA, up to 10.' : marks() && !S.good.length ? 'Pick at least one thing you score well in.' : !marks() && !E.careerTopics(S.career).main.length ? 'Pick a career path, or name a field such as finance or robotics.' : S.plan && !E.studyTopics(S.plan, S.field).main.length ? 'Pick the field you want to study further, or type a subject such as robotics.' : '';
+    const g = +S.cgpa, m = !M.b ? 'Enter your branch code, such as A4 or A7.' : !(g > 0 && g <= 10) ? 'Enter your CGPA, up to 10.' : marks() && !S.good.length ? 'Pick at least one thing you score well in.' : !marks() && !E.careerTopics(S.career).main.length ? 'Pick a career path, or name a field such as finance or robotics.' : S.plan && !E.studyTopics(S.plan, S.field).main.length ? 'Pick the field you want to study further, or type a subject such as robotics.' : canProject() && S.proj !== 'no' && S.topicBy === 'own' && !S.topic.trim() ? 'Type your project topic, or choose “Find one for me”.' : '';
     if (m) { $('#msg').innerHTML = `<p class="note no">${m}</p>`; return; }
     UI.turned = {}; UI.rival = null; redo(() => { S.done = true; S.slots = null; }); scrollTo(0, 0);
   }

@@ -75,3 +75,5 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(600px,
 @media(max-width:560px){.versus{--k:13px}.step button{width:34px}.arena{grid-template-columns:76px minmax(0,1fr) 76px;gap:10px 16px}.side b{font-size:14px}.step{padding:12px 4px}.step div{gap:2px}.blk b{font-size:13px}.blk small{font-size:11px}}
 #credits:empty{display:none}.arena .side small{font-size:13px}
 .blk.slim small{display:none}
+.ask .blank select{flex:1;min-height:48px;padding:0 34px 0 4px;border:0;border-bottom:2px solid var(--mute);border-radius:0;background-color:transparent}
+.hit[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--mute)}.hit.PROJ::before{opacity:.25}.hit.PROJ[aria-pressed=true]::before{opacity:1}#topic{gap:8px}#topic:empty{display:none}

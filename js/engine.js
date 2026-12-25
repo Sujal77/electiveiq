@@ -1,6 +1,6 @@
 // ElectiveIQ recommendation engine. Pure functions on structured data: no AI, no network, no DOM.
 import { curveScore, pastScore } from './grading.js';
-import { CAREERS, FIELDS, MBA_FIELDS, PLAN_AS, WANTS, USES, LEXICON, PRIORITIES, GRADES, TOPICS, SKILLS, STYLES, FACTORS } from './taxonomy.js';
+import { CAREERS, FIELDS, MBA_FIELDS, PLAN_AS, WANTS, USES, AREA_WORDS, LEXICON, PRIORITIES, GRADES, TOPICS, SKILLS, STYLES, FACTORS } from './taxonomy.js';
 
 export const MIN_REPORTS = 5; // below this, student reports are shown but never affect a score
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -202,16 +202,37 @@ export function scoreCourse(c, p, reports, curves) {
 
 /* ---------- projects with a professor ---------- */
 const HOME = { MF: 'ME', INSTR: 'EEE', ECE: 'EEE' };
-/** Study projects as course-like objects, best first. In the student's own department they count as a DEL, elsewhere as an OPEL. */
+const STOP = new Set(['and', 'the', 'for', 'with', 'using', 'based', 'study', 'project', 'design', 'analysis', 'system', 'systems', 'engineering', 'development', 'about', 'something', 'related']);
+const stems = t => String(t || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.slice(0, 5));
+/** How close a project area is to what a student typed, 0 to 1: words shared with its title, then shared topics. */
+export function areaMatch(text, area) {
+  const one = String(text || '').replace(/ies\b/gi, 'y').replace(/([^s])s\b/gi, '$1'), said = stems(one), title = stems(`${area.title} ${AREA_WORDS[area.id] || ''}`), t = careerTopics(`${text}, ${one}`), words = said.length ? said.filter(w => title.includes(w)).length / Math.min(said.length, 3) : 0;
+  const topics = t.main.length ? overlap(t.main, area.topics) - .08 : 0;
+  return clamp(.65 * clamp(words) + .45 * clamp(topics));
+}
+/** Home department for projects: branches without project areas of their own use the closest one. */
+export const projectHome = b => HOME[b.depts[0]] || b.depts[0];
+/** The department a student's own topic most likely belongs to. Their own wins a close call. */
+export function topicDept(text, code, db) {
+  const home = projectHome(db.branches[code]), best = db.projects.areas.map(a => [areaMatch(text, a) + (a.dept === home ? .1 : 0), a.dept]).sort((x, y) => y[0] - x[0])[0];
+  return best?.[0] > .25 ? best[1] : home;
+}
+/** Study projects as course-like objects, best first. In the student's own department they count as a DEL, elsewhere as an OPEL.
+ *  p.explore: what they want a project in. p.topic: {title, dept, prof} when they have already decided, which is then the only project. */
 export function projectsFor(code, db, p) {
   const b = db.branches[code]; if (!b || !db.projects) return [];
-  const home = HOME[b.depts[0]] || b.depts[0], marks = ['cgpa', 'light'].includes(p.priority);
+  const home = projectHome(b), marks = ['cgpa', 'light'].includes(p.priority);
+  const make = a => { const own = a.dept === home; return { no: `${own ? b.depts[0] : a.dept} F266:${a.id}`, title: a.title, U: 3, L: 0, dept: a.dept, sections: [], midsem: '', compre: '', prereq: [], tags: { topics: a.topics, skills: a.skills, styles: ['projects', 'writing'] }, project: a, type: own ? 'DEL' : 'OPEL' }; };
+  if (p.topic?.title) {
+    const title = p.topic.title.trim().replace(/^./, x => x.toUpperCase()), dept = p.topic.dept || topicDept(title, code, db), near = db.projects.areas.filter(a => a.dept === dept).map(a => [areaMatch(title, a), a]).sort((x, y) => y[0] - x[0])[0], close = near?.[0] > .25 ? near[1] : null;
+    const c = make({ dept, id: 'own', title, chosen: true, area: close?.title, topics: careerTopics(title).main.slice(0, 3).concat(close?.topics || []).filter((x, i, a) => a.indexOf(x) === i).slice(0, 4), skills: close?.skills || ['analysis'], profs: p.topic.prof?.trim() ? [p.topic.prof.trim().replace(/^(prof|dr)\.?\s+/i, '')] : close?.profs || [], named: !!p.topic.prof?.trim() });
+    const s = scoreCourse(c, p, [], []); return [{ c, s: { ...s, score: Math.max(s.score, 85) }, rank: 1 }]; // they have chosen it, so it suits them
+  }
   return db.projects.areas.map(a => {
-    const own = a.dept === home, d = db.projects.depts[a.dept];
-    const c = { no: `${own ? b.depts[0] : a.dept} F266:${a.id}`, title: a.title, U: 3, L: 0, dept: a.dept, sections: [], midsem: '', compre: '', prereq: [], tags: { topics: a.topics, skills: a.skills, styles: ['projects', 'writing'] }, project: a, type: own ? 'DEL' : 'OPEL' };
-    const s = scoreCourse(c, p, [], []), hours = Math.max(...(d.hours.match(/\d+/g) || [6]).map(Number));
+    const c = make(a), s = scoreCourse(c, p, [], []), hours = Math.max(...(db.projects.depts[a.dept].hours.match(/\d+/g) || [6]).map(Number)), wish = p.explore ? areaMatch(p.explore, a) : 0;
     const match = (marks ? s.factors.strength ?? .5 : Math.max(s.factors.career ?? .1, s.factors.study ?? 0)) + ((s.factors.want ?? .3) - .3) * .5;
-    return { c, s, rank: match + (own ? .12 : 0) - Math.max(0, hours - 6) * (marks ? .03 : .01) };
+    if (wish > .15) { s.why.unshift({ f: 'explore', t: `Close to what you want to explore: ${p.explore.trim()}` }); s.score = Math.round(Math.max(s.score, 60 + 35 * wish)); }
+    return { c, s, wish, rank: (match + (c.type === 'DEL' ? .12 : 0) - Math.max(0, hours - 6) * (marks ? .03 : .01)) * (p.explore ? .2 : 1) + 4 * wish }; // what they ask for comes before the career guess
   }).sort((x, y) => y.rank - x.rank);
 }
 

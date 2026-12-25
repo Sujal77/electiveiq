@@ -31,6 +31,7 @@ Live: https://sujal77.github.io/electiveiq/
 - Slots, faculty and exams: official Pilani timetable, Second Semester 2025-26 (3 March 2026). CDC lists: Details of Programmes.
 - Prerequisites: official list of 22 November 2025. An elective is left out when it needs a course beyond first year and the branch's 2-1 CDCs. A course studied in 2-2 does not count, unless the list allows it alongside. Courses with no entry in the list say so.
 - Two exams at the same time rule an elective out. Two on the same day do not: the site shows them, and they lower a pick only if it is a weak match for the career.
+- A student can type their own project topic, or say what interests them and get the closest listed areas. The matching is by words (`areaMatch`).
 - Projects (F266): own department counts as a DEL, any other as an OPEL. Areas are from the Students' Academic Cell guide (Nov 2023); professors are loaded for Mechanical only.
 - Even or odd: compared from Second Semester 2025-26 and First Semester 2026-27 (17 August 2026).
 - Mixes: `mixes()` in `js/engine.js` fills every count of DEL, HUEL, OPEL and project under 25 units, then scores fit, load, exam days, past grading and degree progress. The weights are ours.

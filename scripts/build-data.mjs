@@ -60,6 +60,8 @@ for (const l of readFileSync(new URL('projects.txt', here), 'utf8').split('\n').
   else { if (!projects.depts[f[0]] || f.length !== 6) throw new Error('Bad project line: ' + l); projects.areas.push({ dept: f[0], id: f[1], title: f[2], topics: f[3].split(' '), skills: f[4].split(' '), profs: f[5] ? f[5].split('; ') : [] }); }
 }
 const evenNo = new Set(courses.map(c => c.no)), oddNo = new Set(odd.map(c => c.no));
+// No project areas are listed for Pharmacy in the guide, but its students can still bring their own topic.
+projects.depts.PHA = { name: 'Pharmacy' };
 // Courses of another department that the official lists count as a discipline elective.
 const dels = {};
 for (const l of readFileSync(new URL('del.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#')) {

@@ -130,3 +130,15 @@ test('odd semester: official DELs, own CDCs and unread prerequisites', () => {
   assert.equal(t('MF F418', 'A4'), 'DEL'); assert.equal(t('CS F342', 'A3'), 'DEL'); assert.equal(t('BITS F464', 'A7'), 'DEL'); assert.equal(t('BITS F464', 'A4'), 'OPEL'); assert.equal(t('EEE F434', 'AA'), null, 'their own CDC under another code'); assert.equal(t('GS F232', 'A7'), 'HUEL');
   assert.equal(E.prereqStatus(d.courses.find(c => c.no === 'CS F415'), 'A7', d).state, 'unread'); assert.equal(E.prereqStatus(d.courses.find(c => c.no === 'CS F213'), 'A3', d).state, 'met');
 });
+test('projects: own topic and what a student wants to explore', () => {
+  const p = x => ({ priority: 'balanced', cgpa: 7.5, career: 'Finance', strengths: [], ...x }), top = (t, b = 'A4') => E.projectsFor(b, db, p({ explore: t }))[0];
+  for (const [t, dept, re] of [['batteries', 'ME', /energy storage/i], ['computer vision', 'CS', /vision/i], ['astronomy', 'PHY', /astro/i], ['cancer', 'BIO', /cancer/i], ['fatigue testing', 'ME', /fatigue/i], ['3d printing', 'ME', /additive/i], ['drones', 'ME', /./], ['robots', 'ME', /design/i], ['stock trading', 'ECON', /./], ['chatbots', 'CS', /language/i]]) { const x = top(t); console.log(t, x.c.no, x.c.title, x.wish.toFixed(2)); assert.match(x.c.title, re, t); if (dept) assert.equal(x.c.dept, dept, t); assert.ok(x.wish > .15, t); }
+  assert.ok(!(top('zzzz qqqq').wish > .15));
+  const own = (title, x = {}, b = 'A4') => { const l = E.projectsFor(b, db, p({ topic: { title, ...x } })); assert.equal(l.length, 1); return l[0].c; };
+  const a = own('fatigue life of composite blades'); assert.equal(a.no, 'ME F266:own'); assert.equal(a.type, 'DEL'); assert.ok(a.project.profs.length); assert.equal(a.title, 'Fatigue life of composite blades');
+  assert.equal(own('machine learning for stock prices').type, 'OPEL'); assert.equal(own('anything at all').dept, 'ME', 'unknown topics stay at home'); assert.equal(own('anything', { dept: 'PHY' }).type, 'OPEL');
+  assert.deepEqual(own('x', { prof: 'Dr. A Rao' }).project.profs, ['A Rao']); assert.equal(own('herbal tablets', { dept: 'PHA' }, 'A5').type, 'DEL');
+  const w = world('A4', '2-2', { topic: { title: 'Fatigue of 3D-printed parts' } }); assert.ok(E.mixes({ ...w, project: 'yes' }).every(m => m.courses.some(c => c.no === 'ME F266:own')));
+});
+import { AREA_WORDS } from '../js/taxonomy.js';
+test('everyday words belong to real project areas', () => { for (const k in AREA_WORDS) assert.ok(db.projects.areas.some(a => a.id === k), k); });
