@@ -36,7 +36,7 @@ Live: https://sujal77.github.io/electiveiq/
 - Mixes: `mixes()` in `js/engine.js` fills every count of DEL, HUEL, OPEL and project under 25 units, then scores fit, load, exam days, past grading and degree progress. The weights are ours.
 - Credits left are added up from the semester charts with 3 credits an elective, so they are an estimate.
 - Not loaded: hours of first-year courses, and prerequisites of courses that only run in odd semesters.
-- Dual-degree students get their first degree's CDCs and add the rest by hand. Parallel tutorials at the same hour are one row. For Microprocessors, CS uses the sections marked C and electronics branches those marked E.
+- Dual degrees (`withDuals()`) are put together from the M.Sc. and B.E. charts, as in the 40 official charts of Details of Programmes. The differences are listed in `DUAL` in `scripts/build-data.mjs`. Minors are in `scripts/minors.txt`, from the Academic Bulletin 2025-26. Parallel tutorials at the same hour are one row. For Microprocessors, CS uses the sections marked C and electronics branches those marked E.
 - Career links, workload and assessment are our judgement. Past grading is from The Curve (curve.thepilani.online), latest semester per course. Missing grade data is left out of a score, never guessed.
 
 The Supabase login and database schema from the first version were removed to keep this simple. They are in the history at commit f4b3099.
@@ -53,7 +53,7 @@ The Suggested tab lists the student's own HUELs, OPELs and DELs, highest past gr
 
 Every course box uses `searchCourses()` in `js/engine.js`. It reads credits and type first ("2 credit HUEL"), then looks for a name or ID. Only when no course has that name are the words looked up as a topic, in the bulletin topics and subject areas, and each result says why it matched.
 
-`laterLoad()` works out what each column leaves for later: the remaining compulsory credits and 3 credits for each elective left, spread over the semesters up to 4-1. More electives finished now count in favour of a column.
+`laterLoad()` works out what each column leaves for later: the remaining compulsory credits and 3 credits for each elective left, spread over the semesters up to 4-1 (5-1 in a dual degree). More electives finished now count in favour of a column.
 
 ## Review
 
