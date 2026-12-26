@@ -69,6 +69,10 @@ The last question is a free comment (`S.note`). `readWant()` finds subjects, kin
 
 Under Grades, the lowest marks for each grade come from `scripts/curve-marks.txt`: 147 courses, the latest semester with cut-offs on The Curve, read 26 December 2026 from the summary image of each course. Where that image leaves a cut-off unlabelled, it was read from its position on the marks scale. The class average's grade and the A cut-off were checked against `scripts/curve.txt`. Other courses in `scripts/curve-list.txt` link to their page on The Curve.
 
+## Movement
+
+`js/motion.js` draws the opening (the week as blocks, taller for more credits) on a canvas, without a library, and the short stop between tabs. `WEEK` and `SCENES` in it are real Mechanical 2-2 courses and `tests/motion.test.mjs` checks them against the timetable, so it fails when a new timetable makes them wrong. The long opening plays once a visit; a click, key or scroll skips it, and it is off for people who ask their device for less motion.
+
 ## Look
 
 Every page is a green table with cream paper on it, like the marked-up timetable on the start page. One solid colour for each type: HUEL salmon, DEL blue, OPEL gold. Compulsory courses stay plain. Colours are from @semeedesign's "Premium color palette" post on Instagram. Fonts are Zilla Slab, Hind and Kalam, served from `fonts/` under the SIL Open Font License (`fonts/LICENSES.txt`).

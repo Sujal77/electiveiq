@@ -2,6 +2,7 @@
 import * as E from './engine.js';
 import { TOPICS, STYLES, SKILLS, GOALS, CAREERS, COMMON, PLANS, PLAN_AS, FIELDS, MBA_FIELDS, DAY, GRADES, FACTORS } from './taxonomy.js';
 import { parseAny } from './importer.js';
+import { scene, leave, between, mark } from './motion.js';
 
 const $ = s => document.querySelector(s), h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const view = $('#view'), sheet = $('#sheet'), T = ['DEL', 'HUEL', 'OPEL'], KEY = 'electiveiq.v2';
@@ -341,9 +342,11 @@ function info() {
 }
 /* ---------- pages ---------- */
 /** The marked-up timetable on the start page. It is written once, in index.html. */
-const PAPER = document.querySelector('.paper')?.outerHTML || '';
+const PAPER = document.querySelector('.stage')?.outerHTML || '', HERO = document.querySelector('.hero')?.outerHTML || '';
+/** The two buttons on the start page. They change once a student has answered the questions. */
+const doors = () => { const on = S.done && M.b; return `<div class="doors"><a class="door main" href="${on ? '#find' : '#find-1'}"><b>${on ? 'See my electives' : 'Find my electives'}</b><span>${on ? h(`${M.code} in ${S.sem}`) : 'Takes a minute'}</span></a><a class="door" href="#courses"><b>Look up a course</b><span>Grades, slots, exams</span></a></div>${on ? '<a class="quiet" href="#compare">Compare two options</a>' : ''}`; };
 const V = {
-  home: () => `<section class="start"><div><h1>Which electives should I take?</h1><div class="doors"><a class="door main" href="${S.done && M.b ? '#find' : '#find-1'}"><b>${S.done && M.b ? 'See my electives' : 'Find my electives'}</b><span>${S.done && M.b ? h(`${M.code} in ${S.sem}`) : 'Takes a minute'}</span></a><a class="door" href="#courses"><b>Look up a course</b><span>Grades, slots, exams</span></a></div>${S.done && M.b ? '<a class="quiet" href="#compare">Compare two options</a>' : ''}</div>${PAPER}</section>`,
+  home: () => `<section class="start"><canvas class="sky" aria-hidden="true"></canvas><div class="say">${HERO}${doors()}</div>${PAPER}</section>`,
   find() {
     const at = +location.hash.split('-')[1] || (S.done && M.b ? 0 : 1);
     return at ? form(Math.min(at, last())) : results();
@@ -466,10 +469,14 @@ ${preBlock(c)}
 }
 
 /* ---------- render and events ---------- */
+let shown = '';
 function render() {
   const r = route(), f = document.activeElement?.id; UI.cell = null;
-  document.body.dataset.page = r; $('#nav').innerHTML = [['find', 'Suggested'], ['compare', 'Compare'], ['review', 'Review']].map(([k, t]) => `<a href="#${k}" ${k === (r === 'courses' ? 'find' : r) ? 'aria-current="page"' : ''}>${t}</a>`).join('');
+  document.body.dataset.page = r; for (const a of $('#nav').children) { if (a.hash === '#' + (r === 'courses' ? 'find' : r)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } mark($('#nav'));
+  if (r === 'home' && !shown && $('.start .doors')) { shown = r; $('.start .doors').outerHTML = doors(); return; } // already on screen: keep the opening going
+  leave(); shown = location.hash;
   view.innerHTML = V[r](); if (r === 'review' && S.rev.length) loadAbout(); const el = f && document.getElementById(f); if (el) { el.focus({ preventScroll: true }); if (el.matches('input') && el.type !== 'search') el.setSelectionRange(el.value.length, el.value.length); }
+  if (r === 'home') scene(view);
 }
 const redo = fn => { fn(); model(); save(); render(); };
 let tt; const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 3000); };
@@ -552,13 +559,18 @@ document.addEventListener('submit', e => {
   }
 });
 document.addEventListener('toggle', e => { const w = e.target.dataset?.why; if (w != null) { UI.why = e.target.open ? [...new Set([...UI.why, +w])] : UI.why.filter(x => x !== +w); return; } }, true);
-addEventListener('hashchange', () => { if (!db) { document.documentElement.className = 'wait'; return; } if (location.hash === '#main-start') return; if (sheet.open) sheet.close(); render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { if (!db) { document.documentElement.className = 'wait'; return; } if (location.hash === '#main-start') return; if (sheet.open) sheet.close();
+  const step = x => +/^#find-(\d)$/.exec(x)?.[1] || 0, was = step(shown), now = step(location.hash);
+  if (was && now) { view.className = ''; render(); scrollTo(0, 0); void view.offsetWidth; view.className = now > was ? 'fwd' : 'back'; } // between questions the page only slides
+  else between(() => { view.className = ''; render(); scrollTo(0, 0); }); });
+addEventListener('resize', () => mark($('#nav')));
 async function start() {
   // The start page is already on screen (index.html).
   try { const r = await fetch($('link[rel=preload][as=fetch]').href); if (!r.ok) throw new Error(r.status); all = await r.json(); }
   catch { document.documentElement.className = ''; view.innerHTML = '<section class="page"><h1>The course data did not load</h1><p>Check your connection and reload the page.</p></section>'; return; }
   if (!E.SEMS.includes(S.sem)) S.sem = '2-2';
   if (E.isOdd(S.sem) && !(await needOdd())) S.sem = '2-2';
-  applyImport(S.imported); model(); render(); document.documentElement.className = '';
+  applyImport(S.imported); model(); render(); document.documentElement.className = ''; mark($('#nav')); document.fonts?.ready.then(() => mark($('#nav')));
 }
+if (route() === 'home') scene(view);
 start();

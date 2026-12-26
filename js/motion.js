@@ -1,0 +1,123 @@
+// Movement only: the opening scene on the start page and the short stop between tabs. The site works the same without it.
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** Mechanical 2-2 as the start page shows it, hours 1 to 8: course, credits, day (0 = Monday), first hour, hours in a row. Checked against the timetable by tests/motion.test.mjs. */
+export const WEEK = [['ME F221', 3, 1, 1], ['ECON F211', 3, 2, 1], ['ME F219', 4, 4, 1], ['ME F220', 4, 1, 2], ['ME F220', 4, 3, 2], ['ME F220', 4, 4, 2], ['ECON F211', 3, 0, 3], ['ME F218', 2, 1, 3], ['ECON F211', 3, 2, 3], ['ME F218', 2, 3, 3], ['ME F218', 2, 4, 3], ['ME F221', 3, 0, 4], ['ME F221', 3, 2, 4], ['ME F219', 4, 0, 5], ['ME F219', 4, 2, 5], ['ME F220', 4, 1, 7, 2]];
+/** Shown in turn: a goal and two electives that suit it and fit that week. Each: type, course, short name, credits, days, hour. */
+export const SCENES = [
+  { goal: 'finance', career: 'Finance', picks: [['HUEL', 'GS F233', 'Public Policy', 3, [0, 2, 4], 8], ['OPEL', 'ECON F212', 'Finance and Accounting', 3, [0, 2, 4], 7]] },
+  { goal: 'robotics', career: 'Robotics and automation', picks: [['HUEL', 'HSS F323', 'Organizational Psychology', 3, [1, 3, 4], 4], ['DEL', 'BITS F441', 'Robotics', 3, [0, 2, 4], 7]] },
+  { goal: 'AI', career: 'AI and data science', picks: [['HUEL', 'GS F331', 'Social Research', 3, [1, 3, 4], 5], ['OPEL', 'BITS F463', 'Cryptography', 3, [0, 2, 4], 7]] },
+  { goal: 'energy', career: 'Energy and climate', picks: [['HUEL', 'GS F212', 'Climate Change', 3, [1, 3, 4], 4], ['DEL', 'AN F312', 'Aircraft Propulsion', 3, [0, 2, 4], 7]] },
+  { goal: 'product', career: 'Product management', picks: [['HUEL', 'GS F334', 'Global Business', 3, [0, 2, 4], 8], ['OPEL', 'BITS F364', 'Human Computer Interaction', 3, [0, 2, 4], 7]] },
+  { goal: 'civil services', career: 'Civil services', picks: [['HUEL', 'GS F231', 'Social Change', 3, [1, 3, 4], 5], ['OPEL', 'CE F323', 'Environmental Engineering', 3, [0, 2, 4], 8]] }
+];
+const letters = t => `<span class="roll">${[...`for ${t}?`].map((c, i) => `<i style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</i>`).join('')}</span>`;
+const notes = s => s.picks.map(([t, , name], k) => `<span class="${t}" style="--i:${k}"><b>${t}</b> ${name}</span>`).join('');
+
+/* ---------- the 3D week: a few boxes on a sheet, drawn on a canvas ---------- */
+const CW = 1.34, RD = .86, HEAD = .82, SIDE = .5, W = SIDE + 5 * CW, D = HEAD + 8 * RD, TALL = .25; // a cell, the sheet, and height for each credit
+const PAINT = { CORE: ['#fffdf7', '#e2d8c5', '#cfc3ac'], HUEL: ['#e88270', '#c9604f', '#ad4c3d'], OPEL: ['#d6ad61', '#b58c40', '#997431'], DEL: ['#88a9c4', '#6687a4', '#506f8b'] };
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
+const soft = t => 1 - (1 - clamp(t)) ** 3, both = t => (t = clamp(t), t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2), spring = t => (t = clamp(t), t === 0 || t === 1 ? t : 1 + 2 ** (-9 * t) * Math.sin((t * 8 - .75) * 2.094));
+const box = (type, no, credits, day, hour, len, born, drop) => ({ type, no, h: credits * TALL, x: SIDE + day * CW + .07, z: HEAD + (hour - 1) * RD + .06, w: CW - .14, d: len * RD - .12, day, born, drop, dies: Infinity });
+const picks = (s, t0, gap) => s.picks.flatMap(([type, no, , cr, days, hr], k) => days.map((d, i) => box(type, no, cr, d, hr, 1, t0 + (k * 3 + i) * gap, true)));
+
+function hull(p) {
+  p.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const half = l => { const o = []; for (const q of l) { while (o.length > 1 && (o.at(-1)[0] - o.at(-2)[0]) * (q[1] - o.at(-2)[1]) - (o.at(-1)[1] - o.at(-2)[1]) * (q[0] - o.at(-2)[0]) <= 0) o.pop(); o.push(q); } o.pop(); return o; };
+  return [...half(p), ...half([...p].reverse())];
+}
+/** Draws one frame. `cam`: yaw, pitch, scale and the screen point that the middle of the sheet sits on. */
+function draw(g, boxes, now, cam, dpr) {
+  const { width, height } = g.canvas, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), far = 21;
+  const P = (x, y, z) => { x -= W / 2; z = D / 2 - z; const a = x * cy - z * sy, b = x * sy + z * cy, f = cam.k * far / (far + b * cp - y * sp); return [cam.x + a * f, cam.y - (y * cp + b * sp) * f]; };
+  const poly = (pts, fill, line) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.stroke(); } };
+  const flat = (x, z, w, d, y) => [P(x, y, z), P(x + w, y, z), P(x + w, y, z + d), P(x, y, z + d)];
+  const turned = p => (p[1][0] - p[0][0]) * (p[2][1] - p[1][1]) - (p[1][1] - p[0][1]) * (p[2][0] - p[1][0]) < 0;
+  /** Text lying on a flat face at height y. */
+  const lay = (lines, x, z, w, d, y, size, color, weight = 600) => { const a = P(x, y, z), b = P(x + w, y, z), c = P(x, y, z + d), u = 100; g.save(); g.transform((b[0] - a[0]) / (w * u), (b[1] - a[1]) / (w * u), (c[0] - a[0]) / (d * u), (c[1] - a[1]) / (d * u), a[0], a[1]); g.font = `${weight} ${size}px Hind, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; lines.forEach((t, i) => g.fillText(t, w * u / 2, d * u / 2 + (i - (lines.length - 1) / 2) * size * 1.02 + size * .08)); g.restore(); };
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, width, height); g.lineJoin = 'round'; g.lineWidth = dpr;
+
+  const open = both(now / .75), lines = t => soft((now - .35 - t * .05) / .7); if (open <= 0) return;
+  const sx = W / 2 * (1 - open), sz = 0, th = .16, corner = (y, m = 0) => flat(sx - m, sz - m, W - 2 * sx + 2 * m, D + 2 * m, y);
+  for (let m = .9; m > 0; m -= .1) { g.globalAlpha = .05 * open; poly(corner(-1.1, m), '#050c09'); } g.globalAlpha = 1;
+  const lo = corner(-th), hi = corner(0); for (let i = 0; i < 4; i++) { const q = [hi[i], hi[(i + 1) % 4], lo[(i + 1) % 4], lo[i]]; if (!turned(q)) continue; poly(q, i % 2 ? '#cbbfa8' : '#d9cdb7'); }
+  poly(hi, '#f8f3eb');
+  if (open < 1) return;
+  // The grid, one line after another, then the names of the days and the hours.
+  g.strokeStyle = '#cdbfa5'; g.beginPath();
+  for (let r = 0; r <= 8; r++) { const t = lines(r); if (t) { g.moveTo(...P(0, 0, HEAD + r * RD)); g.lineTo(...P(W * t, 0, HEAD + r * RD)); } }
+  for (let c = 0; c < 5; c++) { const t = lines(c + 3); if (t) { g.moveTo(...P(SIDE + c * CW, 0, 0)); g.lineTo(...P(SIDE + c * CW, 0, D * t)); } } g.stroke();
+  g.globalAlpha = clamp((now - .9) / .5); ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach((t, i) => lay([t], SIDE + i * CW, 0, CW, HEAD, 0, 31, '#4b564e', 500)); for (let r = 0; r < 8; r++) lay([r + 1], 0, HEAD + r * RD, SIDE, RD, 0, 29, '#5a6259', 500); g.globalAlpha = 1;
+
+  // Where each box is now: rising, dropping in or sinking away.
+  const live = []; for (const b of boxes) {
+    const t = now - b.born, gone = clamp((now - b.dies) / .42); if (t < 0 || gone >= 1) continue;
+    let y = 0, h = b.h, a = 1; if (b.drop) { const f = clamp(t / .46); y = 5.2 * (1 - f * f); a = clamp(t / .14); const s = t - .46; if (s > 0 && s < .42) h *= 1 - .3 * Math.sin(s / .42 * Math.PI * 2) * (1 - s / .42); } else h *= spring(t / .95);
+    if (gone) h *= 1 - both(gone); live.push({ ...b, y, h: Math.max(.012, h), a });
+  }
+  g.fillStyle = 'rgba(19,38,32,.13)'; for (const b of live) { const k = .3 * (b.h + b.y * .4), f = [[b.x, b.z], [b.x + b.w, b.z], [b.x + b.w, b.z + b.d], [b.x, b.z + b.d]]; g.globalAlpha = b.y ? clamp(1 - b.y / 5) * .8 : 1; poly(hull(f.flatMap(([x, z]) => [P(x, 0, z), P(Math.min(W, x + k), 0, Math.min(D, z + k * .55))])), 'rgba(19,38,32,.13)'); } g.globalAlpha = 1;
+  // Back to front: columns by the side we look from, then rows. Boxes never share a cell, so this order is always right.
+  const col = sy > 0 ? -1 : 1, row = cy > 0 ? 1 : -1; live.sort((a, b) => (a.day - b.day) * col || (a.z - b.z) * row);
+  for (const b of live) {
+    const top = flat(b.x, b.z, b.w, b.d, b.y + b.h), low = flat(b.x, b.z, b.w, b.d, b.y), [c0, c1, c2] = PAINT[b.type], edge = b.type === 'CORE' ? '#7d877f' : 'rgba(19,38,32,.38)'; g.globalAlpha = b.a;
+    for (let i = 0; i < 4; i++) { const q = [top[i], top[(i + 1) % 4], low[(i + 1) % 4], low[i]]; if (turned(q)) poly(q, i % 2 ? c2 : c1, edge); }
+    poly(top, c0, edge); if (b.h > .1) lay(b.no.split(' '), b.x, b.z, b.w, b.d, b.y + b.h, 29, '#132620', b.type === 'CORE' ? 500 : 600);
+  }
+  g.globalAlpha = 1;
+}
+
+let stop = () => {};
+/** Runs the start page. The week builds itself, moves aside for the headline, and then shows electives for one goal after another. */
+export function scene(root) {
+  stop(); const home = root.querySelector('.start'), goal = root.querySelector('.goal'), pens = root.querySelector('.pens'), stage = root.querySelector('.stage'), hold = root.querySelector('.hold'), cv = root.querySelector('.sky'), g = cv?.getContext('2d'); if (!g || !goal) return;
+  const html = document.documentElement, full = 'intro' in html.dataset, END = 4.2, YAW = -.4, PITCH = .9;
+  let live = true, raf = 0, dpr = 1, at = 0, timer, held = calm.matches, began = 0, shift = 0, box0, size, drag = null, back = 0, yaw = 0, pitch = 0, ty = 0, tp = 0, last = 0;
+  const speed = full ? 1 : 2.1; // seen already in this visit: the same opening, but quick
+  let boxes = [...WEEK.map(([no, cr, d, hr, len = 1]) => box('CORE', no, cr, d, hr, len, .75 + (d * .55 + (8 - hr) * .1) * .42, false)), ...picks(SCENES[0], 2.75, .1)];
+  const fit = () => { const a = cv.getBoundingClientRect(), b = stage.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); size = [a.width, a.height]; if (cv.width !== Math.round(a.width * dpr) || cv.height !== Math.round(a.height * dpr)) { cv.width = Math.round(a.width * dpr); cv.height = Math.round(a.height * dpr); } box0 = [b.left - a.left + b.width / 2, b.top - a.top + b.height * .47, Math.min(b.width / 8.9, b.height / 7.6)]; };
+  const clock = () => (began ? (performance.now() - began) / 1000 * speed + shift : 0);
+  const frame = () => {
+    raf = 0; if (!live) return; if (!began) began = performance.now(); const now = calm.matches ? 99 : clock();
+    const e = both((now - .1) / (full ? 2.7 : 2.5)), m = full ? both((now - 1.9) / 1.15) : 1, big = Math.min(size[0] / 9.6, size[1] / 8.4);
+    yaw += (ty - yaw) * .1; pitch += (tp - pitch) * .1; if (back && !drag && performance.now() > back) { ty *= .94; tp *= .94; if (Math.abs(ty) + Math.abs(tp) < .004) ty = tp = back = 0; }
+    draw(g, boxes, now, { yaw: mix(full ? -3.5 : -1.5, YAW, e) + yaw, pitch: clamp(mix(full ? .2 : .5, PITCH, e) + pitch, .1, 1.5), k: mix(full ? big : box0[2], box0[2], m) * dpr, x: mix(size[0] / 2, box0[0], m) * dpr, y: mix(size[1] * .5, box0[1], m) * dpr }, dpr);
+    if (now < Math.max(END, last) || drag || back || Math.abs(ty - yaw) + Math.abs(tp - pitch) > .001) ask();
+  };
+  const ask = () => { raf ||= requestAnimationFrame(frame); };
+  const next = () => {
+    at = (at + 1) % SCENES.length; const s = SCENES[at], old = goal.lastElementChild, now = clock(); home.classList.add('on');
+    old.classList.add('off'); goal.insertAdjacentHTML('beforeend', letters(s.goal)); setTimeout(() => old.remove(), 620); pens.innerHTML = notes(s);
+    boxes = boxes.filter(b => b.dies === Infinity); for (const b of boxes) if (b.type !== 'CORE') b.dies = now; boxes.push(...picks(s, now + .3, .09)); last = now + 1.9; ask();
+  };
+  const run = wait => { clearTimeout(timer); if (live && !held) timer = setTimeout(() => { if (!document.hidden && !drag) next(); run(3900); }, wait); };
+  hold.hidden = false; const say = () => { hold.textContent = held ? 'Play' : 'Pause'; hold.setAttribute('aria-label', held ? 'Play the example' : 'Pause the example'); }; say();
+  hold.onclick = () => { held = !held; if (!held && !calm.matches) next(); say(); run(3900); };
+
+  /** A click, key or scroll ends the opening at once. */
+  const skip = () => { if ('intro' in html.dataset) { delete html.dataset.intro; if (began && clock() < END) shift += END - clock(); ask(); } };
+  const move = e => {
+    if (drag) { ty = clamp(drag.y + (e.clientX - drag.cx) * -.0085, -7, 7); tp = clamp(drag.p + (e.clientY - drag.cy) * .005, -.7, .6); return ask(); }
+    if (e.pointerType === 'mouse' && !calm.matches && !back && began && clock() > END) { ty = (.5 - e.clientX / innerWidth) * .2; tp = (e.clientY / innerHeight - .5) * .12; ask(); }
+  };
+  const up = () => { if (!drag) return; drag = null; stage.classList.remove('held'); back = performance.now() + 1600; ty %= Math.PI * 2; yaw = ty + (yaw - ty) % (Math.PI * 2); ask(); };
+  stage.onpointerdown = e => { if (e.target.closest('.hold') || e.button) return; drag = { cx: e.clientX, cy: e.clientY, y: ty, p: tp }; back = 0; stage.classList.add('held'); };
+  const seen = new ResizeObserver(() => { fit(); ask(); }); seen.observe(home); fit(); ask(); document.fonts?.ready.then(ask);
+  const L = [['pointermove', move], ['pointerup', up], ['pointercancel', up], ['pointerdown', skip], ['keydown', skip], ['wheel', skip]]; L.forEach(([n, f]) => addEventListener(n, f, { passive: true }));
+  run(full ? 7000 : 4600); const done = setTimeout(() => { delete html.dataset.intro; try { sessionStorage.setItem('electiveiq.seen', 1); } catch { /* storage may be blocked */ } }, full ? 4300 : 0);
+  stop = () => { live = false; clearTimeout(timer); clearTimeout(done); delete html.dataset.intro; cancelAnimationFrame(raf); seen.disconnect(); L.forEach(([n, f]) => removeEventListener(n, f)); stop = () => {}; };
+}
+export const leave = () => stop();
+
+let busy = 0;
+/** The short stop between two tabs: three strips cross the page, and `swap` changes it while it is covered. */
+export function between(swap) {
+  const s = document.getElementById('strips'); clearTimeout(busy);
+  if (!s || calm.matches) return swap();
+  s.className = ''; void s.offsetWidth; s.className = 'go';
+  busy = setTimeout(() => { swap(); document.body.classList.add('fresh'); busy = setTimeout(() => { s.className = ''; busy = setTimeout(() => document.body.classList.remove('fresh'), 700); }, 420); }, 360);
+}
+/** Slides the gold line under the tab that is open. */
+export function mark(nav) {
+  const a = nav.querySelector('[aria-current]'); nav.style.setProperty('--w', a ? a.offsetWidth : 0); if (a) nav.style.setProperty('--x', a.offsetLeft + 'px');
+}
