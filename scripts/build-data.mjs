@@ -107,7 +107,7 @@ write('pilani-2026-27-1', { id: 'pilani-2026-27-1', semester: 'First Semester 20
 const more = new Map(readFileSync(new URL('more.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => l.split('|')));
 const onCurve = new Set(readFileSync(new URL('curve-list.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').flatMap(l => { const [d, list] = l.split(': '); return list.split(' ').map(n => `${d} ${n}`); }));
 // Lowest marks for each grade in the latest semester with cut-offs: { id: [year, semester, class average, [A, A-, B, B-, C, C-, D, E]] }, null where nobody got the grade.
-const marks = Object.fromEntries(readFileSync(new URL('curve-marks.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => { const [no, y, s, avg, ...cut] = l.split('|'), v = cut.map(x => (x === '' ? null : +x)), got = v.filter(x => x != null); if (v.length !== 8 || !+avg || v[0] == null || got.some((x, i) => !(x >= 0) || (i && x >= got[i - 1]))) throw new Error('Bad marks: ' + l); return [no, [y, +s, +avg, v]]; }));
+const marks = Object.fromEntries(readFileSync(new URL('curve-marks.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => { const [no, y, s, avg, ...cut] = l.split('|'), v = cut.map(x => (x === '' ? null : +x)), got = v.filter(x => x != null); if (v.length !== 8 || !+avg || !/^\d+(\.\d{1,2})?$/.test(avg) || v[0] == null || got.some((x, i) => !(x >= 0) || (i && x >= got[i - 1]))) throw new Error('Bad marks: ' + l); return [no, [y, +s, +avg, v]]; }));
 const about = {}, haveAll = new Set([...out, ...oddOut].map(c => c.no));
 for (const l of readFileSync(new URL('about.txt', here), 'utf8').split('\n')) {
   if (!l.trim() || l[0] === '#') continue;
