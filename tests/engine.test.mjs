@@ -162,3 +162,10 @@ test('search reads credits, then names, and topics only when no course has the n
   const t = S('aircraft wings'); assert.notEqual(t.by, 'name'); const j = S('impact damage'); assert.equal(j.by, 'topic'); assert.equal(j.hits[0].c.no, 'ME F452'); assert.match(j.hits[0].why, /Impact damage/);
   assert.equal(S('zzqx').by, 'none');
 });
+test('finishing more electives now leaves lighter later semesters', () => {
+  const plan = E.creditPlan(db.branches.A4, db, '2-2', E.EXPECT['2-2']), T = (...a) => a.map(t => ({ t })), l = (...a) => E.laterLoad(plan, T(...a)); assert.equal(l('HUEL', 'DEL', 'OPEL').left, l('HUEL', 'DEL').left - 1); assert.ok(l('HUEL', 'DEL', 'OPEL').credits < l('HUEL', 'DEL').credits); assert.ok(E.laterLoad(plan, T('HUEL'), 2).credits > l('HUEL').credits); assert.equal(E.laterLoad(null, []), null);
+});
+test('grade cut-offs fall from A to E and agree with the known average grade', () => {
+  const { marks } = JSON.parse(readFileSync(new URL('../data/about.json', import.meta.url))), G = ['A', 'A-', 'B', 'B-', 'C', 'C-', 'D', 'E']; assert.ok(Object.keys(marks).length > 140);
+  for (const c of db.courses) { const m = marks[c.no]; if (!m || !c.past?.g) continue; assert.equal(G[m[3].findIndex(x => x != null && x <= m[2])], c.past.g, c.no); if (c.past.up != null) assert.ok(Math.abs((m[3][0] - m[2]) / m[2] * 100 - c.past.up) <= 1.5, c.no); }
+});

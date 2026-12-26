@@ -306,11 +306,19 @@ export function mixes({ by, scored, p, base, projects = [], project = 'maybe', p
   const full = out.filter(m => m.units + (LIMIT - cap) >= 16); // 16 is the least a semester normally holds
   return (full.length ? full : out).sort((a, b) => b.score - a.score || a.units - b.units);
 }
+/** What a choice of electives leaves for the semesters after this one, up to 4-1. `slots` are the types taken, `moved` the credits of compulsory courses put off. Null when there is no later semester. */
+export function laterLoad(plan, slots, moved = 0) {
+  if (!plan || plan.sems < 2) return null;
+  const e = { ...plan.electives }, K = { HUEL: 'h', DEL: 'd', OPEL: 'o' };
+  for (const x of slots) { if (e[K[x.t]] > 0) e[K[x.t]]--; else if (e.o > 0) e.o--; }
+  const left = e.h + e.d + e.o; return { left, counted: plan.courses - left, sems: plan.sems - 1, credits: (plan.cdc - plan.now + Math.max(0, moved) + 3 * left) / (plan.sems - 1) };
+}
 /** How well a mix moves the degree on: enough courses for the pace needed, more than one type, and HUELs in second year as on the official chart. */
 function degreeFit(m, n, plan) {
   if (!plan?.courses) return clamp(n / 3);
   const types = new Set(m.slots.map(x => x.t)), open = Object.values(plan.electives).filter(Boolean).length;
-  return clamp(.75 * clamp(n / Math.min(plan.courses, Math.max(2, Math.min(4, plan.pace)))) + .25 * types.size / Math.max(1, Math.min(open, n)) - (plan.sems > 3 && plan.electives.h && !types.has('HUEL') ? .25 : 0));
+  const early = clamp(laterLoad(plan, m.slots) ? laterLoad(plan, m.slots).counted / Math.min(plan.courses, 6) : 1); // every elective done now makes the later semesters lighter
+  return clamp(.55 * clamp(n / Math.min(plan.courses, Math.max(2, Math.min(4, plan.pace)))) + .25 * early + .2 * types.size / Math.max(1, Math.min(open, n)) - (plan.sems > 3 && plan.electives.h && !types.has('HUEL') ? .25 : 0));
 }
 /** Elective courses the official chart expects to be finished before each semester. A starting guess the student can correct. */
 export const EXPECT = { '2-1': { h: 0, d: 0, o: 0 }, '2-2': { h: 1, d: 0, o: 0 }, '3-1': { h: 2, d: 0, o: 0 }, '3-2': { h: 2, d: 2, o: 1 } };

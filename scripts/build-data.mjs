@@ -106,11 +106,14 @@ write('pilani-2026-27-1', { id: 'pilani-2026-27-1', semester: 'First Semester 20
 // What each course is about. Kept apart from the timetable so the first page stays light: { id: [intro, [topics], second paragraph, 1 if The Curve has a page] }, no topics where the Bulletin has none.
 const more = new Map(readFileSync(new URL('more.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => l.split('|')));
 const onCurve = new Set(readFileSync(new URL('curve-list.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').flatMap(l => { const [d, list] = l.split(': '); return list.split(' ').map(n => `${d} ${n}`); }));
+// Lowest marks for each grade in the latest semester with cut-offs: { id: [year, semester, class average, [A, A-, B, B-, C, C-, D, E]] }, null where nobody got the grade.
+const marks = Object.fromEntries(readFileSync(new URL('curve-marks.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => { const [no, y, s, avg, ...cut] = l.split('|'), v = cut.map(x => (x === '' ? null : +x)), got = v.filter(x => x != null); if (v.length !== 8 || !+avg || v[0] == null || got.some((x, i) => !(x >= 0) || (i && x >= got[i - 1]))) throw new Error('Bad marks: ' + l); return [no, [y, +s, +avg, v]]; }));
 const about = {}, haveAll = new Set([...out, ...oddOut].map(c => c.no));
 for (const l of readFileSync(new URL('about.txt', here), 'utf8').split('\n')) {
   if (!l.trim() || l[0] === '#') continue;
   const [ids, intro, topics = ''] = l.split('|').map(x => x.trim()), extra = more.get(ids.split(', ')[0]); if (!extra) throw new Error('more.txt: nothing for ' + ids);
   for (const n of ids.split(', ')) { if (!haveAll.has(n)) throw new Error('about.txt: unknown course ' + n); if (about[n]) throw new Error('about.txt: twice ' + n); about[n] = [intro.replace(/^~/, ''), topics ? topics.split('; ') : [], extra, onCurve.has(n) ? 1 : 0]; }
 }
+for (const n in marks) if (!haveAll.has(n)) throw new Error('curve-marks.txt: unknown course ' + n);
 for (const n of haveAll) if (!about[n]) throw new Error('about.txt: nothing for ' + n);
-writeFileSync(new URL('../data/about.json', here), JSON.stringify({ source: { title: 'Academic Bulletin 2025-26', url: 'https://www.bits-pilani.ac.in/wp-content/uploads/uploadsnew/Academic-Bulletin-2025-26.pdf' }, courses: about }) + '\n');
+writeFileSync(new URL('../data/about.json', here), JSON.stringify({ source: { title: 'Academic Bulletin 2025-26', url: 'https://www.bits-pilani.ac.in/wp-content/uploads/uploadsnew/Academic-Bulletin-2025-26.pdf' }, marks, courses: about }) + '\n');
