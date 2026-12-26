@@ -68,3 +68,7 @@ The last question is a free comment (`S.note`). `readWant()` finds subjects, kin
 `scripts/about.txt` holds a short intro and the main topics of every course, written by us from the Academic Bulletin 2025-26, Part VI. `npm run build:data` adds the second paragraph from `scripts/more.txt` and turns both into `data/about.json`, which loads only when a course is opened. Courses the Bulletin does not describe are marked with `~` and the site says so.
 
 Under Grades, the lowest marks for each grade come from `scripts/curve-marks.txt`: 147 courses, the latest semester with cut-offs on The Curve, read 26 December 2026 from the summary image of each course. Where that image leaves a cut-off unlabelled, it was read from its position on the marks scale. The class average's grade and the A cut-off were checked against `scripts/curve.txt`. Other courses in `scripts/curve-list.txt` link to their page on The Curve.
+
+## Look
+
+A printed timetable marked up with highlighters: HUEL salmon, DEL blue, OPEL gold, compulsory courses unmarked. Colours are from @semeedesign's "Premium color palette" post on Instagram. Fonts are Zilla Slab, Hind and Kalam, served from `fonts/` under the SIL Open Font License (`fonts/LICENSES.txt`).
