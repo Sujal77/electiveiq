@@ -70,9 +70,9 @@ function draw(g, boxes, now, cam, dpr) {
 let stop = () => {};
 /** Runs the start page. The week builds itself, moves aside for the headline, and then shows electives for one goal after another. */
 export function scene(root) {
-  stop(); const home = root.querySelector('.start'), goal = root.querySelector('.goal'), pens = root.querySelector('.pens'), stage = root.querySelector('.stage'), hold = root.querySelector('.hold'), cv = root.querySelector('.sky'), g = cv?.getContext('2d'); if (!g || !goal) return;
+  stop(); const home = root.querySelector('.start'), goal = root.querySelector('.goal'), pens = root.querySelector('.pens'), stage = root.querySelector('.stage'), cv = root.querySelector('.sky'), g = cv?.getContext('2d'); if (!g || !goal) return;
   const html = document.documentElement, full = 'intro' in html.dataset, END = 4.2, YAW = -.4, PITCH = .9;
-  let live = true, raf = 0, dpr = 1, at = 0, timer, held = calm.matches, began = 0, shift = 0, box0, size, drag = null, back = 0, yaw = 0, pitch = 0, ty = 0, tp = 0, last = 0;
+  let live = true, raf = 0, dpr = 1, at = 0, timer, began = 0, shift = 0, box0, size, drag = null, back = 0, yaw = 0, pitch = 0, ty = 0, tp = 0, last = 0;
   const speed = full ? 1 : 2.1; // seen already in this visit: the same opening, but quick
   let boxes = [...WEEK.map(([no, cr, d, hr, len = 1]) => box('CORE', no, cr, d, hr, len, .75 + (d * .55 + (8 - hr) * .1) * .42, false)), ...picks(SCENES[0], 2.75, .1)];
   const fit = () => { const a = cv.getBoundingClientRect(), b = stage.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); size = [a.width, a.height]; if (cv.width !== Math.round(a.width * dpr) || cv.height !== Math.round(a.height * dpr)) { cv.width = Math.round(a.width * dpr); cv.height = Math.round(a.height * dpr); } box0 = [b.left - a.left + b.width / 2, b.top - a.top + b.height * .47, Math.min(b.width / 8.9, b.height / 7.6)]; };
@@ -90,9 +90,7 @@ export function scene(root) {
     old.classList.add('off'); goal.insertAdjacentHTML('beforeend', letters(s.goal)); setTimeout(() => old.remove(), 620); pens.innerHTML = notes(s);
     boxes = boxes.filter(b => b.dies === Infinity); for (const b of boxes) if (b.type !== 'CORE') b.dies = now; boxes.push(...picks(s, now + .3, .09)); last = now + 1.9; ask();
   };
-  const run = wait => { clearTimeout(timer); if (live && !held) timer = setTimeout(() => { if (!document.hidden && !drag) next(); run(3900); }, wait); };
-  hold.hidden = false; const say = () => { hold.textContent = held ? 'Play' : 'Pause'; hold.setAttribute('aria-label', held ? 'Play the example' : 'Pause the example'); }; say();
-  hold.onclick = () => { held = !held; if (!held && !calm.matches) next(); say(); run(3900); };
+  const run = wait => { clearTimeout(timer); if (live && !calm.matches) timer = setTimeout(() => { if (!document.hidden && !drag) next(); run(3900); }, wait); };
 
   /** A click, key or scroll ends the opening at once. */
   const skip = () => { if ('intro' in html.dataset) { delete html.dataset.intro; if (began && clock() < END) shift += END - clock(); ask(); } };
@@ -101,7 +99,7 @@ export function scene(root) {
     if (e.pointerType === 'mouse' && !calm.matches && !back && began && clock() > END) { ty = (.5 - e.clientX / innerWidth) * .2; tp = (e.clientY / innerHeight - .5) * .12; ask(); }
   };
   const up = () => { if (!drag) return; drag = null; stage.classList.remove('held'); back = performance.now() + 1600; ty %= Math.PI * 2; yaw = ty + (yaw - ty) % (Math.PI * 2); ask(); };
-  stage.onpointerdown = e => { if (e.target.closest('.hold') || e.button) return; drag = { cx: e.clientX, cy: e.clientY, y: ty, p: tp }; back = 0; stage.classList.add('held'); };
+  stage.onpointerdown = e => { if (e.button) return; drag = { cx: e.clientX, cy: e.clientY, y: ty, p: tp }; back = 0; stage.classList.add('held'); };
   const seen = new ResizeObserver(() => { fit(); ask(); }); seen.observe(home); fit(); ask(); document.fonts?.ready.then(ask);
   const L = [['pointermove', move], ['pointerup', up], ['pointercancel', up], ['pointerdown', skip], ['keydown', skip], ['wheel', skip]]; L.forEach(([n, f]) => addEventListener(n, f, { passive: true }));
   run(full ? 7000 : 4600); const done = setTimeout(() => { delete html.dataset.intro; try { sessionStorage.setItem('electiveiq.seen', 1); } catch { /* storage may be blocked */ } }, full ? 4300 : 0);
