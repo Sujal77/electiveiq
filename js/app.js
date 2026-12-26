@@ -5,15 +5,15 @@ import { parseAny } from './importer.js';
 
 const $ = s => document.querySelector(s), h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const view = $('#view'), sheet = $('#sheet'), T = ['DEL', 'HUEL', 'OPEL'], KEY = 'electiveiq.v2';
-const FRESH = { code: '', cgpa: '', career: '', goal: 'balanced', sem: '2-2', did: null, added: [], taken: [], proj: 'maybe', topicBy: 'find', topic: '', topicDept: '', topicProf: '', explore: '', pin: '', slots: null, mix: null, want: '', avoid: '', strong: '', plan: '', field: '', good: [], done: false, base: null, imported: null };
+const FRESH = { code: '', cgpa: '', career: '', goal: 'balanced', sem: '2-2', did: null, added: [], taken: [], proj: 'maybe', topicBy: 'find', topic: '', topicDept: '', topicProf: '', explore: '', pin: '', cmp: { a: [], b: [] }, want: '', avoid: '', strong: '', plan: '', field: '', good: [], done: false, base: null, imported: null };
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 let S = { ...FRESH, ...read() }, all, odd, db, M, openNo;
-const UI = { turned: {}, rival: null, rslots: null, opts: false, optN: 8, cmp: false, pickRival: false, why: [], edit: null, drop: false, adding: false, aq: '', amsg: '', more: false, moref: false, edit: false, q: '', n: 5, sug: {} };
+const UI = { cell: null, why: [], adding: false, aq: '', amsg: '', more: false, moref: false, edit: false, q: '', n: 5, sug: {} };
 const said = () => E.readBlanks(S.want, S.avoid, marks() ? '' : S.strong), typed = () => (S.want + S.avoid + (marks() ? '' : S.strong)).trim();
 const marks = () => ['cgpa', 'light'].includes(S.goal);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage may be blocked */ } };
 /** #home is the start page, #find-1 to #find-5 the questions, #find the result, so the phone's back button works between them. */
-const route = () => { const x = location.hash.slice(1); return x === 'data' ? 'info' : /^find(-[1-5])?$/.test(x) ? 'find' : ['courses', 'info'].includes(x) ? x : 'home'; };
+const route = () => { const x = location.hash.slice(1); return x === 'data' ? 'info' : /^find(-[1-5])?$/.test(x) ? 'find' : ['courses', 'compare', 'info'].includes(x) ? x : 'home'; };
 const go = x => { if (location.hash === '#' + x) { render(); scrollTo(0, 0); } else location.hash = x; };
 const byNo = n => M.map.get(n);
 
@@ -36,37 +36,42 @@ function model() {
   const repeats = b ? added.filter(c => b.before.includes(c.no) || all.first.includes(c.no)) : [], untimed = b ? b.untimed.filter(n => !S.base?.length || b.untimed.includes(n)) : [];
   M = { best, proj: proj.map(x => x.c), code, b, map, base, cdc, added, repeats, untimed, p, scored, type, by, pre, dual, plan: b && !dual && E.creditPlan(b, db, S.sem, did()), cap: E.LIMIT - untimed.reduce((n, x) => n + all.units[x], 0) };
 }
-/** Projects start in 2-2. */
 /** The student has already decided what their project is about. */
 const hasTopic = () => S.topicBy === 'own' && S.proj !== 'no' && !!S.topic.trim();
+/** Projects start in 2-2. */
 const canProject = () => S.sem !== '2-1';
-const mixes = () => M.mixes ||= E.mixes({ by: M.by, scored: M.scored, p: M.p, base: M.base, projects: M.proj, project: canProject() ? S.proj : 'no', plan: M.plan, cap: M.cap });
-/** Every option in one fixed order, so "2 of 23" always means the same thing. First the one we lead with, then the rest by score. */
-const options = () => M.options ||= (() => { const l = mixes(), first = (hasTopic() ? l.find(m => m.project) : l.find(m => !m.project)) || l[0]; return first ? [first, ...l.filter(m => m !== first)] : []; })();
-const names = m => T.map(t => [t, m.slots.filter(x => x.t === t && !byNo(x.no).project).length]).filter(x => x[1]).map(([t, n]) => `${n} ${t}${n > 1 ? 's' : ''}`).concat(m.project ? [m.slots.find(x => byNo(x.no).project).t === 'DEL' ? 'a DEL project' : 'an OPEL project'] : []).join(' + ').replace(/^a/, 'A');
-/** For each course in a set: everything of its type that could take its place without a clash, best first. */
-const choicesFor = slots => slots.map(({ t, no }, i) => { const rest = slots.filter((_, k) => k !== i).map(x => byNo(x.no)), c = byNo(no); return { t, i, c, list: c.project ? M.proj.filter(x => x.type === t) : M.by[t].filter(x => !rest.includes(x) && E.fits([...M.base, ...rest], x).ok) }; });
-/** The student's courses for this semester. Starts as the best mix without a project, unless they asked for one. */
-function picks() {
-  const ok = S.slots?.length && S.slots.every(({ t, no }) => { const c = byNo(no); return c && (c.project ? c.type === t && S.proj !== 'no' : M.by[t].includes(c)); }) && E.solve([...M.base, ...S.slots.map(x => byNo(x.no))]).ok;
-  if (!ok) { const top = options()[0]; S.slots = top ? top.slots : []; S.mix = top?.key || null; UI.drop = true; }
-  return choicesFor(S.slots);
+/* ---------- the comparison: two columns that only the student fills ---------- */
+const SIDE = { a: 'Option A', b: 'Option B' }, MAXROWS = 2;
+/** Units free this semester after the compulsory courses, and how many elective boxes that leaves in each column. */
+const room = () => M.cap - M.base.reduce((n, c) => n + (c.U || 0), 0);
+const rowsLeft = () => Math.max(1, Math.min(MAXROWS, Math.floor(room() / 3), M.plan ? M.plan.courses : MAXROWS));
+/** What the student put in one column, as [course or null, ...]. A course that does not run this semester, or became compulsory, drops out. */
+const column = k => Array.from({ length: rowsLeft() }, (_, i) => { const c = byNo(S.cmp?.[k]?.[i]); return c && M.type(c) ? c : null; });
+const filled = k => column(k).filter(Boolean);
+const setCell = (k, i, no) => { const a = column(k).map(c => c?.no || null); a[i] = no; S.cmp = { ...S.cmp, [k]: a }; save(); };
+/** One column as numbers for the table. */
+const stats = cs => E.mixStats({ slots: cs.map(c => ({ t: M.type(c), no: c.no })), project: cs.some(c => c.project) }, cs, { scored: M.scored, base: M.base, plan: M.plan, w: E.mixWeights(M.p), used: M.base.reduce((a, c) => a + (c.U || 0), 0) });
+const named = t => t.replace(/\b[A-Z]{2,5} F\d{3}\b/g, n => byNo(n)?.title || n);
+/** Why a course cannot be taken with the CDCs and the rest of its column, or ''. */
+function blocked(c, rest) {
+  if (c.project) return rest.some(x => x.project) ? 'Only one project a semester' : '';
+  if (rest.some(x => x.no === c.no || x.same === c.no || c.same === x.no)) return 'Already in this column';
+  const f = E.fits([...M.base, ...rest], c); if (!f.ok) return named(f.reason);
+  const p = M.pre(c); return p.state === 'missing' ? `Needs ${p.needs.filter(n => !n.ok).map(needText).join(' and ')} first` : '';
 }
-/** The chosen courses as a mix, so swapping one course updates the comparison. */
-const stats = slots => { const cs = slots.map(x => byNo(x.no)), pr = cs.find(c => c.project), n = t => slots.filter(x => x.t === t).length; return E.mixStats({ key: `${n('DEL')}${n('HUEL')}${n('OPEL')}${pr ? { DEL: 'd', OPEL: 'o' }[pr.type] : ''}`, slots, project: !!pr }, cs, { scored: M.scored, base: M.base, plan: M.plan, w: E.mixWeights(M.p), used: M.base.reduce((a, c) => a + (c.U || 0), 0) }); };
-const mine = () => stats(S.slots);
+/** Everything that stops a column from being taken as it is. */
+function problems(cs) {
+  const out = cs.map((c, i) => [c, blocked(c, cs.slice(0, i))]).filter(x => x[1]).map(([c, t]) => `${c.title}: ${E.low(t)}`), u = cs.reduce((n, c) => n + c.U, 0);
+  if (u > room()) out.push(`${u} units, but you have ${Math.max(0, room())} free under the ${E.LIMIT}-unit limit`);
+  return out;
+}
 
 /* ---------- pieces ---------- */
 const id = c => c.no.split(':')[0], hoursOf = c => db.projects.depts[c.dept].hours;
 const needText = n => n.names.map(x => x.t).join(' or ');
-/** Electives that fit the week but need a course the student has not done. */
-const later = t => db.courses.filter(c => M.type(c) === t && M.pre(c).state === 'missing' && E.fits(M.base, c).ok);
-/** One short line for a pick. Picks never have a missing prerequisite. */
-const preLine = c => { const p = M.pre(c); return p.state === 'met' ? `Prerequisite done: ${p.needs.map(needText).join(', ')}` : p.state === 'unread' ? 'Prerequisites not on our list yet' : 'No prerequisite listed'; };
-const runs = c => (c.both ? 'Runs in both semesters' : `Runs in ${E.isOdd(S.sem) ? 'odd' : 'even'} semesters only`);
 const WHEN = { FN: 'morning', AN: 'afternoon' }, half = t => WHEN[t.slice(0, 2)] || t, MON = ' Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 /** Exams that share a date with another course in the student's semester. */
-const dayLines = c => E.sameDay(c, [...M.base, ...(S.slots || []).map(x => byNo(x.no)).filter(Boolean)]).map(d => {
+const dayLines = c => E.sameDay(c, M.base).map(d => {
   const [a, b] = d.date.split('/'), x = d.kind === 'midsem' ? 'Midsem' : 'Compre';
   return `${x} is the same day as ${d.with.map(w => `${w.title} (${half(w.time) === half(d.time) ? w.time : half(w.time)})`).join(' and ')}: ${+a} ${MON[+b]}, ${d.with.some(w => half(w.time) === half(d.time)) ? d.time : half(d.time)}`;
 });
@@ -164,9 +169,9 @@ function weekly(cs) {
   return { sum: known ? cls + (lo + hi) / 2 : null, text: `${cls + lo}${hi > lo ? ` to ${cls + hi}` : ''} hours`, sub: hi ? `${cls} in class plus study at home, ${lo}${hi > lo ? ` to ${hi}` : ''} on the project` : 'in class, plus study at home' };
 }
 /** The rows of the comparison: a question in plain words, each side's real value, and what the difference means. win: -1 left, 1 right, 0 level or not a matter of better. */
-function rows(A, B, b) {
+function rows(A, B) {
   const n1 = x => (Number.isInteger(x) ? x : x.toFixed(1)), diff = (l, rr, less, say) => (l == null || rr == null || Math.abs(l - rr) < .01 ? 0 : (l < rr) === less ? -1 : 1);
-  const who = w => (w < 0 ? 'Yours' : 'The other option'), fit = m => Math.round(m.part.fit * 100), wa = weekly(A.courses), wb = weekly(B.courses), f = diff(fit(A), fit(B), false), mixed = A.project !== B.project, w = mixed ? 0 : diff(wa.sum, wb.sum, true), e = diff(A.same, B.same, true);
+  const who = w => (w < 0 ? SIDE.a : SIDE.b), fit = m => Math.round(m.part.fit * 100), wa = weekly(A.courses), wb = weekly(B.courses), f = diff(fit(A), fit(B), false), mixed = A.project !== B.project, w = mixed ? 0 : diff(wa.sum, wb.sum, true), e = diff(A.same, B.same, true);
   const grade = m => { const g = m.courses.filter(c => !c.project).map(c => c.past?.g), all = g.length && g.every(Boolean); return { v: all ? g.reduce((a, x) => a + GRADES[x], 0) / g.length : null, text: m.courses.map(c => `${h(id(c))}: <b>${c.project ? 'set by your professor' : h(c.past?.g || 'no record')}</b>`).join('<br>') }; }, ga = grade(A), gb = grade(B), g = diff(ga.v, gb.v, false);
   const days = m => m.courses.flatMap(c => E.sameDay(c, [...M.base, ...m.courses]).map(d => `${id(c)} ${d.kind}, with ${d.with.map(x => x.no).join(' and ')}`)), cr = m => m.courses.reduce((a, c) => a + c.U, 0), d = cr(B) - cr(A);
   const cell = (v, sub, bar) => `<b>${v}</b>${bar != null ? `<i class="bar2" style="--p:${bar}%" aria-hidden="true"></i>` : ''}${sub ? `<small>${sub}</small>` : ''}`;
@@ -198,74 +203,80 @@ function decider(A, B, win) {
   if (!d.length || d[0][1] <= 0) return '';
   return `Mainly because it ${say[d[0][0]]}${d.at(-1)[1] < -.5 ? `, even though the other one ${say[d.at(-1)[0]]}` : ''}.`;
 }
-/** The courses offered while typing over a name in the comparison: same category, already fitting the rest of that side. */
-const swapSlots = k => (k === 'a' ? S.slots : UI.rslots.slots);
+/** Electives that match what is being typed: any DEL, HUEL, OPEL or project of this semester, not only the suggested ones. */
+function matches() {
+  const { k, i, q } = UI.cell, rest = column(k).filter((c, n) => c && n !== i), here = column(k)[i], t = q.trim().toLowerCase();
+  const pool = [...db.courses.filter(c => M.type(c) && c !== here && !(c.same && !c.no.toLowerCase().startsWith(t))), ...(S.proj === 'no' || rest.some(c => c.project) ? [] : M.proj.filter(c => c !== here))];
+  return E.findCourses(pool, q).map(c => ({ c, no: blocked(c, rest) })).filter(x => x.no !== 'Already in this column');
+}
 function swaps() {
-  const { k, i, q } = UI.edit, x = choicesFor(swapSlots(k))[i], kind = x.c.project ? 'project' : x.t, l = E.findCourses(x.list.filter(c => c !== x.c), q), show = l.slice(0, UI.edit.n); UI.edit.at = Math.min(UI.edit.at, show.length - 1);
-  if (!l.length) { const out = !x.c.project && E.findCourses(M.by[x.t].filter(c => c !== x.c), q)[0]; return `<p>${out ? `${h(out.title)} is suggested for you, but it clashes with or repeats the other course on this side.` : E.findCourses([x.c], q).length ? 'That is the one already shown.' : `No suggested ${kind} matches “${h(q)}”.`}</p>`; }
-  return show.map((c, n) => `<button id="sw${n}" role="option" tabindex="-1" data-a="swapTo" data-v="${h(c.no)}" aria-selected="${n === UI.edit.at}"><b>${h(c.title)}</b><small>${h(id(c))}, suits you ${M.scored.get(c.no).score}/100${c.past?.g ? `, average grade ${h(c.past.g)}` : ''}</small></button>`).join('') + (l.length > show.length ? `<button class="mo" tabindex="-1" data-a="swapMore">Show more (${l.length - show.length})</button>` : '');
+  const q = UI.cell.q.trim(); if (!q) return '';
+  const l = matches(), show = l.slice(0, UI.cell.n); UI.cell.at = Math.min(UI.cell.at, show.length - 1);
+  if (!l.length) {
+    const cdc = E.findCourses(M.base, q)[0], odd = E.findCourses(db.other.only.map(([no, title]) => ({ no, title })), q)[0];
+    return `<p>${cdc ? `${h(cdc.title)} is one of your compulsory courses.` : odd ? `${h(odd.title)} only runs in ${E.isOdd(S.sem) ? 'even' : 'odd'} semesters.` : `No DEL, HUEL or OPEL in ${S.sem} matches “${h(q)}”.`}</p>`;
+  }
+  return show.map(({ c, no }, n) => `<button id="sw${n}" role="option" tabindex="-1" data-a="put" data-v="${h(c.no)}" aria-selected="${n === UI.cell.at}"><b>${h(c.title)}</b><small><span class="ty ${M.type(c)}">${M.type(c)}</span> ${h(id(c))}${c.project ? ', project' : ''}</small>${no ? `<small class="warn">${h(no)}</small>` : ''}</button>`).join('') + (l.length > show.length ? `<button class="mo" tabindex="-1" data-a="swapMore">Show more (${l.length - show.length})</button>` : '');
 }
-function drawSwaps() { put('#swaps', swaps()); const f = $('#f-swap'); if (UI.edit.at >= 0) { f.setAttribute('aria-activedescendant', 'sw' + UI.edit.at); $('#sw' + UI.edit.at)?.scrollIntoView({ block: 'nearest' }); } else f.removeAttribute('aria-activedescendant'); }
-/** Puts course `no` in place `t` of one side, keeping what was tapped where it was on screen. */
-function setSlot(k, t, no, sel) {
-  const y = $('.ctop').getBoundingClientRect().top, next = swapSlots(k).map((s, i) => (i === +t ? { ...s, no } : s)); UI.edit = null;
-  if (k === 'a') { S.slots = next; save(); render(); } else { UI.rslots.slots = next; put('#arena', arena()); }
-  scrollBy(0, $('.ctop').getBoundingClientRect().top - y); $(sel)?.focus({ preventScroll: true });
+/** One box: an empty field to type in, or the course that was chosen. */
+function cell(k, i) {
+  const c = column(k)[i], on = UI.cell?.k === k && UI.cell.i === i, n = rowsLeft() > 1 ? `, course ${i + 1}` : '';
+  if (c && !on) return `<article class="ctile ${c.project ? 'PROJ' : M.type(c)}"><div class="ctl"><button class="cid" data-a="open" data-v="${h(c.no)}" aria-label="Details of ${h(c.title)}">${c.project ? 'Project' : M.type(c)}, <u>${h(id(c))}</u></button><button class="cx" data-a="clearCell" data-k="${k}" data-t="${i}" aria-label="Remove ${h(c.title)} from ${SIDE[k]}">×</button></div><button class="ct" data-a="editCell" data-k="${k}" data-t="${i}" aria-label="${h(c.title)}. Type another course for ${SIDE[k]}">${h(c.title)}</button></article>`;
+  return `<div class="cempty"><div class="cin"><input data-cell data-k="${k}" data-t="${i}" id="f-${k}${i}" maxlength="60" value="${on ? h(UI.cell.q) : ''}" placeholder="Type a course" role="combobox" aria-expanded="false" aria-controls="sw-${k}${i}" aria-autocomplete="list" aria-label="${SIDE[k]}${n}: course name or ID" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><div class="swaps ${k}" id="sw-${k}${i}" role="listbox" aria-label="Matching courses"></div></div><small>DEL, HUEL or OPEL</small></div>`;
 }
-function closeSwap(focus) { if (!UI.edit) return; const { k, i } = UI.edit; UI.edit = null; put('#arena', arena()); if (focus) $(`[data-a=swap][data-k=${k}][data-t="${i}"]`)?.focus({ preventScroll: true }); }
-function table(A, B, b) {
-  const l = rows(A, B, b), up = l.filter(x => x[4] > 0).length, down = l.filter(x => x[4] < 0).length, win = Math.abs(A.score - B.score) < .005 ? 0 : A.score > B.score ? -1 : 1;
-  const side = (m, k) => `<div class="cset">${choicesFor(m.slots).map(({ t, c, list, i }) => { const at = list.indexOf(c), kind = c.project ? 'project' : t, who = k === 'a' ? 'yours' : 'the other option', on = UI.edit?.k === k && UI.edit.i === i; return `<article class="ctile ${c.project ? 'PROJ' : t}"><button class="cid" data-a="open" data-v="${h(c.no)}" aria-label="Details of ${h(c.title)}">${c.project ? 'Project' : t}, <u>${h(id(c))}</u></button>${on ? `<div class="cs"><input id="f-swap" data-swap maxlength="60" value="${h(UI.edit.q)}" placeholder="Type a name" role="combobox" aria-expanded="true" aria-controls="swaps" aria-autocomplete="list" aria-label="Another ${kind} for ${who}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><div class="swaps ${k}" id="swaps" role="listbox" aria-label="Suggested ${kind}s">${swaps()}</div></div>` : `<button class="ct" data-a="swap" data-k="${k}" data-t="${i}" aria-label="${h(c.title)}. Change this ${kind} for ${who}">${h(c.title)}</button>`}${list.length > 1 ? `<div class="cpg"><button data-a="cturn" data-k="${k}" data-t="${i}" data-v="-1" aria-label="Previous ${kind} for ${who}">‹</button><span>${at + 1}/${list.length}</span><button data-a="cturn" data-k="${k}" data-t="${i}" data-v="1" aria-label="Next ${kind} for ${who}">›</button></div>` : ''}</article>`; }).join('')}</div>`;
-  const head = win ? `${win < 0 ? 'Yours' : 'The other option'} is the better match overall` : 'They are about equal overall', part = [down && `yours is better on ${down}`, up && `the other on ${up}`].filter(Boolean).join(' and ');
-  return `<div class="ctop"><h3>Yours<small>${h(names(A))}</small></h3><h3>${b}<small>${h(names(B))}</small></h3>${side(A, 'a')}${side(B, 'b')}</div><p class="hint">Tap a course name to type another one.</p>
-<p class="verdict" aria-live="polite"><b>${head}.</b> ${win ? decider(A, B, win) + ' ' : ''}${part ? `Of the five below, ${part}.` : 'The five below come out level.'}</p><div class="row mid"><button data-a="whyAll">${UI.why.length === l.length ? 'Hide the details' : 'Why? Show the details'}</button></div>
-<div class="crow">${l.map(([q, sub, x, y, w, say], i) => `<section><div class="cq"><h3>${q}</h3><small>${sub}</small></div><div class="cv ${w < 0 ? 'win' : w > 0 ? 'dim' : ''}">${x}${w < 0 ? '<em>Better</em>' : ''}</div><div class="cv r ${w > 0 ? 'win' : w < 0 ? 'dim' : ''}">${y}${w > 0 ? '<em>Better</em>' : ''}</div><p>${say}</p><details class="why2" data-why="${i}" ${UI.why.includes(i) ? 'open' : ''}><summary>Why?</summary><div class="wy"><div><h4>Yours</h4>${because(i, A)}</div><div><h4>${b}</h4>${because(i, B)}</div></div></details></section>`).join('')}</div>`;
+const drawCell = (k, i) => put(`#c-${k}${i}`, cell(k, i));
+function drawSwaps() {
+  const { k, i, at } = UI.cell, f = $(`#f-${k}${i}`), html = swaps(); if (!f) return; put(`#sw-${k}${i}`, html); f.setAttribute('aria-expanded', !!html);
+  if (at >= 0 && $('#sw' + at)) { f.setAttribute('aria-activedescendant', 'sw' + at); $('#sw' + at).scrollIntoView({ block: 'nearest' }); } else f.removeAttribute('aria-activedescendant');
 }
-/** Which option is on screen, a way to step through all of them, and the full list when asked for. */
-function chooser() {
-  const l = options(); if (l.length < 2) return '';
-  const key = mine().key, at = l.findIndex(m => m.key === key), here = l[at], own = !here || here.slots.some((x, i) => x.no !== S.slots[i]?.no);
-  // When a project is only a maybe, there are two bests: one with it and one without.
-  const top = mixes()[0], split = l[0] !== top, tag = m => (!split ? (m === l[0] ? 'best for you' : '') : m === l[0] ? 'best without a project' : m === top ? 'best with a project' : '');
-  const row = (m, i) => `<button class="opt" data-a="option" data-v="${i}" aria-pressed="${i === at}"><span class="mini" aria-hidden="true">${m.slots.map(x => `<i class="${byNo(x.no).project ? 'PRJ' : x.t}"></i>`).join('')}</span><span><b>${h(names(m))}${tag(m) ? `, ${tag(m)}` : ''}</b><small>${h(m.courses.map(c => c.title).join(', '))}</small></span></button>`;
-  return `<div class="chooser"><button data-a="option" data-v="${at - 1}" aria-label="Previous option" ${at < 1 ? 'disabled' : ''}>‹</button><div aria-live="polite"><b>${h(names(mine()))}</b><small>${at < 0 ? 'Your own' : `${at + 1} of ${l.length}`}${own ? ', changed by you' : tag(here) ? ', ' + tag(here) : ''}</small></div><button data-a="option" data-v="${at + 1}" aria-label="Next option" ${at >= l.length - 1 ? 'disabled' : ''}>›</button></div>
-<div class="row mid"><button data-a="options" aria-expanded="${UI.opts}">${UI.opts ? 'Hide the list' : `See all ${l.length} options`}</button></div>${UI.opts ? `<div class="opts">${l.slice(0, UI.optN).map(row).join('')}${l.length > UI.optN ? `<button data-a="moreOpts">Show more</button>` : ''}</div>` : ''}`;
+function closeCell() { if (!UI.cell) return; const { k, i } = UI.cell; UI.cell = null; drawCell(k, i); }
+/** The verdict and the table, once both columns have something in them. */
+function result() {
+  const a = filled('a'), b = filled('b'), say = k => { const p = problems(filled(k)); return p.length ? `<p class="note no"><b>${SIDE[k]} does not work yet.</b> ${p.map(h).join('. ')}.</p>` : ''; }, bad = ['a', 'b'].map(say).join('');
+  if (!a.length || !b.length) return `${bad}<p class="verdict">${!a.length && !b.length ? 'Type the courses you are thinking of in both columns, and the comparison shows up here.' : `Now add a course to ${a.length ? SIDE.b : SIDE.a}.`}</p>`;
+  const key = l => l.map(c => c.no).sort().join(); if (key(a) === key(b)) return `${bad}<p class="verdict">Both columns have the same course${a.length > 1 ? 's' : ''}. Change one to compare.</p>`;
+  return bad + table(stats(a), stats(b));
 }
-/** Two options side by side. Arrows under "Yours" change the student's own course; those under the other side only change what is being compared. */
-function rival() {
-  const l = options(), me = mine(), rest = l.filter(m => m.key !== me.key); if (!rest.length) return null;
-  const B = rest.find(m => m.key === UI.rival) || (S.proj === 'maybe' && !me.project && rest.find(m => m.project)) || rest[0]; UI.rival = B.key;
-  const ok = UI.rslots?.key === B.key && UI.rslots.slots.every(x => { const c = byNo(x.no); return c && (c.project ? c.type === x.t : M.by[x.t].includes(c)); });
-  if (!ok) UI.rslots = { key: B.key, slots: B.slots };
-  return { A: me, B: stats(UI.rslots.slots), rest };
+function table(A, B) {
+  const l = rows(A, B), up = l.filter(x => x[4] > 0).length, down = l.filter(x => x[4] < 0).length, pa = problems(A.courses).length, pb = problems(B.courses).length;
+  const win = Math.abs(A.score - B.score) < .005 ? 0 : A.score > B.score ? -1 : 1, part = [down && `${SIDE.a} is better on ${down}`, up && `${SIDE.b} on ${up}`].filter(Boolean).join(' and ');
+  const head = pa && pb ? 'Neither works as it is' : pa || pb ? `Only ${pa ? SIDE.b : SIDE.a} works as it is` : win ? `${win < 0 ? SIDE.a : SIDE.b} is the better match overall` : 'They are about equal overall';
+  return `<p class="verdict"><b>${head}.</b> ${win && !pa && !pb ? decider(A, B, win) + ' ' : ''}${part ? `Of the five below, ${part}.` : 'The five below come out level.'}</p><div class="row mid"><button data-a="whyAll">${UI.why.length === l.length ? 'Hide the details' : 'Why? Show the details'}</button></div>
+<div class="crow"><div class="chead" aria-hidden="true"><b>${SIDE.a}</b><b>${SIDE.b}</b></div>${l.map(([q, sub, x, y, w, say], i) => `<section><div class="cq"><h3>${q}</h3><small>${sub}</small></div><div class="cv ${w < 0 ? 'win' : w > 0 ? 'dim' : ''}">${x}${w < 0 ? '<em>Better</em>' : ''}</div><div class="cv r ${w > 0 ? 'win' : w < 0 ? 'dim' : ''}">${y}${w > 0 ? '<em>Better</em>' : ''}</div><p>${say}</p><details class="why2" data-why="${i}" ${UI.why.includes(i) ? 'open' : ''}><summary>Why?</summary><div class="wy"><div><h4>${SIDE.a}</h4>${because(i, A)}</div><div><h4>${SIDE.b}</h4>${because(i, B)}</div></div></details></section>`).join('')}</div>
+<details class="fold"><summary>See both weeks</summary><div class="wy">${[A, B].map((m, n) => { const w = E.solve([...M.base, ...m.courses]); return `<div><h4>${Object.values(SIDE)[n]}</h4>${w.ok ? week(w.picks) : '<p>These do not fit in one week.</p>'}</div>`; }).join('')}</div></details>`;
 }
-const titles = m => m.courses.map(c => c.title).join(' and ');
-function arena() {
-  const x = rival(); if (!x) return '';
-  const { A, B, rest } = x, row = m => `<button class="opt" data-a="${m === B ? 'pickRival' : 'rival'}" data-v="${m.key}" ${m === B ? `aria-expanded="${UI.pickRival}"` : ''}><span class="mini" aria-hidden="true">${m.slots.map(y => `<i class="${byNo(y.no).project ? 'PRJ' : y.t}"></i>`).join('')}</span><span><b>${h(titles(m))}</b><small>${h(names(m))}</small></span>${m === B ? `<em>${UI.pickRival ? 'Close' : 'Change'}</em>` : ''}</button>`;
-  return `<div class="stackv"><b class="with">Comparing yours with</b><div class="opts">${row(B)}${UI.pickRival ? rest.filter(m => m.key !== B.key).slice(0, UI.optN).map(row).join('') + (rest.length - 1 > UI.optN ? '<button data-a="moreRivals">Show more</button>' : '') : ''}</div></div>${table(A, B, 'Other option')}<div class="row mid"><button class="pri" data-a="useRival">Use the other option</button></div>`;
+/** Redraws the comparison without moving the page. */
+function board() { const n = rowsLeft(); for (const k of ['a', 'b']) for (let i = 0; i < n; i++) drawCell(k, i); put('#result', result()); put('#clear', clearBtn()); }
+const clearBtn = () => (filled('a').length + filled('b').length ? '<button data-a="clearAll">Clear both</button>' : '');
+function comparePage() {
+  if (!S.done || !M.b) return '<section class="page"><h1>Compare courses</h1><p class="verdict">Tell us your branch and semester first, so we know your compulsory courses and how many electives you have room for.</p><div class="row mid"><a class="btn pri" href="#find-1">Answer a few questions</a></div></section>';
+  const n = rowsLeft(), u = room(), used = M.base.reduce((a, c) => a + (c.U || 0), 0) + E.LIMIT - M.cap;
+  return `<section class="page wide"><div class="intro"><h1>Compare courses</h1><p>${u >= 3 ? `Your compulsory courses${M.added.length ? ' and added courses' : ''} take ${used} of ${E.LIMIT} units in ${S.sem}. That leaves room for ${n === 1 ? 'one elective' : u < 9 ? 'two electives' : `${Math.floor(u / 3)} electives. Compare up to two at a time`}.` : `Your compulsory courses already take ${used} of ${E.LIMIT} units in ${S.sem}, so an elective may not fit.`}</p></div>
+<div class="versus"><div class="ctop">${['a', 'b'].map(k => `<div class="cset"><h2>${SIDE[k]}</h2>${Array.from({ length: n }, (_, i) => `<div id="c-${k}${i}">${cell(k, i)}</div>`).join('')}</div>`).join('')}</div><div id="clear" class="row mid">${clearBtn()}</div><div id="result" class="versus" aria-live="polite">${result()}</div></div></section>`;
 }
+/** Adds the open course to a column from its page, or takes it out again. */
+const addTo = c => (S.done && M.b && M.type(c) ? `<div class="row addto"><span>Compare</span>${['a', 'b'].map(k => { const on = column(k).includes(c); return `<button data-a="toSide" data-k="${k}" data-v="${h(c.no)}" aria-pressed="${on}">${on ? `In ${SIDE[k]}` : `Add to ${SIDE[k]}`}</button>`; }).join('')}</div>` : '');
 /** The degree as tiles: finished, this semester, still to come. */
 function degree() {
   if (!M.plan) return '';
-  const p = M.plan, d = did(), n = M.b.need, now = t => S.slots.filter(x => x.t === t).length, row = (t, k) => { const got = Math.min(d[k], n[k]), add = Math.min(now(t), n[k] - got); return `<div class="deg ${t}"><span>${t}s</span><div aria-hidden="true">${Array.from({ length: n[k] }, (_, i) => `<i class="${i < got ? 'done' : i < got + add ? 'now' : ''}" style="--i:${i}"></i>`).join('')}</div><small>${got + add} of ${n[k]}</small></div>`; };
-  const after = p.left - p.now - 3 * Math.min(S.slots.length, p.courses);
-  return `<section class="degree"><h2>${p.left} credits left in your degree</h2>${row('HUEL', 'h')}${row('DEL', 'd')}${row('OPEL', 'o')}<p>${p.courses ? `You have ${p.courses} elective${p.courses > 1 ? 's' : ''} left over ${p.sems} semester${p.sems > 1 ? 's' : ''}, counting this one. The official chart would have you take ${p.pace > 4 ? 'as many as fit' : p.pace} now${p.pace < 3 && p.courses > p.pace ? '. More now means a lighter third year' : ''}.` : 'You have finished your electives. Anything more is extra.'} After ${S.sem}, ${after} credits remain, including ${p.ps} for Practice School II.</p></section>`;
+  const p = M.plan, d = did(), n = M.b.need, row = (t, k) => { const got = Math.min(d[k], n[k]); return `<div class="deg ${t}"><span>${t}s</span><div aria-hidden="true">${Array.from({ length: n[k] }, (_, i) => `<i class="${i < got ? 'done' : ''}" style="--i:${i}"></i>`).join('')}</div><small>${got} of ${n[k]}</small></div>`; };
+  return `<section class="degree"><h2>${p.left} credits left in your degree</h2>${row('HUEL', 'h')}${row('DEL', 'd')}${row('OPEL', 'o')}<p>${p.courses ? `You have ${p.courses} elective${p.courses > 1 ? 's' : ''} left over ${p.sems} semester${p.sems > 1 ? 's' : ''}, counting this one. The official chart would have you take ${p.pace > 4 ? 'as many as fit' : p.pace} now${p.pace < 3 && p.courses > p.pace ? '. More now means a lighter third year' : ''}.` : 'You have finished your electives. Anything more is extra.'} The credits include ${p.ps} for Practice School II.</p></section>`;
 }
 const put = (sel, html) => { const el = $(sel); if (el) el.innerHTML = html; };
 
 /** Everything that used to crowd the other pages. Each answer opens on its own. */
 function info() {
-  return `<section class="page"><h1>How it works</h1><div class="stackv"><details class="fold"><summary>What are DELs, HUELs and OPELs?</summary><div class="stackv"><p>A <b>DEL</b> is an elective from your own department. A <b>HUEL</b> is a humanities elective. An <b>OPEL</b> is an open elective, from almost any department.</p><p>A degree needs 3 HUELs, 4 to 6 DELs and about 5 OPELs. Your compulsory courses are called <b>CDCs</b>.</p><p>Your own department’s electives count as DELs, plus the courses from other departments in the <a href="${h(db.dels.url)}" target="_blank" rel="noopener">official course lists</a>. Newer courses may not be in those lists yet, so confirm in the ERP.</p></div></details><details class="fold"><summary>How are my electives chosen?</summary><div class="stackv"><p>We take out every course that clashes with your CDCs or needs something you have not done. Then we rank the rest by what you said matters most, your career, your further studies and past grading.</p><p>Two exams on one day are allowed, and we tell you when that happens. Two at the same time are not.</p><p>How a course links to a career or a field of study, its likely assessment and its workload. These come from course titles and class hours, not handouts. </p><p>We assume you passed every CDC before the semester you pick, and leave out any elective that needs more. ${db.courses.filter(c => !c.prereq && !c.unread).length} loaded courses have no entry in the official list${db.courses.some(c => c.unread) ? `, and we have not read the entries of ${db.courses.filter(c => c.unread).length} courses that only run in odd semesters` : ''}. Their pages say so.</p></div></details><details class="fold"><summary>How do projects (SOPs) work?</summary><div class="stackv"><p>A project is 3 credits of work with a professor instead of a class. There is no midsem or compre. You can take one a semester, from 2-2. In your own department it counts as a DEL, elsewhere as an OPEL.</p><p>Rules come from the <a href="${h(db.projects.rules)}" target="_blank" rel="noopener">ARCD questions page</a>, areas and hours from the <a href="${h(db.projects.guide)}" target="_blank" rel="noopener">Students’ Academic Cell guide</a> of 2023, and Mechanical professors from the <a href="${h(db.projects.faculty)}" target="_blank" rel="noopener">department</a>. Other departments’ professors are not loaded yet.</p></div></details><details class="fold"><summary>What does comparing mixes mean?</summary><div class="stackv"><p>Each option starts with its best courses for you. You can change any course on either side with the arrows.</p><p>The table shows the real numbers: how well it suits you, hours a week, exams on the same day, past grades and credits. The overall match weighs these by what you said matters most. That weighting is ours.</p><p>Arrows under “Yours” change your own courses. Arrows on the other side change only the comparison, until you tap “Use the other option”. Tap “Why?” on any row to see the working. Tap a course name there to type another one. Open any course to read what it is and what it covers.</p></div></details><details class="fold"><summary>How are my credits left worked out?</summary><div class="stackv"><p>Added up from the same charts: your CDCs, 3 HUELs, 4 to 6 DELs, 5 open electives and Practice School II (20 credits; a thesis is 16). Electives are counted at 3 credits each, so it is an estimate. Your ERP performance sheet has the exact number.</p></div></details><details class="fold"><summary>Where does the data come from?</summary><div class="stackv"><p>Course names, units, faculty, slots and exam dates come from the <a href="${h(db.source.url)}" target="_blank" rel="noopener">${h(db.source.title)}</a>. CDC lists come from <a href="${h(db.structure.url)}" target="_blank" rel="noopener">${h(db.structure.title)}</a>. Prerequisites come from the <a href="${h(db.prereqs.url)}" target="_blank" rel="noopener">${h(db.prereqs.title)}</a>. ${db.courses.length} courses are loaded for ${S.sem}.</p><p>2-1 and 3-1 use the <a href="${h(E.isOdd(S.sem) ? db.source.url : db.other.url)}" target="_blank" rel="noopener">odd-semester timetable</a>, and 2-2 and 3-2 use the <a href="${h(E.isOdd(S.sem) ? db.other.url : db.source.url)}" target="_blank" rel="noopener">even-semester one</a>. That is one year of each, and departments can change it.</p><p>The average grade and how far an A sat above it come from <a href="${h(db.curve.url)}" target="_blank" rel="noopener">${h(db.curve.title)}</a>, for the latest semester it has. ${db.courses.filter(c => c.past).length} of our courses have this. It shows the past, not a promise.</p><p><b>Not here yet:</b> the Second Semester 2026-27 timetable, which is not out yet, class hours of first-year courses, and 4-1.</p></div></details><details class="fold"><summary>Load a new timetable</summary><div class="stackv"><p>One section per line: <code>GS F232|Introductory Psychology|3 - 3|L1|Faculty|6155|M W F 8|10/03 FN1|05/05 FN</code>. JSON from a timetable generator may also work. It changes the slots on this device only.</p><textarea id="imp" rows="5" aria-label="Timetable rows"></textarea><div class="row"><button data-a="import">Load</button>${S.imported ? '<button data-a="unimport">Go back to the built-in timetable</button>' : ''}</div><div id="impmsg"></div></div></details></div></section>`;
+  return `<section class="page"><h1>How it works</h1><div class="stackv"><details class="fold"><summary>What are DELs, HUELs and OPELs?</summary><div class="stackv"><p>A <b>DEL</b> is an elective from your own department. A <b>HUEL</b> is a humanities elective. An <b>OPEL</b> is an open elective, from almost any department.</p><p>A degree needs 3 HUELs, 4 to 6 DELs and about 5 OPELs. Your compulsory courses are called <b>CDCs</b>.</p><p>Your own department’s electives count as DELs, plus the courses from other departments in the <a href="${h(db.dels.url)}" target="_blank" rel="noopener">official course lists</a>. Newer courses may not be in those lists yet, so confirm in the ERP.</p></div></details><details class="fold"><summary>How are my suggestions chosen?</summary><div class="stackv"><p>We take out every course that clashes with your CDCs or needs something you have not done. Then we rank the rest by what you said matters most, your career, your further studies and past grading.</p><p>Two exams on one day are allowed, and we tell you when that happens. Two at the same time are not.</p><p>How a course links to a career or a field of study, its likely assessment and its workload. These come from course titles and class hours, not handouts. </p><p>We assume you passed every CDC before the semester you pick, and leave out any elective that needs more. ${db.courses.filter(c => !c.prereq && !c.unread).length} loaded courses have no entry in the official list${db.courses.some(c => c.unread) ? `, and we have not read the entries of ${db.courses.filter(c => c.unread).length} courses that only run in odd semesters` : ''}. Their pages say so.</p></div></details><details class="fold"><summary>How do projects (SOPs) work?</summary><div class="stackv"><p>A project is 3 credits of work with a professor instead of a class. There is no midsem or compre. You can take one a semester, from 2-2. In your own department it counts as a DEL, elsewhere as an OPEL.</p><p>Rules come from the <a href="${h(db.projects.rules)}" target="_blank" rel="noopener">ARCD questions page</a>, areas and hours from the <a href="${h(db.projects.guide)}" target="_blank" rel="noopener">Students’ Academic Cell guide</a> of 2023, and Mechanical professors from the <a href="${h(db.projects.faculty)}" target="_blank" rel="noopener">department</a>. Other departments’ professors are not loaded yet.</p></div></details><details class="fold"><summary>How does Compare work?</summary><div class="stackv"><p>You fill both columns yourself. Type any DEL, HUEL, OPEL or project topic that runs in your semester, suggested or not. The number of boxes depends on the units left after your compulsory courses, up to two in each column.</p><p>If a course clashes, needs a course you have not done or goes over the unit limit, we say so but still let you compare it.</p><p>The table shows how well each option suits you, hours a week, exams on the same day, past grades and credits. The overall match weighs these by what you said matters most. That weighting is ours. Tap “Why?” to see the working.</p></div></details><details class="fold"><summary>How are my credits left worked out?</summary><div class="stackv"><p>Added up from the same charts: your CDCs, 3 HUELs, 4 to 6 DELs, 5 open electives and Practice School II (20 credits; a thesis is 16). Electives are counted at 3 credits each, so it is an estimate. Your ERP performance sheet has the exact number.</p></div></details><details class="fold"><summary>Where does the data come from?</summary><div class="stackv"><p>Course names, units, faculty, slots and exam dates come from the <a href="${h(db.source.url)}" target="_blank" rel="noopener">${h(db.source.title)}</a>. CDC lists come from <a href="${h(db.structure.url)}" target="_blank" rel="noopener">${h(db.structure.title)}</a>. Prerequisites come from the <a href="${h(db.prereqs.url)}" target="_blank" rel="noopener">${h(db.prereqs.title)}</a>. ${db.courses.length} courses are loaded for ${S.sem}.</p><p>2-1 and 3-1 use the <a href="${h(E.isOdd(S.sem) ? db.source.url : db.other.url)}" target="_blank" rel="noopener">odd-semester timetable</a>, and 2-2 and 3-2 use the <a href="${h(E.isOdd(S.sem) ? db.other.url : db.source.url)}" target="_blank" rel="noopener">even-semester one</a>. That is one year of each, and departments can change it.</p><p>The average grade and how far an A sat above it come from <a href="${h(db.curve.url)}" target="_blank" rel="noopener">${h(db.curve.title)}</a>, for the latest semester it has. ${db.courses.filter(c => c.past).length} of our courses have this. It shows the past, not a promise.</p><p><b>Not here yet:</b> the Second Semester 2026-27 timetable, which is not out yet, class hours of first-year courses, and 4-1.</p></div></details><details class="fold"><summary>Load a new timetable</summary><div class="stackv"><p>One section per line: <code>GS F232|Introductory Psychology|3 - 3|L1|Faculty|6155|M W F 8|10/03 FN1|05/05 FN</code>. JSON from a timetable generator may also work. It changes the slots on this device only.</p><textarea id="imp" rows="5" aria-label="Timetable rows"></textarea><div class="row"><button data-a="import">Load</button>${S.imported ? '<button data-a="unimport">Go back to the built-in timetable</button>' : ''}</div><div id="impmsg"></div></div></details></div></section>`;
 }
 /* ---------- pages ---------- */
 const V = {
-  home: () => `<section class="start"><div class="drop" aria-hidden="true"><i class="CORE"></i><i class="DEL"></i><i class="HUEL"></i><i class="OPEL"></i></div><h1>Pick the right electives</h1><div class="doors"><a class="door main" href="${S.done && M.b ? '#find' : '#find-1'}"><b>${S.done && M.b ? 'See my electives' : 'Find my electives'}</b><span>${S.done && M.b ? h(`${M.code} in ${S.sem}`) : 'Takes a minute'}</span></a><a class="door" href="#courses"><b>Look up a course</b><span>Grades, slots and exams</span></a></div>${S.done && M.b ? '<a class="quiet" href="#find-1">Change my answers</a>' : ''}</section>`,
+  home: () => `<section class="start"><div class="drop" aria-hidden="true"><i class="CORE"></i><i class="DEL"></i><i class="HUEL"></i><i class="OPEL"></i></div><h1>Pick the right electives</h1><div class="doors"><a class="door main" href="${S.done && M.b ? '#find' : '#find-1'}"><b>${S.done && M.b ? 'See my suggestions' : 'Find my electives'}</b><span>${S.done && M.b ? h(`${M.code} in ${S.sem}`) : 'Takes a minute'}</span></a><a class="door" href="#courses"><b>Look up a course</b><span>Grades, slots and exams</span></a></div>${S.done && M.b ? '<a class="quiet" href="#compare">Compare two options</a>' : ''}</section>`,
   find() {
     const at = +location.hash.split('-')[1] || (S.done && M.b ? 0 : 1);
     return at ? form(Math.min(at, last())) : results();
   },
-  courses: () => `<section class="page"><h1>Look up a course</h1><input id="q" class="bigq" type="search" data-q value="${h(UI.q)}" placeholder="Course ID or name, such as GS F232" aria-label="Course ID or name" autocomplete="off"><div id="list" class="stackv">${found()}</div></section>`,
+  compare: comparePage,
+  courses: () => S.done && M.b ? results() : `<section class="page"><h1>Look up a course</h1><input id="q" class="bigq" type="search" data-q value="${h(UI.q)}" placeholder="Course ID or name, such as GS F232" aria-label="Course ID or name" autocomplete="off"><div id="list" class="stackv">${found()}</div></section>`,
   info
 };
 /* ---------- the questions, one small step at a time ---------- */
@@ -289,36 +300,24 @@ const firstGap = () => [1, 2, 3, 4, 5].slice(0, last()).find(missing);
 function form(n) {
   const gap = firstGap() || 9;
   return `<section class="page"><form id="home" class="ask" data-step="${n}"><nav class="steps5" aria-label="Steps">${STEPS.slice(0, last()).map((t, i) => (i + 1 <= gap || i < n ? `<a href="#find-${i + 1}" class="${i + 1 < n ? 'past' : ''}" ${i + 1 === n ? 'aria-current="step"' : ''}>${t}</a>` : `<span>${t}</span>`)).join('')}</nav>
-${BODY[n]()}<div id="msg" role="alert"></div><div class="bar">${n > 1 ? `<a class="back" href="#find-${n - 1}">Back</a>` : ''}<button class="pri big">${n === last() ? 'Show my electives' : 'Next'}</button></div></form></section>`;
+${BODY[n]()}<div id="msg" role="alert"></div><div class="bar">${n > 1 ? `<a class="back" href="#find-${n - 1}">Back</a>` : ''}<button class="pri big">${n === last() ? 'Show my suggestions' : 'Next'}</button></div></form></section>`;
 }
+/** The Suggested tab: the lists, a search box and the credits left. Nothing is chosen for the student. */
 function results() {
-    const ps = picks(), cs = ps.map(x => x.c), k = E.scoreCombo(cs, M.scored, M.p, M.base), n = k.units + E.LIMIT - M.cap, drop = UI.drop ? ' in' : ''; UI.drop = false;
-    // Why the list is as short as it is, shown only once the student starts turning through it.
-    const whyFew = (t, list) => {
-      const a = db.courses.filter(c => M.type(c) === t && !S.taken.includes(c.no)), clash = a.filter(c => !E.fits(M.base, c).ok).length, pre = a.filter(c => E.fits(M.base, c).ok && M.pre(c).state === 'missing').length, rest = a.length - clash - pre - list.length;
-      const bits = [clash && `${clash} clash${clash > 1 ? '' : 'es'} with your CDCs`, pre && `${pre} need${pre > 1 ? '' : 's'} a course you have not done`, rest > 0 && `${rest} clash${rest > 1 ? '' : 'es'} with your other picks`].filter(Boolean);
-      return bits.length ? `<small class="few">${a.length} ${t}s run in ${S.sem}. ${bits.join(', ')}.</small>` : '';
-    };
-    const card = ({ t, c, list, i }) => {
-      const s = M.scored.get(c.no), at = list.indexOf(c) + 1;
-      if (c.project) return `<article class="pick PROJ${drop}" style="--i:${i}"><b>Project, counts as ${t === 'DEL' ? 'a DEL' : 'an OPEL'}</b><h2>${h(c.title)}</h2><p>${h(id(c))}, with ${c.project.named ? 'Prof. ' + h(c.project.profs[0]) : `a ${h(db.projects.depts[c.dept].name)} professor`}. ${c.project.chosen ? 'Your own topic' : h(s.why.find(w => ['explore', 'career', 'study', 'want', 'strength'].includes(w.f))?.t || (t === 'DEL' ? 'In your own department' : 'Outside your department'))}.</p><p class="pre">3 credits. No midsem or compre. ${hoursOf(c) ? h(hoursOf(c)[0].toUpperCase() + hoursOf(c).slice(1)) + ' hours a week.' : ''}<br>The professor must agree first.${['ms', 'phd'].includes(S.plan) ? `<br>Research work like this also helps ${PLAN_AS[S.plan]} application.` : ''}</p><div class="row"><button data-a="open" data-v="${h(c.no)}">Get this project</button>${c.project.chosen ? '<a class="btn" href="#find-5">Change topic</a>' : `<button data-a="pnext" data-v="${i}">Another area</button>`}</div></article>`;
-      return `<article class="pick ${t}${drop}" style="--i:${i}"><b>${t}</b><h2>${h(c.title)}</h2><p>${h(c.no)}. ${h(s.why[0]?.t || (list.length < 2 ? `The only ${t} that fits with the rest` : marks() && c.past?.g ? `The average student got ${/^A/.test(c.past.g) ? 'an' : 'a'} ${c.past.g}` : 'Fits your timetable'))}.</p><p class="pre">${c.U} units<br>${h(preLine(c))}<br>${runs(c)}${dayLines(c).map(l => '<br>' + h(l)).join('')}</p><div class="row"><button data-a="open" data-v="${h(c.no)}">Details</button>${list.length < 2 ? '' : UI.turned[i] ? `<span class="pg"><button data-a="turn" data-t="${i}" data-v="-1" aria-label="Previous ${t}" ${at < 2 ? 'disabled' : ''}>‹</button>${at} of ${list.length}<button data-a="turn" data-t="${i}" data-v="1" aria-label="Next ${t}" ${at >= list.length ? 'disabled' : ''}>›</button></span>` : `<button data-a="turn" data-t="${i}" data-v="1">Change this course</button>`}${UI.turned[i] ? whyFew(t, list) : ''}</div></article>`;
-    };
-    const jump = (n, t) => `<a href="#find-${n}" title="Change this">${h(t)}</a>`, you = [jump(1, `${M.code} in ${S.sem}`), jump(2, `CGPA ${S.cgpa}`), jump(3, GOALS.find(g => g[0] === S.goal)[1]), ...(marks() ? [] : [jump(4, E.careerTopics(S.career).names[0] || S.career)]), ...(S.plan ? [jump(4, E.studyAs(S.plan, S.field).replace(/^an? /, '').replace(/^./, x => x.toUpperCase()))] : []), ...(canProject() ? [jump(5, { yes: 'With a project', no: 'No project', maybe: 'Project or not' }[S.proj])] : [])].join('');
-    const none = `<p class="note">Nothing more fits. Your CDCs${M.added.length ? ' and added courses' : ''} take ${n} of the ${E.LIMIT} units a semester allows${S.proj === 'yes' ? ', which leaves no room for a project' : ''}.</p>`, ungraded = cs.filter(c => !c.past && !c.project).map(c => c.no);
-    return `<section class="page wide"><div class="intro"><h1>Your electives</h1><div class="you" role="group" aria-label="Your answers. Tap one to change it">${you}</div></div>${cs.length ? `<div id="chooser" class="stackv">${chooser()}</div>` : ''}${cs.length ? `<div class="picks n${cs.length}">${ps.map(card).join('')}</div>` : none}
-<div class="intro"><p>${k.issues.length ? h(k.issues[0]) + '.' : `${n > E.LIMIT ? `${n} units is over the ${E.LIMIT}-unit limit, so drop an added course.` : `${n} of ${E.LIMIT} units, with no clashes.`}`} Uses the <a href="#info">${h(db.semester.replace(' Semester', ' semester').toLowerCase())} timetable</a>.${marks() && ungraded.length ? ` Grading is from past semesters and can change. No grading on record for ${h(ungraded.join(', '))}.` : ''}</p></div>
-${cs.length && options().length > 1 ? `<details class="fold" id="cmp" ${UI.cmp ? 'open' : ''}><summary>Compare with another option</summary><section id="arena" class="versus">${UI.cmp ? arena() : ''}</section></details>` : ''}
-<details class="fold" id="myweek"><summary>See my week</summary>${k.timetable.ok ? week(k.timetable.picks) : ''}</details>${M.plan ? `<details class="fold"><summary>See my credits left</summary>${degree()}</details>` : ''}</section>`;
+  const jump = (n, t) => `<a href="#find-${n}" title="Change this">${h(t)}</a>`, you = [jump(1, `${M.code} in ${S.sem}`), jump(2, `CGPA ${S.cgpa}`), jump(3, GOALS.find(g => g[0] === S.goal)[1]), ...(marks() ? [] : [jump(4, E.careerTopics(S.career).names[0] || S.career)]), ...(S.plan ? [jump(4, E.studyAs(S.plan, S.field).replace(/^an? /, '').replace(/^./, x => x.toUpperCase()))] : []), ...(canProject() ? [jump(5, { yes: 'With a project', no: 'No project', maybe: 'Project or not' }[S.proj])] : [])].join('');
+  return `<section class="page wide"><div class="intro"><h1>Suggested for you</h1><div class="you" role="group" aria-label="Your answers. Tap one to change it">${you}</div><p>These suit your answers and fit with your compulsory courses. Highest past grade first, which does not mean a course is easy.</p></div>
+<input id="q" class="bigq narrow" type="search" data-q value="${h(UI.q)}" placeholder="Look up any course" aria-label="Course ID or name" autocomplete="off"><div id="list" class="stackv">${found()}</div>
+<div class="row mid"><a class="btn pri" href="#compare">Compare two options</a></div>${M.plan ? `<details class="fold"><summary>See my credits left</summary>${degree()}</details>` : ''}</section>`;
 }
 function found() {
   const q = UI.q.trim().toLowerCase().replace(/^([a-z]{2,5})\s*(f\d*)$/, '$1 $2'); if (q.length < 2) {
     if (!S.done || !M.b) return '<p class="note">Answer a few questions and your suggested HUELs, OPELs and DELs show up here.</p><div class="row mid"><a class="btn" href="#find-1">Find my electives</a></div>';
-    const on = new Set(picks().map(x => x.c.no)), g = c => GRADES[c.past?.g] ?? -1, by = (x, y) => g(y) - g(x) || (x.past?.up ?? 999) - (y.past?.up ?? 999) || M.scored.get(y.no).score - M.scored.get(x.no).score;
-    return `<div class="stackv"><h2>Suggested for you</h2><small>${h(M.code)} in ${S.sem}. The courses that suit you best and fit your timetable, highest past grade first. A high past grade does not mean a course is easy.</small></div>` + ['HUEL', 'OPEL', 'DEL'].map(t => {
-      const l = M.by[t].slice(0, Math.max(10, UI.sug[t] || 0)).sort(by), n = UI.sug[t] || 5; if (!l.length) return '';
-      return `<h3 class="ty ${t}">${t}s</h3>` + l.slice(0, n).map(c => `<button class="hit sug ${t}" data-a="open" data-v="${h(c.no)}"><b>${h(c.title)}</b><small>${h(c.no)}, suits you ${M.scored.get(c.no).score}/100${on.has(c.no) ? ', in your electives' : ''}</small><em>${h(c.past?.g || '–')}<small>${c.past?.g ? 'average' : 'no record'}</small></em></button>`).join('') + (l.length > n || M.by[t].length > l.length ? `<div><button data-a="moreSug" data-v="${t}">Show more ${t}s</button></div>` : '');
-    }).join('') + `<small>Grades are from <a href="${h(db.curve.url)}" target="_blank" rel="noopener">${h(db.curve.title)}</a>, the latest semester on record.</small>`;
+    const g = c => GRADES[c.past?.g] ?? -1, by = (x, y) => g(y) - g(x) || (x.past?.up ?? 999) - (y.past?.up ?? 999) || M.scored.get(y.no).score - M.scored.get(x.no).score;
+    const group = (t, l, more) => `<section class="sgroup"><h2 class="ty ${t}">${t === 'PROJ' ? 'Projects (SOP)' : t + 's'}</h2>${l || `<p>No ${t} fits this semester.</p>`}${more}</section>`;
+    return `<div class="sugs">${['HUEL', 'OPEL', 'DEL'].map(t => {
+      const l = M.by[t].slice(0, Math.max(10, UI.sug[t] || 0)).sort(by), n = UI.sug[t] || 5;
+      return group(t, l.slice(0, n).map(c => `<button class="hit sug ${t}" data-a="open" data-v="${h(c.no)}"><b>${h(c.title)}</b><small>${h(c.no)}, suits you ${M.scored.get(c.no).score}/100</small><em>${h(c.past?.g || '–')}<small>${c.past?.g ? 'average' : 'no record'}</small></em></button>`).join(''), l.length > n || M.by[t].length > l.length ? `<div><button data-a="moreSug" data-v="${t}">Show more ${t}s</button></div>` : '');
+    }).join('')}</div>${canProject() && S.proj !== 'no' && M.best.length ? group('PROJ', `<p>3 credits with a professor, and no midsem or compre.</p><div class="sugs">${M.best.map(({ c }) => `<button class="hit PROJ" data-a="open" data-v="${h(c.no)}" aria-pressed="false"><b>${h(c.title)}</b><small>${h(id(c))}, counts as ${c.type === 'DEL' ? 'a DEL' : 'an OPEL'}</small></button>`).join('')}</div>`, '') : ''}<small>Grades are from <a href="${h(db.curve.url)}" target="_blank" rel="noopener">${h(db.curve.title)}</a>, the latest semester on record. Uses the <a href="#info">${h(db.semester.replace(' Semester', ' semester').toLowerCase())} timetable</a>.</small>`;
   }
   const a = db.courses.filter(c => (c.no + ' ' + c.title).toLowerCase().includes(q) && !(c.same && !c.no.toLowerCase().startsWith(q)));
   return a.slice(0, UI.n).map(c => `<button class="hit ${M.type(c) || 'CORE'}" data-a="open" data-v="${h(c.no)}"><b>${h(c.title)}</b><small>${h(c.no)}${M.type(c) ? ', ' + M.type(c) : ''}</small></button>`).join('') + (a.length > UI.n ? '<div><button data-a="moreHits">Show more</button></div>' : '') + db.other.only.filter(([n, t]) => (n + ' ' + t).toLowerCase().includes(q)).slice(0, UI.n).map(([n, t]) => `<div class="hit CORE"><b>${h(t)}</b><small>${h(n)}. ${E.isOdd(S.sem) ? 'Even' : 'Odd'} semesters only</small></div>`).join('') || '<p class="note">No course found with that ID or name.</p>';
@@ -330,7 +329,7 @@ function mail(c, prof) {
 }
 function openProject(c) {
   const d = db.projects.depts[c.dept], a = c.project, s = M.scored.get(c.no), L = (u, t) => `<a href="${h(u)}" target="_blank" rel="noopener">${t}</a>`;
-  sheet.innerHTML = `<div class="sheet"><button class="x" data-a="close" aria-label="Close">×</button><div class="stackv"><p><span class="ty ${c.type}">${c.type}</span> ${h(id(c))}, 3 units</p><h1>${h(c.title)}</h1><p>A study project with a ${h(d.name)} professor, in place of a class. No midsem or compre. You are judged on your work, reports and presentations.</p></div>
+  sheet.innerHTML = `<div class="sheet"><button class="x" data-a="close" aria-label="Close">×</button><div class="stackv"><p><span class="ty ${c.type}">${c.type}</span> ${h(id(c))}, 3 units</p><h1>${h(c.title)}</h1><p>A study project with a ${h(d.name)} professor, in place of a class. No midsem or compre. You are judged on your work, reports and presentations.</p><div id="addto">${addTo(c)}</div></div>
 ${s.why.filter(w => w.f !== 'workload').length ? `<section><h2>Why it suits you</h2><ul class="why">${s.why.filter(w => w.f !== 'workload').map(w => `<li>${h(w.t)}</li>`).join('')}</ul></section>` : ''}
 <section><h2>Who to ask</h2>${a.named ? `<p>Prof. ${h(a.profs[0])}, as you entered. Ask whether they are taking students and whether the topic suits them.</p>` : a.profs.length ? `<p>These professors list work in ${a.chosen ? h(a.area.toLowerCase().includes('(') ? a.area : E.low(a.area)) + ', the closest area to your topic' : 'this area'}:</p><ul class="why">${a.profs.map(n => `<li>Prof. ${h(n)}</li>`).join('')}</ul><p>From the ${L(db.projects.faculty, 'department’s list')}. Newer professors may be missing.</p>` : `<p>${a.chosen ? `Look for a professor close to your topic in the ${d.url ? L(d.url, h(d.name) + ' department') : h(d.name) + ' department'}.` : `The ${L(d.url, h(d.name) + ' department')} works in this area.`} Its faculty pages show who does what.</p>`}</section>
 <section><h2>What to write</h2><pre class="mail" id="mail">${h(mail(c, a.profs[0]))}</pre><div><button class="pri" data-a="mail" data-v="${h(c.no)}">Copy email</button></div><p>Fill in the brackets. Professors reply more often to someone who has read their work.</p></section>
@@ -356,7 +355,7 @@ function curveLink(c) {
 async function loadAbout() { if (about) return; try { const r = await fetch($('link[data-about]').href); if (!r.ok) throw 0; about = await r.json(); } catch { about = undefined; } if (sheet.open && openNo && $('#about')) { const c = byNo(openNo); $('#about').innerHTML = aboutBlock(c); if (about) $('#marks').innerHTML = curveLink(c); } if (!about) about = null; }
 function openCourse(no) {
   const c = byNo(no); if (c.project) return openProject(c); openNo = no; const t = M.type(c), s = M.scored.get(no), fit = M.b && t ? E.fits(M.base, c) : null;
-  sheet.innerHTML = `<div class="sheet"><button class="x" data-a="close" aria-label="Close">×</button><div class="stackv"><p>${t ? `<span class="ty ${t}">${t}</span> ` : ''}${h(no)}, ${c.U} units</p><h1>${h(c.title)}</h1>${fit ? `<p class="note ${fit.ok ? '' : 'no'}">${fit.ok ? 'Fits with your CDCs.' : h(fit.reason) + '.'}</p>` : ''}</div>
+  sheet.innerHTML = `<div class="sheet"><button class="x" data-a="close" aria-label="Close">×</button><div class="stackv"><p>${t ? `<span class="ty ${t}">${t}</span> ` : ''}${h(no)}, ${c.U} units</p><h1>${h(c.title)}</h1>${fit ? `<p class="note ${fit.ok ? '' : 'no'}">${fit.ok ? 'Fits with your CDCs.' : h(fit.reason) + '.'}</p>` : ''}<div id="addto">${addTo(c)}</div></div>
 <section id="about">${aboutBlock(c)}</section>
 ${t && S.done && s.why.length ? `<section><h2>Why it suits you</h2><ul class="why">${s.why.map(w => `<li>${h(w.t)}</li>`).join('')}${s.watch.map(w => `<li class="w">${h(w)}</li>`).join('')}</ul></section>` : ''}
 ${preBlock(c)}
@@ -367,68 +366,64 @@ ${preBlock(c)}
 
 /* ---------- render and events ---------- */
 function render() {
-  const r = route(), f = document.activeElement?.id;
-  document.body.dataset.page = r; $('#nav').innerHTML = [['find', 'Electives'], ['courses', 'Courses']].map(([k, t]) => `<a href="#${k}" ${k === r ? 'aria-current="page"' : ''}>${t}</a>`).join('');
+  const r = route(), f = document.activeElement?.id; UI.cell = null;
+  document.body.dataset.page = r; $('#nav').innerHTML = [['find', 'Suggested'], ['compare', 'Compare']].map(([k, t]) => `<a href="#${k}" ${k === (r === 'courses' ? 'find' : r) ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   view.innerHTML = V[r](); const el = f && document.getElementById(f); if (el) { el.focus({ preventScroll: true }); if (el.matches('input') && el.type !== 'search') el.setSelectionRange(el.value.length, el.value.length); }
 }
 const redo = fn => { fn(); model(); save(); render(); };
 let tt; const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 3000); };
-const setBase = fn => redo(() => { S.base = fn(M.cdc.map(c => c.no)); S.slots = null; });
-const reset = () => { S.slots = null; UI.rival = null; UI.turned = {}; };
+const setBase = fn => redo(() => { S.base = fn(M.cdc.map(c => c.no)); });
 /** Puts one more course beside the CDCs, if its classes and exams allow it. */
 function addCourse(v) {
   const c = byNo(v) || bare(v), fit = E.fits(M.base, c), n = M.base.reduce((a, x) => a + (x.U || 0), 0) + (c.U || 0);
   UI.amsg = !fit.ok ? `${c.title} cannot be added. ${fit.reason}.` : n > M.cap ? `${c.title} would take you to ${n + E.LIMIT - M.cap} units. The limit is ${E.LIMIT}.` : '';
   if (UI.amsg) return put('#cdc', cdcBox());
-  UI.adding = false; UI.aq = ''; redo(() => { S.added = [...S.added, v]; reset(); });
+  UI.adding = false; UI.aq = ''; redo(() => { S.added = [...S.added, v];  });
 }
 /** The odd semester's courses load the first time they are needed. */
 async function needOdd() { if (odd) return true; try { const r = await fetch($('link[data-odd]').href); if (!r.ok) throw 0; odd = { ...all, ...(await r.json()) }; return true; } catch { toast('The odd-semester courses did not load. Check your connection'); return false; } }
 const A = {
   open: openCourse, close: () => sheet.close(), edit: () => { UI.edit = !UI.edit; $('#cdc').innerHTML = cdcBox(); },
-  sem: async v => { if (E.isOdd(v) && !(await needOdd())) return; redo(() => { S.sem = v; S.base = null; S.added = []; S.did = null; UI.amsg = ''; UI.adding = false; reset(); }); },
-  drop: v => setBase(a => a.filter(x => x !== v)), swap: v => setBase(a => [...a, v]), reset: () => redo(() => { S.base = null; S.slots = null; }),
-  adding: () => { UI.adding = true; UI.amsg = ''; put('#cdc', cdcBox()); $('#f-add').focus(); }, add: addCourse, unadd: v => redo(() => { S.added = S.added.filter(x => x !== v); reset(); }),
-  did: (v, el) => redo(() => { const k = el.dataset.k, d = did(); S.did = { ...d, [k]: Math.max(0, d[k] + +v) }; reset(); }),
-  tookit: v => { sheet.close(); redo(() => { S.taken = [...S.taken, v]; reset(); }); toast('Hidden from your picks'); }, untake: () => redo(() => { S.taken = []; reset(); }),
-  topicBy: v => redo(() => { S.topicBy = v; S.pin = ''; reset(); }), pin: v => redo(() => { S.pin = v; reset(); }),
-  proj: v => redo(() => { S.proj = v; reset(); }),
-  option: v => { const m = typeof v === 'object' ? v : options()[+v]; if (!m) return; const from = $('.chooser').getBoundingClientRect().top; redo(() => { S.slots = m.slots; S.mix = m.key; UI.rival = null; UI.turned = {}; UI.drop = true; UI.opts = false; UI.cmp = false; }); const to = $('.chooser').getBoundingClientRect().top; if (from >= 0) scrollBy(0, to - from); else $('.chooser').scrollIntoView({ block: 'start' }); },
-  rival: v => { UI.edit = null; UI.rival = v; UI.rslots = null; UI.pickRival = false; put('#arena', arena()); }, pickRival: () => { UI.pickRival = !UI.pickRival; UI.optN = 8; put('#arena', arena()); }, moreRivals: () => { UI.optN += 12; put('#arena', arena()); },
-  whyAll: () => { UI.why = UI.why.length === 5 ? [] : [0, 1, 2, 3, 4]; put('#arena', arena()); },
-  useRival: () => A.option({ key: UI.rslots.key, slots: UI.rslots.slots }),
-  cturn: (v, el) => { const { k, t } = el.dataset, x = choicesFor(swapSlots(k))[+t]; setSlot(k, t, x.list[(x.list.indexOf(x.c) + +v + x.list.length) % x.list.length].no, `[data-a=cturn][data-k=${k}][data-t="${t}"][data-v="${v}"]`); },
-  swap: (v, el) => { UI.edit = { k: el.dataset.k, i: +el.dataset.t, q: '', at: -1, n: 8 }; put('#arena', arena()); $('#f-swap').focus({ preventScroll: true }); const y = $('.cs').getBoundingClientRect().top; if (y > innerHeight * .3 || y < 90) scrollBy({ top: y - 130, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); },
-  swapTo: v => { const { k, i } = UI.edit; setSlot(k, i, v, `[data-a=swap][data-k=${k}][data-t="${i}"]`); }, swapMore: () => { UI.edit.n += 20; drawSwaps(); },
-  options: () => { UI.opts = !UI.opts; UI.optN = 8; put('#chooser', chooser()); }, moreOpts: () => { UI.optN += 12; put('#chooser', chooser()); },
-  goal: v => redo(() => { S.goal = v; S.slots = null; }), good: v => redo(() => { S.good = S.good.includes(v) ? S.good.filter(x => x !== v) : [...S.good, v]; S.slots = null; }),
-  career: v => redo(() => { S.career = v; S.slots = null; }), more: () => { UI.more = true; put('#fit', fitBlock()); },
-  plan: v => redo(() => { if ((v === 'mba') !== (S.plan === 'mba')) S.field = ''; S.plan = v; S.slots = null; }), field: v => redo(() => { S.field = v; S.slots = null; }), moref: () => { UI.moref = true; put('#study', studyBlock()); },
-  turn: (v, el) => { const i = +el.dataset.t, x = picks()[i], n = x.list[x.list.indexOf(x.c) + +v]; if (n) { UI.turned[i] = true; S.slots = S.slots.map((s, k) => (k === i ? { ...s, no: n.no } : s)); const was = $('#myweek')?.open; save(); render(); if (was) $('#myweek').open = true; } },
-  pnext: v => { const x = S.slots[+v], a = M.proj.filter(c => c.type === x.t), i = a.findIndex(c => c.no === x.no); S.slots = S.slots.map((s, k) => (k === +v ? { ...s, no: a[(i + 1) % a.length].no } : s)); save(); render(); },
+  sem: async v => { if (E.isOdd(v) && !(await needOdd())) return; redo(() => { S.sem = v; S.base = null; S.added = []; S.did = null; UI.amsg = ''; UI.adding = false;  }); },
+  drop: v => setBase(a => a.filter(x => x !== v)), swap: v => setBase(a => [...a, v]), reset: () => redo(() => { S.base = null; }),
+  adding: () => { UI.adding = true; UI.amsg = ''; put('#cdc', cdcBox()); $('#f-add').focus(); }, add: addCourse, unadd: v => redo(() => { S.added = S.added.filter(x => x !== v);  }),
+  did: (v, el) => redo(() => { const k = el.dataset.k, d = did(); S.did = { ...d, [k]: Math.max(0, d[k] + +v) };  }),
+  tookit: v => { sheet.close(); redo(() => { S.taken = [...S.taken, v];  }); toast('Hidden from your suggestions'); }, untake: () => redo(() => { S.taken = [];  }),
+  topicBy: v => redo(() => { S.topicBy = v; S.pin = '';  }), pin: v => redo(() => { S.pin = v;  }),
+  proj: v => redo(() => { S.proj = v;  }),
+  whyAll: () => { UI.why = UI.why.length === 5 ? [] : [0, 1, 2, 3, 4]; put('#result', result()); },
+  editCell: (v, el) => { const { k, t } = el.dataset; UI.cell = { k, i: +t, q: '', at: -1, n: 8 }; drawCell(k, +t); $(`#f-${k}${t}`).focus({ preventScroll: true }); reveal($(`#f-${k}${t}`)); },
+  put: v => { const { k, i } = UI.cell; UI.cell = null; setCell(k, i, v); board(); $(`#c-${k}${i} .ct`)?.focus({ preventScroll: true }); }, swapMore: () => { UI.cell.n += 20; drawSwaps(); },
+  clearCell: (v, el) => { const { k, t } = el.dataset; setCell(k, +t, null); board(); }, clearAll: () => { S.cmp = { a: [], b: [] }; UI.why = []; save(); board(); },
+  toSide: (v, el) => { const k = el.dataset.k, cs = column(k), c = byNo(v), at = cs.indexOf(c), free = cs.indexOf(null); if (at < 0 && free < 0) return toast(`${SIDE[k]} is full. Remove a course there first`); setCell(k, at < 0 ? free : at, at < 0 ? v : null); put('#addto', addTo(c)); if (route() === 'compare') board(); toast(at < 0 ? `Added to ${SIDE[k]}` : `Removed from ${SIDE[k]}`); },
+  goal: v => redo(() => { S.goal = v; }), good: v => redo(() => { S.good = S.good.includes(v) ? S.good.filter(x => x !== v) : [...S.good, v]; }),
+  career: v => redo(() => { S.career = v; }), more: () => { UI.more = true; put('#fit', fitBlock()); },
+  plan: v => redo(() => { if ((v === 'mba') !== (S.plan === 'mba')) S.field = ''; S.plan = v; }), field: v => redo(() => { S.field = v; }), moref: () => { UI.moref = true; put('#study', studyBlock()); },
   mail: async v => { const c = byNo(v); try { await navigator.clipboard.writeText(mail(c, c.project.profs[0])); toast('Email copied'); } catch { toast('Your browser blocked copying'); } },
   moreSug: v => { UI.sug[v] = (UI.sug[v] || 5) + 10; $('#list').innerHTML = found(); },
   moreHits: () => { UI.n += 5; $('#list').innerHTML = found(); },
   theme: () => { const e = document.documentElement, t = e.dataset.theme === 'light' ? 'dark' : 'light'; e.dataset.theme = t; try { localStorage.setItem('electiveiq.theme', t); } catch { /* not saved */ } },
-  import: () => { const r = parseAny($('#imp').value), n = applyImport(r.courses); if (!n) { $('#impmsg').innerHTML = `<p class="note no">Nothing loaded. ${h(r.errors[0] || 'No line matched a known course')}.</p>`; return; } redo(() => { S.imported = r.courses; S.slots = null; }); toast(`${n} course${n > 1 ? 's' : ''} updated`); },
-  unimport: () => { S.imported = null; S.slots = null; save(); location.reload(); }
+  import: () => { const r = parseAny($('#imp').value), n = applyImport(r.courses); if (!n) { $('#impmsg').innerHTML = `<p class="note no">Nothing loaded. ${h(r.errors[0] || 'No line matched a known course')}.</p>`; return; } redo(() => { S.imported = r.courses; }); toast(`${n} course${n > 1 ? 's' : ''} updated`); },
+  unimport: () => { S.imported = null; save(); location.reload(); }
 };
 /** Replaces slots, faculty and exam dates of courses we know. Returns how many changed. */
 function applyImport(list) { let n = 0; const into = E.isOdd(S.sem) ? odd : all; for (const c of list || []) { const i = into.courses.findIndex(x => x.no === c.no); if (i >= 0) { const o = into.courses[i]; into.courses[i] = { ...o, sections: c.sections, midsem: c.midsem, compre: c.compre }; n++; } } return n; }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && (db || b.dataset.a === 'theme')) A[b.dataset.a]?.(b.dataset.v, b); else if (e.target === sheet) sheet.close(); });
-// typing over a course name: the list keeps the keyboard open, and closes when you leave it
-document.addEventListener('mousedown', e => { if (e.target.closest('#swaps')) e.preventDefault(); });
-document.addEventListener('click', e => { if (UI.edit && e.target.isConnected && !e.target.closest('.cs, [data-a=swap]')) closeSwap(); });
+// Typing in a comparison box. Pressing on the list keeps the keyboard open; leaving the box closes it.
+const reveal = el => { const y = el.getBoundingClientRect().top; if (y > innerHeight * .35 || y < 80) scrollBy({ top: y - 130, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
+document.addEventListener('mousedown', e => { if (e.target.closest('.swaps')) e.preventDefault(); });
+document.addEventListener('focusin', e => { const d = e.target.dataset; if (!db || !('cell' in d) || (UI.cell?.k === d.k && UI.cell.i === +d.t)) return; const o = UI.cell; UI.cell = { k: d.k, i: +d.t, q: e.target.value, at: -1, n: 8 }; if (o) drawCell(o.k, o.i); reveal(e.target); });
+document.addEventListener('focusout', e => { if ('cell' in e.target.dataset) setTimeout(() => { if (UI.cell && document.activeElement?.id !== `f-${UI.cell.k}${UI.cell.i}`) closeCell(); }, 0); });
 document.addEventListener('keydown', e => {
-  if (e.target.id !== 'f-swap') return; const n = document.querySelectorAll('#swaps [role=option]').length;
-  if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); closeSwap(true); }
-  else if (e.key === 'Enter') { e.preventDefault(); const b = $('#sw' + UI.edit.at); if (b) A.swapTo(b.dataset.v); }
-  else if (n && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); UI.edit.at = (UI.edit.at + (e.key === 'ArrowDown' ? 1 : UI.edit.at < 0 ? 0 : -1) + n) % n; drawSwaps(); }
+  if (!UI.cell || !('cell' in e.target.dataset)) return; const n = document.querySelectorAll('.swaps [role=option]').length;
+  if (e.key === 'Escape') { e.preventDefault(); const { k, i } = UI.cell; closeCell(); $(`#c-${k}${i} .ct`)?.focus({ preventScroll: true }); }
+  else if (e.key === 'Enter') { e.preventDefault(); const b = $('#sw' + UI.cell.at); if (b) A.put(b.dataset.v); }
+  else if (n && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); UI.cell.at = (UI.cell.at + (e.key === 'ArrowDown' ? 1 : UI.cell.at < 0 ? 0 : -1) + n) % n; drawSwaps(); }
 });
 document.addEventListener('input', e => {
   if (!db) return;
   const el = e.target, d = el.dataset; if (d.f) put('#msg', '');
-  if (d.f) { S[d.f] = el.value; const words = ['want', 'avoid', 'strong'].includes(d.f); if (d.f === 'explore') S.pin = ''; if (words && d.f !== 'strong') S.goal = E.readBlanks(d.f === 'want' ? S.want : '', d.f === 'avoid' ? S.avoid : '').goal || S.goal; if (d.f === 'code') { S.base = null; S.added = []; UI.edit = false; UI.adding = false; UI.amsg = ''; } S.slots = null; model(); save(); 
+  if (d.f) { S[d.f] = el.value; const words = ['want', 'avoid', 'strong'].includes(d.f); if (d.f === 'explore') S.pin = ''; if (words && d.f !== 'strong') S.goal = E.readBlanks(d.f === 'want' ? S.want : '', d.f === 'avoid' ? S.avoid : '').goal || S.goal; if (d.f === 'code') { S.base = null; S.added = []; UI.edit = false; UI.adding = false; UI.amsg = ''; } model(); save(); 
     if (d.f === 'code') { put('#project', projectBlock()); put('#cdc', cdcBox()); put('#credits', creditBox()); }
     if (d.f === 'topic') put('#f-topicDept', deptPick());
     if (['topic', 'topicDept', 'topicProf', 'explore'].includes(d.f)) put('#topic', topicNote());
@@ -436,7 +431,7 @@ document.addEventListener('input', e => {
     if (d.f === 'career' || d.f === 'field') for (const b of document.querySelectorAll(`[data-a=${d.f}]`)) b.setAttribute('aria-pressed', b.dataset.v === el.value.trim());
   }
   else if ('add' in d) { UI.aq = el.value; put('#addlist', addList()); }
-  else if ('swap' in d) { UI.edit.q = el.value; UI.edit.n = 8; UI.edit.at = el.value.trim() ? 0 : -1; drawSwaps(); $('#swaps').scrollTop = 0; }
+  else if ('cell' in d) { UI.cell = { k: d.k, i: +d.t, q: el.value, at: 0, n: 8 }; drawSwaps(); $(`#sw-${d.k}${d.t}`).scrollTop = 0; }
   else if ('q' in d) { UI.q = el.value; UI.n = 5; $('#list').innerHTML = found(); }
 });
 document.addEventListener('submit', e => {
@@ -446,10 +441,10 @@ document.addEventListener('submit', e => {
     const n = +e.target.dataset.step, m = missing(n); if (m) { $('#msg').innerHTML = `<p class="note no">${m}</p>`; return; }
     if (n < last()) return go(`find-${n + 1}`);
     const gap = firstGap(); if (gap) { go(`find-${gap}`); return; }
-    UI.turned = {}; UI.rival = null; S.done = true; S.slots = null; model(); save(); go('find');
+    S.done = true; model(); save(); go('find');
   }
 });
-document.addEventListener('toggle', e => { const w = e.target.dataset?.why; if (w != null) { UI.why = e.target.open ? [...new Set([...UI.why, +w])] : UI.why.filter(x => x !== +w); return; } if (e.target.id === 'cmp' && e.target.open !== UI.cmp) { UI.cmp = e.target.open; put('#arena', UI.cmp ? arena() : ''); } }, true);
+document.addEventListener('toggle', e => { const w = e.target.dataset?.why; if (w != null) { UI.why = e.target.open ? [...new Set([...UI.why, +w])] : UI.why.filter(x => x !== +w); return; } }, true);
 addEventListener('hashchange', () => { if (!db) { document.documentElement.className = 'wait'; return; } if (location.hash === '#main-start') return; if (sheet.open) sheet.close(); render(); scrollTo(0, 0); });
 async function start() {
   // The start page is already on screen (index.html).

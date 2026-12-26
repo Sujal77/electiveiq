@@ -45,9 +45,9 @@ Not affiliated with BITS Pilani.
 
 ## Comparison
 
-Each row of the comparison has a "Why?" that shows the working, course by course. Tap a course name to type another one; matches come from the student's own suggestions in that category (`findCourses()` in `js/engine.js`).
+The Compare tab has two columns that start empty. The student types any DEL, HUEL, OPEL or project of the semester into them (`matches()` in `js/app.js`). The number of boxes follows the units left after the CDCs, up to two in each column. Clashes and missing prerequisites are shown, not blocked. Each row of the table has a "Why?" with the working.
 
-The Courses tab lists the student's own suggested HUELs, OPELs and DELs, highest past grade first.
+The Suggested tab lists the student's own HUELs, OPELs and DELs, highest past grade first, and nothing is picked for them.
 
 ## What each course is about
 
