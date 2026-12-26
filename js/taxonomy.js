@@ -62,8 +62,8 @@ export const CAREERS = [
 // Shown first, after the student's own department.
 export const COMMON = ['Software engineering', 'AI and data science', 'Consulting', 'Finance', 'Product management'];
 
-export const PLANS = [['', 'Not now'], ['ms', 'Masters'], ['phd', 'PhD'], ['mba', 'MBA']];
-export const PLAN_AS = { ms: 'a masters', phd: 'a PhD', mba: 'an MBA' };
+export const PLANS = [['', 'Not now'], ['maybe', 'Maybe'], ['ms', 'Masters'], ['phd', 'PhD'], ['mba', 'MBA']];
+export const PLAN_AS = { maybe: 'further studies', ms: 'a masters', phd: 'a PhD', mba: 'an MBA' };
 export const FIELDS = list('', [
   ['Computer science', 'computer scien,software,cyber', 'algorithms systems software math', 'logic data ai', 'CS'],
   ['AI and machine learning', 'machine learning,artificial intelligence,deep learning, ai , ml ', 'ai data math algorithms', 'logic language philosophy', 'CS MATH'],

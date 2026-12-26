@@ -142,3 +142,11 @@ test('projects: own topic and what a student wants to explore', () => {
 });
 import { AREA_WORDS } from '../js/taxonomy.js';
 test('everyday words belong to real project areas', () => { for (const k in AREA_WORDS) assert.ok(db.projects.areas.some(a => a.id === k), k); });
+test('several career paths are read together, and Maybe counts for less than a firm plan', () => {
+  const t = E.careerTopics('Core mechanical, Finance'); assert.deepEqual(t.names, ['Core mechanical', 'Finance']); assert.ok(t.main.includes('finance') && t.main.includes(E.careerTopics('Core mechanical').main[0])); assert.deepEqual(E.careerTopics('Core mechanical').main, E.careerTopics('Core mechanical, ').main);
+  const s = (career, study = null) => E.scoreCourse(C('ME F452'), { priority: 'balanced', cgpa: 7, career, study }, []); assert.ok(s('Finance, Core mechanical').score > s('Finance').score); assert.match(s('Finance, Core mechanical').why.find(w => w.f === 'career').t, /core mechanical$/);
+  const m = p => s('Finance', { plan: p, field: 'Robotics' }).weights.study; assert.equal(m('maybe') * 2, m('ms')); assert.equal(E.studyAs('maybe', 'Robotics'), 'further studies in robotics');
+});
+test('a clash always names a course and the exam date', () => {
+  let exam = 0, hrs = 0, group = 0; const base = db.branches.A4.preset.map(C); for (const c of db.courses) { if (base.includes(c)) continue; const f = E.fits(base, c); if (f.ok) continue; assert.match(f.reason, /with [A-Z]+ F\d{3}/, c.no); if (f.exam) { exam++; assert.match(f.reason, /\(\d+ [A-Z][a-z]{2}, (morning|afternoon)/); } else if (/together/.test(f.reason)) group++; else hrs++; } assert.ok(exam && hrs && group);
+});

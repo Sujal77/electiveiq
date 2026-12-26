@@ -11,15 +11,17 @@ export function topicsFromText(text) {
   const t = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9-]+/g, ' ') + ' ';
   return Object.keys(LEXICON).filter(k => LEXICON[k].some(w => t.includes(w.startsWith(' ') || w.length <= 3 ? w : ' ' + w)));
 }
-/** A goal in the student's words -> {names, main, also}. Understands the listed entries and any topic words. */
+/** A goal in the student's words -> {names, main, also, hits}. Several goals are separated by commas, and each is read on its own. */
 function pathTopics(text, list) {
-  const raw = String(text || '').trim().toLowerCase(), t = ' ' + raw.replace(/[^a-z0-9/-]+/g, ' ') + ' ', exact = list.find(c => c.name.toLowerCase() === raw);
-  const hit = exact ? [exact] : list.filter(c => c.words.some(w => t.includes(w.startsWith(' ') ? w : ' ' + w)));
-  const main = [...new Set([...hit.flatMap(c => c.main), ...(exact ? [] : topicsFromText(text))])];
-  return { names: hit.map(c => c.name), main, also: [...new Set(hit.flatMap(c => c.also))].filter(x => !main.includes(x)) };
+  const uniq = a => [...new Set(a)], parts = String(text || '').split(',').map(x => x.trim()).filter(Boolean).map(x => {
+    const raw = x.toLowerCase(), t = ' ' + raw.replace(/[^a-z0-9/-]+/g, ' ') + ' ', exact = list.find(c => c.name.toLowerCase() === raw);
+    return { hit: exact ? [exact] : list.filter(c => c.words.some(w => t.includes(w.startsWith(' ') ? w : ' ' + w))), said: exact ? [] : topicsFromText(x) };
+  });
+  const hits = uniq(parts.flatMap(p => p.hit)), main = uniq([...hits.flatMap(c => c.main), ...parts.flatMap(p => p.said)]);
+  return { hits, names: hits.map(c => c.name), main, also: uniq(hits.flatMap(c => c.also)).filter(x => !main.includes(x)) };
 }
 export const careerTopics = text => pathTopics(text, CAREERS);
-/** Further studies: plan is 'ms', 'phd' or 'mba'. */
+/** Further studies: plan is 'maybe', 'ms', 'phd' or 'mba'. */
 export const studyTopics = (plan, field) => (plan ? pathTopics(field, plan === 'mba' ? MBA_FIELDS : FIELDS) : { names: [], main: [], also: [] });
 export const low = s => s.replace(/^[A-Z](?![A-Z])/, x => x.toLowerCase());
 /** "a masters in robotics" */
@@ -143,9 +145,10 @@ export function scoreCourse(c, p, reports) {
 
   const research = topicsFromText(p.sop), career = careerTopics(p.career);
   f.research = overlap(research, topics); f.career = overlap(career.main, topics, career.also);
-  const tr = topics.filter(t => research.includes(t)), tc = topics.filter(t => career.main.includes(t)), ta = topics.filter(t => career.also.includes(t)), path = career.names[0] ? low(career.names[0]) : 'your career goal';
+  const tr = topics.filter(t => research.includes(t)), tc = topics.filter(t => career.main.includes(t)), ta = topics.filter(t => career.also.includes(t));
+  const path = (k, ts) => { const n = career.hits.filter(x => ts.some(t => x[k].includes(t))).map(x => low(x.name)).slice(0, 2); return n.length ? n.join(' and ') : 'your career goal'; };
   if (tr.length) why.push({ f: 'research', t: `Connects to your research plan through ${name(TOPICS, tr)}` });
-  if (tc.length) why.push({ f: 'career', t: `Builds ${name(TOPICS, tc)} for ${path}` }); else if (ta.length) why.push({ f: 'career', t: `${name(TOPICS, ta).replace(/^./, x => x.toUpperCase())} is useful alongside ${path}` });
+  if (tc.length) why.push({ f: 'career', t: `Builds ${name(TOPICS, tc)} for ${path('main', tc)}` }); else if (ta.length) why.push({ f: 'career', t: `${name(TOPICS, ta).replace(/^./, x => x.toUpperCase())} is useful alongside ${path('also', ta)}` });
 
   if (p.study?.plan) {
     const st = studyTopics(p.study.plan, p.study.field), as = studyAs(p.study.plan, p.study.field), a = topics.filter(t => st.main.includes(t)), b = topics.filter(t => st.also.includes(t));
@@ -190,7 +193,7 @@ export function scoreCourse(c, p, reports) {
     if (f.grading >= .56) why.push({ f: 'grading', t: up != null && up <= 0 ? `The average student got an A last time${c.past.n < 2 ? ', though only one semester is on record' : ''}` : g && up != null && up <= 18 ? `The average student got ${a(g)} last time, and an A was only ${up}% above the average` : `The average student got ${a(g)} last time` });
     else if (marks && f.grading < .42) watch.push(up >= 35 ? `Tougher grading: an A was ${up}% above the class average` : `Tougher grading: the average student got ${a(g)}`);
   }
-  const w = { ...(PRIORITIES[p.priority] || PRIORITIES.balanced).w, ...(f.study != null && { study: { skills: 30, balanced: 16, research: 20 }[p.priority] || 8 }), ...(f.want != null && { want: 40 }) };
+  const w = { ...(PRIORITIES[p.priority] || PRIORITIES.balanced).w, ...(f.study != null && { study: ({ skills: 30, balanced: 16, research: 20 }[p.priority] || 8) * (p.study.plan === 'maybe' ? .5 : 1) }), ...(f.want != null && { want: 40 }) };
   let sum = 0, tot = 0, all = 0;
   for (const k in w) { all += w[k]; if (f[k] != null) { sum += w[k] * f[k]; tot += w[k]; } }
   if (marks && f.grading == null) { sum += w.grading * .4; tot += w.grading; } // unknown grading is a small risk, never a plus
@@ -355,10 +358,16 @@ export function pairClashes(courses, pins = {}) {
 export function fits(base, course, pins = {}) {
   if (base.some(b => b.no === course.no)) return { ok: true, picks: [] };
   const ex = examClashes([...base, course]).filter(e => e.a === course.no || e.b === course.no);
-  if (ex.length) return { ok: false, reason: `${ex[0].kind === 'midsem' ? 'Midsem' : 'Compre'} clashes with ${ex[0].a === course.no ? ex[0].b : ex[0].a}`, exam: ex };
+  if (ex.length) return { ok: false, exam: ex, reason: [...new Set(ex.map(x => (x.a === course.no ? x.b : x.a)))].map((no, i) => { // midsem and compre with the same course read as one line
+    const l = ex.filter(x => x.a === no || x.b === no), t = `${l.map(x => x.kind).join(' and ')} clash${l.length > 1 ? '' : 'es'} with ${no} (${l.map(x => when(x.when)).join('; ')})`; return i ? t : t[0].toUpperCase() + t.slice(1);
+  }).join(', and ') };
   const s = solve([...base, course], pins); if (s.ok) return s;
-  const bad = base.filter(b => !solve([b, course], pins).ok).map(b => b.no);
-  return { ok: false, reason: bad.length ? `Class hours clash with ${bad.join(' and ')}` : 'No section combination fits with your other courses' };
+  // Worked out only when someone asks: the courses it can never sit with, or else the smallest group that together leaves no free section.
+  return { ok: false, get reason() {
+    const bad = base.filter(b => !solve([b, course], pins).ok).map(b => b.no); if (bad.length) return `Class hours clash with ${bad.join(' and ')}`;
+    let set = [...base]; for (const b of base) { const less = set.filter(x => x !== b); if (!solve([...less, course], pins).ok) set = less; }
+    return `Class hours clash with ${set.map(b => b.no).join(' and ')} together`;
+  } };
 }
 
 /* ---------- combinations ---------- */
