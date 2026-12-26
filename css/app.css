@@ -131,3 +131,5 @@ dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(600px,
 .rv{background:var(--c);color:var(--tile);border-radius:20px;padding:16px 22px;display:flex;align-items:center;gap:20px}.rv b{flex:none;font:600 46px/1 var(--h)}.rv b small{font-size:18px;color:inherit}.rv p{font:600 20px/1.25 var(--h);color:inherit}
 textarea#f-note{font-size:17px;line-height:1.5;padding:16px 20px;border-radius:18px;background:var(--panel)}
 @media(max-width:480px){.brand{font-size:0;gap:0}#nav a{padding:0 13px}}
+.cset h2 small{display:block;font:500 15px/1.4 'Figtree',sans-serif;color:var(--mute);margin-top:3px}.cset .cu{font-size:14px;font-weight:600;opacity:.8}.swaps small b{font-weight:600;color:var(--ink)}
+.cset .cempty{min-height:0;padding-block:14px}.cset .cempty .cin+small{line-height:1.35}
