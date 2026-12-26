@@ -45,9 +45,17 @@ Not affiliated with BITS Pilani.
 
 ## Comparison
 
-The Compare tab has two columns that start empty. The student types any DEL, HUEL, OPEL or project of the semester into them (`matches()` in `js/app.js`). The number of boxes follows the units left after the CDCs, up to two in each column. Clashes and missing prerequisites are shown, not blocked. Each row of the table has a "Why?" with the working.
+The Compare tab has two columns that start empty. Tapping a box lists the best suggestions of each type (`firstPicks()`), and the student can instead type any DEL, HUEL, OPEL or project of the semester (`matches()` in `js/app.js`). The number of boxes follows the units left after the CDCs, up to two in each column. Clashes and missing prerequisites are shown, not blocked. Each row of the table has a "Why?" with the working.
 
 The Suggested tab lists the student's own HUELs, OPELs and DELs, highest past grade first, and nothing is picked for them.
+
+## Review
+
+The Review tab judges one HUEL, OPEL or DEL against the student's answers (`review()` in `js/app.js`): match score, what works, what to think about, clashes, prerequisites and better options of the same type. It is worked out from the answers and the course data. There are no student-written reviews in this project.
+
+## Anything else?
+
+The last question is a free comment (`S.note`). `readWant()` finds subjects, kinds of work and a lighter workload in it, and `readTimes()` finds class times to keep free. The page shows what was understood, and says so when nothing was.
 
 ## What each course is about
 

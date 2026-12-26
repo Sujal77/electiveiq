@@ -53,6 +53,24 @@ export function readBlanks(learn, avoid, good) {
   a.good = merge(g.like.skills, Object.keys(USES).filter(s => USES[s].some(t => g.like.topics.includes(t))));
   return a;
 }
+/** Class times a student wants kept free, from their comment: "no 8 am classes", "keep Saturday free". Hour 1 is 8 am, and hours 9 and 10 are after 4 pm. */
+export function readTimes(text) {
+  const out = { early: false, late: false, days: [] };
+  for (const x of String(text || '').toLowerCase().replace(/[’]/g, "'").split(/[,;.\n]|\bbut\b/)) {
+    if (!NOT.test(x) && !/\b(free|off|holiday|cannot|can't|cant|sleep)\b/.test(x)) continue;
+    if (/\b(8 ?a\.?m|8 ?o'?clock|early|morning|first hour)/.test(x)) out.early = true;
+    if (/\b(evening|late class|late hour|after 4)/.test(x)) out.late = true;
+    ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].forEach((d, i) => { if (new RegExp(`\\b(${d}|${d.slice(0, 3)})s?\\b`).test(x) && !out.days.includes(i)) out.days.push(i); });
+  }
+  return out;
+}
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const timeNames = t => [t.early && '8 am classes', t.late && 'evening classes', ...t.days.map(d => `${DAYS[d]} classes`)].filter(Boolean);
+/** Which of those times a course cannot avoid, whichever section is chosen. */
+export function timeHits(c, t) {
+  const kinds = Object.values((c.sections || []).reduce((o, s) => { (o[s.kind] ||= []).push(s); return o; }, {})), stuck = f => kinds.some(g => g.every(s => s.slots.some(f)));
+  return [t.early && stuck(x => x.h === 1) && 'an 8 am class', t.late && stuck(x => x.h >= 9) && 'an evening class', ...t.days.map(d => stuck(x => x.d === d) && `a ${DAYS[d]} class`)].filter(Boolean);
+}
 /** The readable names of one side of readWant. */
 export const wantNames = side => [...new Set([...side.topics.map(t => TOPICS[t]), ...side.skills.map(t => SKILLS[t]), ...side.styles.map(t => STYLES[t])].map(low))].filter((x, _, a) => !(x === 'essays and papers' && a.includes('writing')) && !(x === 'software' && a.includes('coding')));
 /** How a CGPA shifts the workload that suits a student: down when there is ground to make up, up when there is room. */
@@ -199,8 +217,9 @@ export function scoreCourse(c, p, reports) {
   if (marks && f.grading == null) { sum += w.grading * .4; tot += w.grading; } // unknown grading is a small risk, never a plus
   if (/ F4\d\d/.test(c.no) && !c.prereq?.length && !(p.year > 2)) watch.unshift('A 400-level course, usually taken later. No prerequisite is listed for it');
   why.sort((a, b) => w[b.f] * (f[b.f] || 0) - w[a.f] * (f[a.f] || 0));
-  const early = (p.year > 2 ? (level > 3 && marks ? .05 : 0) : level > 3 ? (marks ? .16 : p.year ? .12 : .06) : level > 2 && marks ? .05 : 0) + (c.unread && !c.humanities ? (p.year > 2 ? .05 : .12) : 0); // higher levels come later, and are a risk when marks matter most
-  return { score: Math.round(100 * clamp((tot ? sum / tot : 0) - early)), factors: f, weights: w, coverage: all ? tot / all : 0, why, watch, load, grading: g };
+  const times = p.times ? timeHits(c, p.times) : []; if (times.length) watch.unshift(`Has ${times.join(' and ')}, which you wanted to avoid`);
+  const early = Math.min(.2, times.length * .1) + (p.year > 2 ? (level > 3 && marks ? .05 : 0) : level > 3 ? (marks ? .16 : p.year ? .12 : .06) : level > 2 && marks ? .05 : 0) + (c.unread && !c.humanities ? (p.year > 2 ? .05 : .12) : 0); // higher levels come later, and are a risk when marks matter most
+  return { score: Math.round(100 * clamp((tot ? sum / tot : 0) - early)), factors: f, weights: w, coverage: all ? tot / all : 0, why, watch, load, times, grading: g };
 }
 
 /* ---------- projects with a professor ---------- */

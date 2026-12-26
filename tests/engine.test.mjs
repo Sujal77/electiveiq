@@ -150,3 +150,7 @@ test('several career paths are read together, and Maybe counts for less than a f
 test('a clash always names a course and the exam date', () => {
   let exam = 0, hrs = 0, group = 0; const base = db.branches.A4.preset.map(C); for (const c of db.courses) { if (base.includes(c)) continue; const f = E.fits(base, c); if (f.ok) continue; assert.match(f.reason, /with [A-Z]+ F\d{3}/, c.no); if (f.exam) { exam++; assert.match(f.reason, /\(\d+ [A-Z][a-z]{2}, (morning|afternoon)/); } else if (/together/.test(f.reason)) group++; else hrs++; } assert.ok(exam && hrs && group);
 });
+test('class times in a comment are understood and only unavoidable ones count', () => {
+  const T = E.readTimes; assert.deepEqual(T('No 8 am classes, keep Saturday free. I like mornings'), { early: true, late: false, days: [5] }); assert.deepEqual(T('I love morning walks'), { early: false, late: false, days: [] }); assert.deepEqual(T("can't do friday"), { early: false, late: false, days: [4] });
+  const c = db.courses.find(x => E.electiveType(x, 'A4', db) && E.timeHits(x, { early: true, late: false, days: [] }).length), p = { priority: 'balanced', cgpa: 7, career: 'Finance' }; assert.ok(c); const a = E.scoreCourse(c, p, []), b = E.scoreCourse(c, { ...p, times: T('no 8 am') }, []); assert.ok(b.score < a.score); assert.match(b.watch[0], /8 am class/); assert.ok(E.scoreCourse(c, { ...p, times: T('no saturday') }, []).score <= a.score);
+});
