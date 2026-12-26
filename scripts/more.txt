@@ -371,3 +371,43 @@ PHY F415|It covers bent light, black holes and the beginning of the universe. Th
 PHY F416|It explains things that are easily bent or squashed, and it links physics with chemistry and biology.
 PHY F422|Symmetry can tell you the answer before you calculate. The ideas are used in crystals, molecules and particles.
 PHY F426|If the title is a fair guide, it is about what happens inside diodes, transistors and similar devices.
+AN F312|It uses the thermodynamics and fluid mechanics you already know on one real machine. A clear pick if you like planes, turbines or rockets.
+BIO F231|You learn by doing experiments instead of listening to lectures. Useful if you are thinking of research and want to know what lab work feels like.
+BIOT F416|Vaccines and insulin come from this kind of work. A good bridge between biology and the medicine industry.
+BITS F316|The same ideas appear in weather, heartbeats and markets. Best if you enjoy mathematics and like to see it plotted.
+BITS F386|You need comfort with linear algebra more than with physics. Worth it if you are curious about where computing may go next.
+BITS F418|It suits students from any engineering branch who want to work on medical devices. The biology is taught as you go.
+BITS F427|If the title is a fair guide, it is about reaching customers online and measuring what works. Handy for product roles, startups or a college club.
+BITS F441|It brings mechanics, electronics and coding into one machine. A natural choice if you are in a robotics club or want to be.
+BITS F451|The same methods guide warehouse robots and self-driving cars. Expect matrices, probability and some programming.
+BITS F452|It goes past the coins to the technology underneath, up to writing small programs that run on a chain. Easier if you have coded before.
+BITS F455|Online shops and factories both depend on these methods. A strong pick for operations, consulting or analytics jobs.
+BITS F459|If the title is a fair guide, it covers finding and recognising things in images. It has a weekly lab, so some programming is likely.
+BITS F490|If the title is a fair guide, it is about schedules, costs, risks and teams. Useful in almost any job, and at once if you run a club or a fest.
+CHE F421|The Bulletin prints the wrong description for this course, so this comes from the title. It should suit you if you like both biology and reactor design.
+CHE F424|Food, cosmetics and plastics companies care about this every day. Good if you enjoyed fluid mechanics and want what it left out.
+CHEM F211|It is the base for every later physical chemistry course. If you did first-year thermodynamics well, the ideas will feel familiar.
+CHEM F414|A glucose strip is the everyday example. It connects chemistry with electronics and health, so more than one branch can enjoy it.
+CS F435|It mixes security with statistics and machine learning. Useful if you want to work in cyber security or on the data side of it.
+CS F441|The title does not tell you the subject, and the topic can change. Ask the department what this semester covers before you register.
+ECON F345|It joins psychology with economics and has many everyday examples. Good for product, marketing or policy work.
+EEE F216|It is a small lab course that goes well beside electronic devices. Chip companies use this kind of software, so it is good practice.
+EEE F474|Every phone, router and satellite needs one. The field theory is mathematical, and the design work makes it concrete.
+FIN F313|You learn how analysts decide what an investment is worth. Useful for finance jobs, and for looking after your own savings later.
+HSS F322|It looks at forests, rivers and cities as questions of power as well as science. Suits you if you like reading and argument.
+HSS F331|You follow one of India's most influential thinkers step by step. No earlier philosophy course is needed, only patience with abstract ideas.
+HSS F340|You read literature and ask who gets to tell the story. Good if you enjoy novels and discussion.
+HSS F360|If the title is a fair guide, you use a computer to count and compare how people really write and speak. It could suit you if you like both words and data.
+HSS F395|It helps you make sense of the news about a very large neighbour. Useful for policy, civil services or international business.
+MATH F315|This is the theory under data science and experiments. Take it if you liked probability and want proofs, not only formulas.
+MF F421|It shows how a factory, its suppliers and its shops work as one system. Good for operations and consulting jobs.
+MGTS F314|It is a wide first look at finance and needs no background in commerce. Handy before a finance or product job, or your own startup.
+MST F331|Almost any project on materials uses these machines. A good step before a thesis or lab-based research.
+PHA F217|If the title is a fair guide, it links microbiology with how safe medicines are made. The weekly lab makes it hands-on.
+PHA F416|It is organic chemistry with a clear purpose. Best after pharmaceutical chemistry.
+PHA F422|You learn why a cream stays smooth and how a product is put together. Fun if you like practical chemistry you can recognise.
+PHY F379|Chips, solar cells and lens coatings all depend on such films. It joins physics with real manufacturing.
+PHY F412|This is where particle physics begins. It is one of the hardest physics electives, so take it when quantum mechanics feels comfortable.
+BITS F111|Engines, fridges and power plants all come down to this course. Take the time to get the second law right, because later courses lean on it.
+MATH F113|Data science, finance and quality control are all built on it. Practise many small problems, since the ideas are simple but easy to mix up.
+ME F112|You learn what a drawing turns into on a real machine. Careful, steady work matters more here than theory.

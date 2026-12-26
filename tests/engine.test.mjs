@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 import * as E from '../js/engine.js'; import { parseSlots, parseAny } from '../js/importer.js'; import { TOPICS, SKILLS, STYLES } from '../js/taxonomy.js';
-const db = JSON.parse(readFileSync(new URL('../data/pilani-2025-26-2.json', import.meta.url)));
+const db = JSON.parse(readFileSync(new URL('../data/pilani-2026-27-2.json', import.meta.url)));
 const C = n => db.courses.find(c => c.no === n), me = db.branches.A4.preset.map(C);
 const P = { cgpa: 7.6, priority: 'balanced', interests: ['psychology', 'simulation'], strengths: ['quant'], weaknesses: ['writing'], styles: ['exams'], workload: 'moderate', sop: 'CFD of turbulent flows', career: 'product manager', grades: [], maxUnits: 28 };
 const setup = p => { const s = new Map(db.courses.map(c => [c.no, E.scoreCourse(c, p, [])])), t = { DEL: [], HUEL: [], OPEL: [] }; for (const c of db.courses) { const k = E.electiveType(c, 'A4', db); if (k) t[k].push(c); } return [s, t]; };
@@ -10,12 +10,12 @@ test('class hours agree with lecture credits', () => { for (const c of db.course
 test('Mechanical core fits on its own', () => assert.ok(E.solve(me).ok));
 test('CS core fits on its own', () => assert.ok(E.solve(db.branches.A7.preset.map(C)).ok));
 test('solver never returns an overlap', () => { const [s, t] = setup(P); for (const x of E.generateCombos({ DEL: 1, HUEL: 1, OPEL: 0 }, t, s, P, me).combos) { const seen = new Set(); for (const k of x.timetable.picks) for (const q of k.section.slots) { const id = q.d + '-' + q.h; assert.ok(!seen.has(id), id); seen.add(id); } } });
-test('known clashes are caught', () => { assert.equal(E.fits(me, C('ME F441')).ok, false); assert.equal(E.fits(me, C('ME F430')).ok, false); assert.ok(E.fits(me, C('HSS F323')).ok); });
-test('switches ECON lecture when an elective needs its hour', () => { const r = E.fits(me, C('GS F232')); assert.ok(r.ok); assert.equal(r.picks.find(x => x.no === 'ECON F211' && x.kind === 'L').section.id, 'L2'); });
+test('known clashes are caught', () => { assert.equal(E.fits(me, C('ME F441')).ok, false); assert.equal(E.fits(me, C('ME F434')).ok, false); assert.ok(E.fits(me, C('HSS F323')).ok); });
+test('switches ECON lecture when an elective needs its hour', () => { const need = db.courses.find(c => c.sections.length === 1 && c.sections[0].slots.some(q => q.h === 7) && c.no === 'ME F485'), r = E.fits(me, need); assert.ok(r.ok); assert.equal(r.picks.find(x => x.no === 'ECON F211' && x.kind === 'L').section.id, 'L2'); });
 test('all three patterns give valid combinations', () => { const [s, t] = setup(P); for (const pat of [{ DEL: 1, HUEL: 2, OPEL: 0 }, { DEL: 1, HUEL: 1, OPEL: 1 }, { DEL: 2, HUEL: 1, OPEL: 0 }]) { const t0 = Date.now(), r = E.generateCombos(pat, t, s, P, me); console.log(JSON.stringify(pat), r.combos.length, Date.now() - t0 + 'ms', r.combos.slice(0, 2).map(x => x.score + ':' + x.courses.map(c => c.no).join('+')), r.overUnits, r.short, r.have); for (const x of r.combos) assert.ok(x.ok); } });
 test('two students get different advice', () => { const top = p => { const [s, t] = setup(p); return t.HUEL.sort((a, b) => s.get(b.no).score - s.get(a.no).score)[0].no; }; assert.notEqual(top(P), top({ ...P, interests: ['film'], strengths: ['creative'], weaknesses: ['quant'], styles: ['projects'] })); });
 test('priority changes ranking', () => { const a = E.scoreCourse(C('ME F485'), { ...P, priority: 'research' }).score, b = E.scoreCourse(C('ME F485'), { ...P, priority: 'light' }).score; assert.ok(a > b, a + ' ' + b); });
-test('missing grading data is left out, not guessed', () => { const bare = { ...C('GS F232'), past: undefined }; const r = E.scoreCourse(bare, P, [{ grade: 'A' }]); assert.equal(r.factors.grading, null); assert.equal(E.scoreCourse(bare, P, Array(5).fill({ grade: 'A' })).factors.grading, 1); });
+test('missing grading data is left out, not guessed', () => { const bare = { ...C('HSS F323'), past: undefined }; const r = E.scoreCourse(bare, P, [{ grade: 'A' }]); assert.equal(r.factors.grading, null); assert.equal(E.scoreCourse(bare, P, Array(5).fill({ grade: 'A' })).factors.grading, 1); });
 test('goal text is read as topics', () => { assert.ok(E.topicsFromText('Fatigue testing of composites').includes('materials')); assert.ok(E.topicsFromText('CFD').includes('fluids')); assert.ok(!E.topicsFromText('maintain').includes('ai')); });
 test('import reports bad lines', () => { const r = parseAny('GS F999|X|3 - 3|L1|Y|1|M W F 4|a|b\nrubbish'); assert.equal(r.courses.length, 1); assert.equal(r.errors.length, 1); });
 import { CAREERS } from '../js/taxonomy.js';
@@ -27,14 +27,14 @@ test('branch code from a code, a dual code or a full ID', () => { for (const [a,
 test('no class is offered twice under two codes', () => { for (const code in db.branches) { const on = db.courses.filter(c => E.electiveType(c, code, db)).map(c => c.same || c.no); assert.equal(new Set(on).size, on.length, code); } });
 test('prerequisites are judged from first year and 2-1 CDCs', () => {
   const s = (n, b, now) => E.prereqStatus(C(n), b, db, now).state;
-  for (const [n, b, x] of [['MATH F424', 'A4', 'met'], ['ME F430', 'A4', 'met'], ['ME F430', 'AB', 'met'], ['CS F437', 'A7', 'missing'], ['CS F426', 'A7', 'missing'], ['CHE F315', 'A1', 'missing'], ['ECON F242', 'A4', 'missing'], ['ECON F242', 'B3', 'met'], ['EEE F437', 'AA', 'met'], ['EEE F438', 'A3', 'missing'], ['ECON F354', 'A4', 'none'], ['ME F425', 'A4', 'unlisted'], ['CHE F413', 'A1', 'missing'], ['INSTR F424', 'A8', 'missing'], ['CS F211', 'B4', 'met']]) assert.equal(s(n, b), x, n + ' ' + b);
+  for (const [n, b, x] of [['MATH F424', 'A4', 'met'], ['AN F312', 'A4', 'met'], ['AN F312', 'AB', 'met'], ['PHY F412', 'B5', 'missing'], ['CS F342', 'A3', 'missing'], ['BITS F316', 'A4', 'met'], ['CS F426', 'A7', 'missing'], ['CHE F315', 'A1', 'missing'], ['ECON F242', 'A4', 'missing'], ['ECON F242', 'B3', 'met'], ['EEE F419', 'AA', 'met'], ['EEE F438', 'A3', 'missing'], ['ECON F354', 'A4', 'none'], ['ME F424', 'A4', 'unlisted'], ['CHE F413', 'A1', 'missing'], ['INSTR F424', 'A8', 'missing'], ['CS F211', 'B4', 'met']]) assert.equal(s(n, b), x, n + ' ' + b);
   const p = db.branches.A4.preset, no = p.filter(n => n !== 'ECON F211');
   assert.equal(s('ECON F242', 'A4', no), 'met', 'removed because it is finished'); assert.equal(s('ECON F242', 'A4', [...no, 'MGTS F211']), 'missing', 'only swapped');
 });
 test('every branch still gets three picks once prerequisites count', () => { for (const code in db.branches) { const base = db.branches[code].preset.map(C), n = { DEL: 0, HUEL: 0, OPEL: 0 }, was = { ...n }; for (const c of db.courses) { const k = E.electiveType(c, code, db); if (!k || !E.fits(base, c).ok) continue; was[k]++; if (E.prereqStatus(c, code, db).state !== 'missing') n[k]++; } console.log(code, 'before', JSON.stringify(was), 'after', JSON.stringify(n)); assert.ok(n.HUEL && n.OPEL, code); } });
 test('every need has a readable title', () => { for (const c of db.courses) for (const n of E.prereqStatus(c, 'A4', db).needs) assert.ok(n.names.length && n.names.every(x => x.t), c.no); });
 test('exams on one day are shown and allowed, exams at one time are not', () => {
-  const mk = (no, midsem, compre) => ({ ...C('GS F232'), no, midsem, compre, sections: [] }), a = mk('A F1', '09/03 AN1', '04/05 FN'), b = mk('B F1', '10/03 AN1', '04/05 AN'), c = mk('C F1', '11/03 AN1', '04/05 FN');
+  const mk = (no, midsem, compre) => ({ ...C('HSS F323'), no, midsem, compre, sections: [] }), a = mk('A F1', '09/03 AN1', '04/05 FN'), b = mk('B F1', '10/03 AN1', '04/05 AN'), c = mk('C F1', '11/03 AN1', '04/05 FN');
   assert.deepEqual(E.sameDay(b, [a, b]).map(d => [d.kind, d.with[0].no]), [['compre', 'A F1']]); assert.ok(E.fits([a], b).ok); assert.equal(E.sameDay(c, [a]).length, 0); assert.equal(E.fits([a], c).ok, false);
   const sp = career => { const s = new Map([[b.no, { ...E.scoreCourse(b, P, []) }]]); s.get(b.no).factors = { ...s.get(b.no).factors, career }; return E.scoreCombo([b], s, P, [a]).parts.spacing; };
   assert.equal(sp(.9), 1); assert.ok(sp(.2) < sp(.6));
@@ -43,13 +43,13 @@ test('what matters most changes the picks', () => {
   const pick = p => { const [s, t] = setup(p); return E.generateCombos({ DEL: 1, HUEL: 1, OPEL: 1 }, t, s, p, me, {}, 1).combos[0].courses.map(c => c.no); }, b = { cgpa: 6.8, career: 'Finance' };
   const w = pick({ ...b, priority: 'cgpa', strengths: ['writing'] }), q = pick({ ...b, priority: 'cgpa', strengths: ['quant'] }), c = pick({ ...b, priority: 'skills', strengths: [] }), l = pick({ ...b, priority: 'light', strengths: ['reading'] });
   assert.equal(new Set([w, q, c, l].map(String)).size, 4); assert.ok(w.some(n => C(n).tags.skills.includes('writing')));
-  const s = g => E.scoreCourse({ ...C('GS F232'), past: { g, up: 20, n: 3 } }, { ...b, priority: 'cgpa', strengths: ['reading'] }, []);
-  assert.ok(s('A').score > s('C').score, 'real grade data counts'); assert.ok(!E.scoreCourse({ ...C('GS F232'), past: undefined }, { ...b, priority: 'cgpa' }, []).why.some(w => w.f === 'grading'), 'no data, no claim');
+  const s = g => E.scoreCourse({ ...C('HSS F323'), past: { g, up: 20, n: 3 } }, { ...b, priority: 'cgpa', strengths: ['reading'] }, []);
+  assert.ok(s('A').score > s('C').score, 'real grade data counts'); assert.ok(!E.scoreCourse({ ...C('HSS F323'), past: undefined }, { ...b, priority: 'cgpa' }, []).why.some(w => w.f === 'grading'), 'no data, no claim');
 });
 test('past grading: kinder courses score higher, small samples and gaps are handled', () => {
   const g = n => E.scoreCourse(C(n), { priority: 'cgpa', cgpa: 7, strengths: ['reading'] }, []).factors.grading;
-  assert.ok(g('HSS F381') > g('GS F245')); assert.ok(g('GS F245') > g('GS F234')); assert.ok(g('GS F234') > g('GS F333')); assert.ok(g('BIO F315') < .25); assert.equal(g('HSS F349'), null);
-  assert.ok(db.courses.filter(c => c.humanities && c.past).length >= 34); assert.deepEqual(C('INSTR F424').past, C('EEE F424').past);
+  assert.ok(g('GS F245') > g('GS F333')); assert.ok(g('GS F241') > g('GS F333')); assert.ok(g('HSS F334') > g('GS F333')); assert.ok(g('BIO F315') < .25); assert.equal(g('HSS F340'), null);
+  assert.ok(db.courses.filter(c => c.humanities && c.past).length >= 28); assert.deepEqual(C('INSTR F424').past, C('EEE F424').past);
 });
 test('projects: own department is a DEL, tags are known, and they never clash', () => {
   const p = c => ({ priority: 'skills', cgpa: 7.5, career: c, strengths: [] }), top = (b, c) => E.projectsFor(b, db, p(c))[0].c;
@@ -61,13 +61,13 @@ test('projects: own department is a DEL, tags are known, and they never clash', 
   assert.ok(E.projectsFor('A1', db, p('Consulting')).some(x => x.c.type === 'DEL'));
 });
 test('even and odd semesters are told apart', () => {
-  assert.ok(C('GS F243').both); assert.ok(C('ECON F354').both); assert.ok(!C('GS F234').both); assert.ok(!C('ME F452').both); assert.deepEqual(C('INSTR F244').both, C('EEE F244').both);
-  const only = new Map(db.other.only); assert.ok(only.has('BITS F464')); for (const n of only.keys()) assert.ok(!C(n), n);
+  assert.ok(C('GS F243').both); assert.ok(C('ECON F354').both); assert.ok(!C('GS F231').both); assert.ok(!C('ME F485').both); assert.ok(C('BITS F464').both); assert.deepEqual(C('INSTR F244').both, C('EEE F244').both);
+  const only = new Map(db.other.only); assert.ok(only.has('CS F415')); const last = db.last.only.map(x => x[0]); assert.ok(last.includes('ME F452')); assert.ok(!last.includes('GS F232'), 'still in the odd timetable'); for (const n of last) assert.ok(!C(n), n); for (const n of only.keys()) assert.ok(!C(n), n);
   console.log('both', db.courses.filter(c => c.both).length, 'odd only', only.size);
 });
 test('official lists: some courses of other departments are DELs', () => {
-  for (const [b, n] of [['A1', 'CHEM F325'], ['A3', 'CS F213'], ['A8', 'CS F213'], ['AA', 'CS F213'], ['A7', 'MATH F231'], ['AB', 'ME F424'], ['B3', 'MATH F424'], ['B5', 'MATH F424'], ['A4', 'EEE F242']]) assert.equal(E.electiveType(C(n), b, db), 'DEL', b + ' ' + n);
-  assert.equal(E.electiveType(C('MF F473'), 'A4', db), 'OPEL'); assert.equal(E.electiveType(C('CHEM F325'), 'A4', db), 'OPEL');
+  for (const [b, n] of [['A1', 'BITS F418'], ['A4', 'AN F312'], ['A4', 'MF F421'], ['A4', 'BITS F441'], ['A7', 'BITS F452'], ['A3', 'CS F213'], ['A8', 'CS F213'], ['AA', 'CS F213'], ['A7', 'MATH F231'], ['AB', 'ME F424'], ['B3', 'MATH F424'], ['B5', 'MATH F424'], ['A4', 'EEE F242']]) assert.equal(E.electiveType(C(n), b, db), 'DEL', b + ' ' + n);
+  assert.equal(E.electiveType(C('MF F318'), 'A4', db), 'OPEL'); assert.equal(E.electiveType(C('BITS F418'), 'A4', db), 'OPEL'); assert.equal(E.electiveType(C('MF F319'), 'A4', db), null, 'the same class as MF F421'); assert.equal(E.electiveType(C('MF F421'), 'AB', db), null, 'their own CDC under another code');
 });
 import { FIELDS, MBA_FIELDS, COMMON } from '../js/taxonomy.js';
 test('career paths and fields: known topics, no repeats, each found by name', () => {
@@ -89,7 +89,7 @@ test('further studies and own words change the picks', () => {
   const base = k({}), ms = k({ study: { plan: 'ms', field: 'Aerospace' } }), mba = k({ study: { plan: 'mba', field: 'Finance' } }), w = pick({ want: E.readWant('psychology') });
   console.log({ base, ms, mba, w: w.map(c => c.no).join() }); assert.notEqual(base, ms); assert.notEqual(ms, mba); assert.ok(w.some(c => c.tags.topics.includes('psychology')));
   assert.ok(!pick({ career: 'Journalism and writing', want: E.readWant('no writing') }).some(c => c.tags.skills.includes('writing') && c.humanities));
-  const s = E.scoreCourse(C('GS F232'), { priority: 'balanced', cgpa: 7, career: '' }, []); assert.ok(s.factors.study == null && s.factors.want == null, 'nothing asked, nothing scored');
+  const s = E.scoreCourse(C('HSS F323'), { priority: 'balanced', cgpa: 7, career: '' }, []); assert.ok(s.factors.study == null && s.factors.want == null, 'nothing asked, nothing scored');
 });
 test('fill in the blanks: learn, avoid and good at', () => {
   const r = E.readBlanks('finance and coding', 'essays, no exams', 'physics');
@@ -108,9 +108,9 @@ const world = (code, sem, x = {}) => {
 };
 test('every branch in every semester: CDCs fit, and there is a mix within 25 units', () => {
   for (const code in db.branches) for (const sem of E.SEMS) {
-    const w = world(code, sem); assert.ok(w.base.every(Boolean)); assert.ok(E.solve(w.base).ok, code + sem); assert.deepEqual(E.examClashes(w.base), [], code + sem);
+    const w = world(code, sem); assert.ok(w.base.every(Boolean)); assert.ok(E.solve(w.base).ok, code + sem); const printed = E.examClashes(w.base).map(e => e.a + ' ' + e.b); assert.ok(printed.every(x => code + sem === 'A43-2' && x === 'ME F318 ME F341'), code + sem + printed); /* printed that way in the tentative timetable of 23 December 2026 */
     const l = E.mixes({ ...w, project: 'maybe' }); assert.ok(l.length, code + ' ' + sem);
-    for (const m of l) { assert.ok(m.units <= w.cap, code + sem + m.key); assert.ok(E.solve([...w.base, ...m.courses]).ok); assert.deepEqual(E.examClashes([...w.base, ...m.courses]), []); assert.ok(m.courses.filter(c => c.project).length <= 1); assert.equal(m.project, m.courses.some(c => c.project)); }
+    for (const m of l) { assert.ok(m.units <= w.cap, code + sem + m.key); assert.ok(E.solve([...w.base, ...m.courses]).ok); assert.equal(E.examClashes([...w.base, ...m.courses]).length, printed.length); assert.ok(m.courses.filter(c => c.project).length <= 1); assert.equal(m.project, m.courses.some(c => c.project)); }
     if (sem === '2-1') assert.ok(l.every(m => !m.project), 'no projects in 2-1');
     else { assert.ok(l.some(m => m.project)); assert.ok(E.mixes({ ...w, project: 'yes' }).every(m => m.project)); }
     assert.ok(E.mixes({ ...w, project: 'no' }).every(m => !m.project));
@@ -144,7 +144,7 @@ import { AREA_WORDS } from '../js/taxonomy.js';
 test('everyday words belong to real project areas', () => { for (const k in AREA_WORDS) assert.ok(db.projects.areas.some(a => a.id === k), k); });
 test('several career paths are read together, and Maybe counts for less than a firm plan', () => {
   const t = E.careerTopics('Core mechanical, Finance'); assert.deepEqual(t.names, ['Core mechanical', 'Finance']); assert.ok(t.main.includes('finance') && t.main.includes(E.careerTopics('Core mechanical').main[0])); assert.deepEqual(E.careerTopics('Core mechanical').main, E.careerTopics('Core mechanical, ').main);
-  const s = (career, study = null) => E.scoreCourse(C('ME F452'), { priority: 'balanced', cgpa: 7, career, study }, []); assert.ok(s('Finance, Core mechanical').score > s('Finance').score); assert.match(s('Finance, Core mechanical').why.find(w => w.f === 'career').t, /core mechanical$/);
+  const s = (career, study = null) => E.scoreCourse(C('ME F485'), { priority: 'balanced', cgpa: 7, career, study }, []); assert.ok(s('Finance, Core mechanical').score > s('Finance').score); assert.match(s('Finance, Core mechanical').why.find(w => w.f === 'career').t, /core mechanical$/);
   const m = p => s('Finance', { plan: p, field: 'Robotics' }).weights.study; assert.equal(m('maybe') * 2, m('ms')); assert.equal(E.studyAs('maybe', 'Robotics'), 'further studies in robotics');
 });
 test('a clash always names a course and the exam date', () => {
@@ -158,14 +158,14 @@ test('search reads credits, then names, and topics only when no course has the n
   const about = JSON.parse(readFileSync(new URL('../data/about.json', import.meta.url))).courses, typeOf = c => E.electiveType(c, 'A4', db), S = q => E.searchCourses(db.courses.filter(c => !c.same), q, { about, typeOf });
   for (const q of ['2 credits', '2 credit courses', 'show me 2-credit electives', 'two cr', 'credits 2']) { const r = S(q); assert.equal(r.by, 'all', q); assert.ok(r.hits.length > 1 && r.hits.every(x => x.c.U === 2), q); }
   assert.ok(S('2 credit huel').hits.every(x => x.c.U === 2 && typeOf(x.c) === 'HUEL')); assert.equal(S('7 credits').hits.length, 0);
-  assert.equal(S('composite').by, 'name'); assert.ok(S('GS F232').hits.length === 1); assert.equal(S('music').by, 'name');
-  const t = S('aircraft wings'); assert.notEqual(t.by, 'name'); const j = S('impact damage'); assert.equal(j.by, 'topic'); assert.equal(j.hits[0].c.no, 'ME F452'); assert.match(j.hits[0].why, /Impact damage/);
+  assert.equal(S('robotics').by, 'name'); assert.ok(S('GS F233').hits.length === 1); assert.equal(S('music').by, 'name');
+  const t = S('aircraft wings'); assert.notEqual(t.by, 'name'); const j = S('smart contracts'); assert.equal(j.by, 'topic'); assert.equal(j.hits[0].c.no, 'BITS F452'); assert.match(j.hits[0].why, /Smart contracts/);
   assert.equal(S('zzqx').by, 'none');
 });
 test('finishing more electives now leaves lighter later semesters', () => {
   const plan = E.creditPlan(db.branches.A4, db, '2-2', E.EXPECT['2-2']), T = (...a) => a.map(t => ({ t })), l = (...a) => E.laterLoad(plan, T(...a)); assert.equal(l('HUEL', 'DEL', 'OPEL').left, l('HUEL', 'DEL').left - 1); assert.ok(l('HUEL', 'DEL', 'OPEL').credits < l('HUEL', 'DEL').credits); assert.ok(E.laterLoad(plan, T('HUEL'), 2).credits > l('HUEL').credits); assert.equal(E.laterLoad(null, []), null);
 });
 test('grade cut-offs fall from A to E and agree with the known average grade', () => {
-  const { marks } = JSON.parse(readFileSync(new URL('../data/about.json', import.meta.url))), G = ['A', 'A-', 'B', 'B-', 'C', 'C-', 'D', 'E']; assert.ok(Object.keys(marks).length > 140);
+  const { marks } = JSON.parse(readFileSync(new URL('../data/about.json', import.meta.url))), G = ['A', 'A-', 'B', 'B-', 'C', 'C-', 'D', 'E']; assert.ok(Object.keys(marks).length > 120);
   for (const c of db.courses) { const m = marks[c.no]; if (!m || !c.past?.g) continue; assert.equal(G[m[3].findIndex(x => x != null && x <= m[2])], c.past.g, c.no); if (c.past.up != null) assert.ok(Math.abs((m[3][0] - m[2]) / m[2] * 100 - c.past.up) <= 1.5, c.no); }
 });

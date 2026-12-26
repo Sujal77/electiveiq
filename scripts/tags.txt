@@ -138,3 +138,38 @@ PHY F215|physics research|reading quant|exams
 PHY F313|simulation physics|coding quant|projects exams
 PHY F315|physics math|quant|exams
 PHY F415|physics math research|quant|exams
+AN F312|thermal fluids energy|quant|exams projects
+BIO F231|biology research|handson writing|projects labs
+BIOT F416|biology health chemistry|reading|exams
+BITS F316|math physics simulation|quant coding|exams projects
+BITS F386|physics algorithms math|quant|exams
+BITS F418|health materials biology|reading handson|exams projects
+BITS F427|marketing media management|creative analysis|projects presentations
+BITS F441|design systems electronics|quant handson|exams projects
+BITS F451|systems algorithms ai|quant coding|exams projects
+BITS F452|software systems finance|coding analysis|projects exams
+BITS F455|operations data management|quant analysis|exams projects
+BITS F459|ai data software|coding quant|labs projects exams
+BITS F490|management operations|analysis reading|exams presentations
+CHE F421|chemistry biology operations|quant reading|exams
+CHE F424|fluids materials chemistry|quant|exams
+CHEM F414|chemistry health electronics|reading|exams
+CS F435|data systems ai|coding analysis|exams projects
+CS F441|software|coding analysis|projects exams
+ECON F345|economics psychology|reading analysis|exams writing
+EEE F216|electronics simulation|handson analysis|labs
+EEE F474|electronics physics design|quant handson|exams labs
+FIN F313|finance economics data|quant analysis|exams projects
+HSS F322|environment society politics|reading writing|writing presentations
+HSS F331|philosophy india|reading|exams writing
+HSS F340|literature society politics|reading writing|writing presentations
+HSS F360|language data research|analysis reading|projects exams
+HSS F395|politics policy society|reading analysis|exams writing
+MATH F315|math data research|quant|exams
+MF F421|operations management data|quant analysis|exams presentations
+MGTS F314|finance management|quant analysis|exams quizzes
+MST F331|materials research physics|handson reading|exams labs
+PHA F416|chemistry health|reading analysis|exams
+PHA F422|chemistry health manufacturing|reading handson|exams labs
+PHY F379|physics materials electronics|reading quant|exams labs
+PHY F412|physics math research|quant|exams

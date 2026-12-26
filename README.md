@@ -21,18 +21,18 @@ Live: https://sujal77.github.io/electiveiq/
 | `scripts/curve.txt` | Past grading, from The Curve |
 | `scripts/projects.txt` | Study project areas and professors |
 | `scripts/odd-rows.txt`, `scripts/tags-odd.txt` | Odd-semester sections and our tags for them |
-| `scripts/even-3-2.txt` | Sections of the 3-2 CDCs |
+| `scripts/even-rows.txt` | Every section of the even semester, taken from the timetable PDF's own tables |
 | `scripts/del.txt` | Other departments' courses that count as a DEL |
 | `scripts/tags.txt` | Our own topic and assessment tags |
 | `scripts/build-data.mjs` | Branch codes, CDC lists, and the data build |
 
 ## Data
-- Slots, faculty and exams: official Pilani timetable, Second Semester 2025-26 (3 March 2026). CDC lists: Details of Programmes.
+- Slots, faculty and exams: official Pilani timetables: the tentative one for Second Semester 2026-27 (23 December 2026) and First Semester 2026-27 (17 August 2026). CDC lists: Details of Programmes.
 - Prerequisites: official list of 22 November 2025. An elective is left out when it needs a course beyond first year and the branch's 2-1 CDCs. A course studied in 2-2 does not count, unless the list allows it alongside. Courses with no entry in the list say so.
 - Two exams at the same time rule an elective out. Two on the same day do not: the site shows them, and they lower a pick only if it is a weak match for the career.
 - A student can type their own project topic, or say what interests them and get the closest listed areas. The matching is by words (`areaMatch`).
 - Projects (F266): own department counts as a DEL, any other as an OPEL. Areas are from the Students' Academic Cell guide (Nov 2023); professors are loaded for Mechanical only.
-- Even or odd: compared from Second Semester 2025-26 and First Semester 2026-27 (17 August 2026).
+- Even or odd: compared from the same two timetables. `scripts/not-now.txt` lists courses that ran in Second Semester 2025-26 but are not in the new one; the site says so when someone searches for them.
 - Mixes: `mixes()` in `js/engine.js` fills every count of DEL, HUEL, OPEL and project under 25 units, then scores fit, load, exam days, past grading and degree progress. The weights are ours.
 - Credits left are added up from the semester charts with 3 credits an elective, so they are an estimate.
 - Not loaded: hours of first-year courses, and prerequisites of courses that only run in odd semesters.

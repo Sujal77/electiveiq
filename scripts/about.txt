@@ -1,11 +1,13 @@
 # What each course is about: course ID(s) | our short intro | main topics. Topics follow the course descriptions in the Academic Bulletin 2025-26, Part VI. The wording is ours.
 # ~ before an intro: the Bulletin has no usable description, so the intro is judged from the title and there are no topics.
+AN F312 | How jet engines push an aircraft forward, and how well each kind does it. | Jet engine performance; Ramjets and pulsejets; Turbojet, turbofan and turboprop engines; Intake, combustion and exhaust; Nozzle flow simulation
 AN F314 | How aircraft stay up, how well they perform and what keeps them stable. | History of aviation; Standard atmosphere; Basic aerodynamics; Aircraft performance; Stability and control; Supersonic and hypersonic vehicles
 BIO F211 | The molecules that make up living cells, and how cells build them and get energy from them. | Large molecules of the cell; How they are built; Energy from food; Genetic information; Biochemical techniques
 BIO F212 | Bacteria and other microbes: how they live, how they are grown and how drugs stop them. | Classifying microbes; Cell structure and genetics; Growing and identifying microbes; Microbes in soil, water and food; Antimicrobial drugs
 BIO F213 | A close look inside the cell: its parts, how it moves things around, divides and dies. | Cell types and microscopy; Membranes and transport; Internal membrane system; Cell cycle and cancer; Programmed cell death
 BIO F214 | A broad view of life, from its origin and diversity to its uses in society. | Origin and evolution of life; Classifying living things; Recording biological diversity; Biology in everyday life; Social and economic uses
 BIO F215 | Physics applied to living systems, from the forces between molecules to energy use. | Forces between molecules; Energy in living systems; Physical techniques in biology; Biological phenomena; Lab work
+BIO F231 | A biology project done in the laboratory, ending with a report.
 BIO F241 | How living things interact with each other and their surroundings, and what pollution does to them. | Living and non-living parts of ecosystems; Population and community ecology; Ecosystem productivity; Pollution and environmental biotechnology; Environmental movement in India
 BIO F242 | Using computers to read and compare genes and proteins. | Genomics and proteomics; Biological databases; Sequence alignment; Family trees of species; Predicting protein structure
 BIO F243 | How traits pass from one generation to the next, in families and in populations. | Theories of heredity; Population genetics; Genetics and the idea of species; Links to wider biology; Lab work
@@ -20,6 +22,7 @@ BIO F342 | How the body recognises and fights disease, and what happens when tha
 BIO F417 | Building computer models of proteins and other large molecules. | Shapes of biomolecules; Structural genomics; Protein folding; Force fields and simulation; Predicting structure
 BIO F418 | A practical course in making and testing changes to genes. | Plasmids and cloning; Uses of PCR; Measuring genes and proteins; DNA sequencing; Gene transfer with Agrobacterium
 BIO F421 | How enzymes are built, purified and controlled, and how fast they work. | Naming and classes; Isolation and purification; Structure; Reaction speeds; Control of reactions
+BIOT F416 | How medicines are made with proteins, viruses and DNA instead of ordinary chemicals. | Drug targets; Protein and peptide drugs; Antibiotics; Drug delivery; Purifying the product; Formulation
 BIOT F424 | Microbes in food: the ones that spoil it, and the ones that make it. | Food microorganisms; Preservation; Food safety and quality; Food-borne diseases; Fermented foods in industry
 BITS F214 | How science and technology shaped the modern world, and what critics say about it. | Science and technology in society; Meaning of modernity; Enlightenment and progress; Critiques of technology; Globalization
 BITS F219 | An overview of the basic operations used in process plants. | Heat and mass transfer; Fluid flow; Extraction and filtration; Size reduction; Drying and crystallization
@@ -27,18 +30,27 @@ BITS F225 | The basics of ecosystems, biodiversity and pollution that every stud
 BITS F226 | Practical personal skills for work: communicating, leading and handling stress. | Personality development; Emotional intelligence; Communication; Leadership; Time and stress management
 BITS F232 | Data structures and algorithms for students outside computer science. | Analysing algorithms; Sorting and searching; Lists, trees and similar structures; Hashing; Graphs
 BITS F314 | The maths of decisions where the result depends on what others do too. | Nash equilibrium; Dominant strategies; Mixed strategies; Games played in turns; Games with hidden information
+BITS F316 | Why simple rules can lead to behaviour that nobody can predict. | State space; Period doubling; Iterated maps; Fractals; Computer simulation of chaos; Examples from science and society
 BITS F327 | Hands-on AI for robots: sensing, recognising objects and finding a path. | ROS, Python, Raspberry Pi and Arduino; Robot sensing; Recognising objects with neural networks; Reinforcement learning; Path planning and SLAM
 BITS F332 | ~Starting a venture meant to solve a social problem.
 BITS F343 | Logic that allows "partly true", and how it is used to control machines and make decisions. | Fuzzy sets; Fuzzy reasoning; Decision making; Control; Expert systems
 BITS F364 | Designing software and devices that people find easy to use. | Usability; Studying user tasks; User-centred design; Evaluating interfaces; Designing for other languages and regions
 BITS F385 | How gender shapes education, work, politics and law. | Sociological theories of gender; Women in education and science; Gender at work; Women and politics; Women and law
+BITS F386 | How computers that use quantum physics would work, and what they could do better. | Qubits and entanglement; Quantum gates and circuits; Shor's and Grover's algorithms; Quantum Fourier transform; Error correction; Quantum cryptography
 BITS F415 | Tiny machines, sensors and actuators built on chips. | How MEMS work; Scaling laws; Microsensors and microactuators; Fabrication and packaging; Microfluidics and microrobots
 BITS F416 | Why materials behave differently at the nanoscale, and what that is good for. | Making nanomaterials; Their properties; Measuring size and shape; Uses in engineering and medicine; Future trends
+BITS F418 | Engineering applied to the human body, from implants to sensors. | Implant materials; Surfaces and proteins; Tissue engineering; Drug delivery systems; Biomedical sensors; Modelling and simulation
+BITS F427 | ~Marketing through search, social media and websites.
 BITS F428 | How companies choose where and how to compete. | Strategy versus efficiency; Industry analysis; Value chain; Corporate, business and functional strategy; Putting strategy to work
 BITS F429 | Nanomaterials for clean energy and clean water. | Solar cells; Fuel cells and batteries; Hydrogen; Nanomaterials for cleaning water; Toxicity and social impact
 BITS F431 | Factories that can switch between products quickly, run by computers. | CAD/CAM systems; Moving materials; Managing cutting tools; Modelling a flexible system; Factory networks and automatic inspection
 BITS F437 | Writing and presenting technical work clearly. | Reports and proposals; Verbal and non-verbal communication; Research papers and theses; Presentations; Group discussions
+BITS F441 | How robots move, sense and decide what to do. | Kinematics; Sensors and drives; Control systems; Vision; Path and grasp planning; Mobile robots
 BITS F446 | Teaching computers to sort data into classes using statistics. | Classifying patterns; Distance functions; Likelihood functions; Trainable classifiers; Statistical approaches
+BITS F451 | How a wheeled robot finds its way without a driver. | Motion and control of mobile robots; Path planning; Roadmaps; Sensors; Sensor fusion; Navigation algorithms
+BITS F452 | How a blockchain keeps a record that nobody can quietly change. | Distributed ledgers; Cryptography for blockchain; Consensus; Smart contracts; Ethereum; Hyperledger
+BITS F455 | Using data to decide what to stock, where to send it and when. | Demand forecasting; Inventory models; Network flow; Distribution planning; Vehicle routing; Simulating supply risk
+BITS F459 | ~How a computer makes sense of pictures and video.
 BITS F462 | The main renewable energy sources, and the policy and jobs around them. | Solar and wind; Biomass, micro-hydro and geothermal; Policy; Renewable industries; Careers
 BITS F463 | The maths behind secret messages, digital signatures and secure proofs. | Block and stream ciphers; Number theory for ciphers; RSA; Digital signatures; Zero-knowledge proofs; Pseudo-randomness
 BITS F464 | Methods that let computers learn from data. | Neural networks; Representing knowledge; Theory of learning; Genetic algorithms; Bayesian networks; Reinforcement learning
@@ -47,6 +59,7 @@ BITS F468 | Turning an idea into a startup, from market study to pitch. | From i
 BITS F469 | How roads, power plants and other large projects are evaluated and paid for. | Cost-benefit analysis; Cost of capital; Choosing between projects; Public and private funding, BOT; Real options
 BITS F471 | How large language models work, and how to build applications with them. | Prompt engineering; Retrieval-augmented generation; Tools and agents; Safety and reliability; Evaluation; Fine-tuning
 BITS F482, ECON F414 | Starting and growing a company: opportunity, plan, funding and leadership. | Basics of entrepreneurship; Finding opportunities; Legal aspects and IP; Business plan; Venture funding; Growth strategy
+BITS F490 | ~Planning a project so that it ends on time and within its budget.
 BITS F494, CE F434 | Predicting and reducing the harm that big projects do to nature and people. | Law and procedure; Effects on air, water, soil and noise; Social impact; Life cycle assessment; Risk analysis; Management plans
 CE F211, ME F211, MF F211 | How solid parts stretch, bend, twist and buckle under load. | Forces in beams and trusses; Stress and strain; Torsion; Bending and deflection; Buckling of columns; Theories of failure
 CE F213 | Measuring land accurately, with both traditional and electronic instruments. | Traditional surveying; Traverse calculations; Levels and contours; Setting out curves; GPS and total stations
@@ -97,10 +110,13 @@ CHE F414 | One common theory for the flow of momentum, heat and mass. | How the 
 CHE F415 | Explaining the properties of matter from the behaviour of molecules. | Statistical and quantum mechanics; Forces between molecules; Phase equilibrium; Adsorption; Molecular simulation
 CHE F418 | Writing mathematical models of chemical processes and simulating them. | Types of models; Dynamic models; Process simulation; Solving the equations; Convergence; Evolutionary methods
 CHE F419 | How everyday chemicals are made in industry. | Process flow sheets; Sugar, starch and alcohol; Fertilizer, cement and chlor-alkali; Soap and paper; Petrochemicals; Dyes and medicines
+CHE F421 | ~Using living cells and enzymes to make products in a plant.
 CHE F422 | How crude oil becomes petrol, diesel and other products. | Oil and gas today; Types of crude; Products and tests; Distillation; Cracking and other processes; Lube oil and bitumen
 CHE F423 | Thin films that separate liquids and gases, such as those in water purifiers. | Types of membranes; Making membranes; Separation processes; Modules; Fouling; Cost
+CHE F424 | How paint, dough, gels and other odd liquids flow. | Non-Newtonian flow; Measuring flow properties; Viscoelasticity; Maxwell and Kelvin–Voigt models; Polymer solutions; Soft glassy materials
 CHE F425 | How companies manage their environmental duties under law and ISO standards. | Policy and law; ISO standards; Life cycle analysis; Environmental audits; Impact assessment; Hazardous waste
 CHE F497 | Simulating atoms and molecules on a computer to predict material properties. | Molecular dynamics; Monte Carlo; Integration methods; Temperature and pressure control; Free energy; Density functional theory
+CHEM F211 | The laws of heat, energy and equilibrium, as chemists use them. | Kinetic theory of gases; First and second laws; Entropy; Gibbs energy; Phase and reaction equilibrium; Real gases
 CHEM F212 | How and why organic molecules react. | Reaction mechanisms; Reactive intermediates; Aromatic compounds; Halides and alcohols; Carbonyl compounds and acids; Carbohydrates
 CHEM F213 | Quantum mechanics for chemists. | Origins of quantum theory; Schrödinger equation; Oscillator and rotor; Hydrogen atom; Approximation; Molecular orbitals
 CHEM F214 | Structure, bonding and acids in inorganic compounds. | Shapes of molecules; Ionic crystals; Acids and bases; Transition metals; Periodic trends; Chains and clusters
@@ -121,6 +137,7 @@ CHEM F337 | Doing chemistry with less waste and safer materials. | Twelve princi
 CHEM F341 | A lab course in separating, making and measuring chemical compounds. | Separating metal ions; Ion exchange; Solvent extraction; Making complexes; Measuring properties; Thermodynamics experiments
 CHEM F342 | Ring compounds and the molecules found in nature. | Heterocycles; Ring systems; Natural products; Terpenoids and steroids; Amino acids and peptides; Vitamins
 CHEM F343 | Metals in living things and in new magnetic materials. | Metal enzymes; Metal ions in biology; Toxicity; Chelation therapy; Molecular magnets
+CHEM F414 | How sensors detect a chemical or a germ, and turn it into a signal. | Types of biosensor; Judging a sensor; Electrochemical and optical sensors; Enzyme and immune sensors; Surface coating; Uses in food and health tests
 CHEM F415 | Recent methods for making organic molecules. | Metal-catalysed coupling; C-H activation; Organocatalysis; Radical chemistry; Forming rings; One-pot reactions
 CHEM F422 | Linking the behaviour of molecules to heat, pressure and entropy. | Boltzmann distribution; Partition functions; Ideal gases and crystals; Real gases; Solutions; Quantum statistics
 CHEM F430 | The chemistry of the air: ozone, acid rain and the greenhouse effect. | Composition; Transport in the air; Natural cycles; Greenhouse effect; Ozone layer; Acid rain
@@ -146,7 +163,9 @@ CS F422 | Writing programs that run on many processors at once. | Parallel machi
 CS F425 | Neural networks with many layers, and how they are trained. | Gradient descent and Adam; Multilayer networks; Backpropagation; Convolutional networks; Sequence models; Autoencoders and generative models
 CS F426 | Analysing very large networks such as the web and social media. | Mining huge graphs; Indexing; Random walks and PageRank; Classifying nodes; Clustering; Summarizing graphs
 CS F429 | Making computers work with human language. | Language models; Word vectors; Tagging and grammar; Topic modelling; Machine translation; Question answering and chatbots
+CS F435 | Using data to find attacks on computers and to trace who did what. | Security policy; Threats and attacks; Log analysis; Malware detection; Phishing detection; Computer forensics
 CS F437 | Models that create new text, images and designs. | Generative and discriminative models; Autoregressive models; Variational autoencoders; Normalizing flows; GANs and energy-based models; Evaluation and uses
+CS F441 | ~A computer science topic that the department chooses each time it runs.
 CS F446 | How large amounts of data are stored and served. | Storage media; Memory hierarchy; Storage networks; Architecture and caching; Performance and reliability
 CS F469 | How search engines organise and find information. | Organising information; Indexes; Classification; Search techniques; Search engines; Images and other media
 ECE F211, EEE F211, INSTR F211 | How transformers, motors and generators work. | Transformers; DC machines; Induction machines; Synchronous machines; Single-phase and special motors
@@ -163,7 +182,7 @@ ECE F343 | How networks are designed and how well they perform. | Layered networ
 ECE F344 | How far data can be compressed, and how errors are corrected. | Source coding; Channel capacity; Error control codes; Turbo and LDPC codes; Encryption; Digital signatures
 ECE F434, EEE F434 | Designing digital filters and processing signals on a computer. | Analog and digital filter design; Filter structures; Random signals; Wiener filters; DSP processors
 ECON F211 | How people, firms and markets make choices. | Consumer behaviour; Theory of the firm; Market structures; Measuring the economy; Planning
-ECON F212 | Reading a company's accounts and understanding financial markets. | Accounting principles; Ledgers and trial balance; Financial statements; Risk and return; Capital markets
+ECON F212, FIN F212 | Reading a company's accounts and understanding financial markets. | Accounting principles; Ledgers and trial balance; Financial statements; Risk and return; Capital markets
 ECON F213 | Statistics for economics. | Describing data; Sampling; Estimation; Hypothesis tests; Index numbers; Regression
 ECON F214 | How government policy and the world economy affect business. | Government and market failure; Fiscal and monetary policy; Balance of payments; Trade; Multinationals and foreign investment
 ECON F215 | Using Python, R and MATLAB on economic problems. | Python for economics; Econometrics; Machine learning; Numerical methods; R and MATLAB
@@ -174,18 +193,20 @@ ECON F244 | Why some countries grow rich and others do not. | Growth models; Har
 ECON F311 | Why countries trade, and what exchange rates do. | Trade theories; Comparative advantage; Trade policy; Balance of payments; Exchange rates
 ECON F312 | How banks, interest rates and central banks work. | Financial system; Interest rates; Term structure; Central banking; How policy reaches the economy; Credit risk
 ECON F313 | The problems poorer countries face. | Underdevelopment; Poverty and inequality; Cities; Education and health; Trade and investment; Sustainability
-ECON F315 | How companies raise money, invest it and value themselves. | Time value of money; Valuing a firm; Risk; Dividends and capital structure; Working capital; Ratio analysis
+ECON F315, FIN F315 | How companies raise money, invest it and value themselves. | Time value of money; Valuing a firm; Risk; Dividends and capital structure; Working capital; Ratio analysis
 ECON F341 | How governments raise and spend money. | Public goods; Taxation; Who bears a tax; Public spending; Centre and states; GST
 ECON F342 | Advanced statistical models for economic data. | Multiple regression; Instrumental variables; Time series; Simultaneous equations; Panel data; Limited outcomes
 ECON F343 | Judging public policy with economic tools. | Analysing policy; Evaluating results; Welfare; Regulation; Who gains and who loses
+ECON F345 | Why people make choices that ordinary economics says they should not. | Decision theory; Mental shortcuts and bias; Limits of reason; Choice under uncertainty; Choices over time; Behaviour in games
 ECON F353 | The economics and politics of energy and climate. | Energy and climate policy; Energy markets; Cost-benefit analysis; Energy security; Fossil, nuclear and renewable power
-ECON F354 | Futures, options and swaps, and using them to control risk. | Futures and forwards; Options and swaps; Hedging; Option pricing; Bonds; Value at risk
+ECON F354, FIN F311 | Futures, options and swaps, and using them to control risk. | Futures and forwards; Options and swaps; Hedging; Option pricing; Bonds; Value at risk
 ECON F355 | Working out what a business is worth and why. | Maximizing value; Stakeholders; Competitive analysis; Value chain; Valuation; Strategic investment
 ECON F412 | Picking shares and building a portfolio. | Securities markets; Fundamental and technical analysis; Portfolio theory; CAPM; Options and futures
 ECON F413 | Building financial products out of simpler contracts. | Forward contracts; Interest rate products; Swaps; Options; Volatility trading; Monte Carlo simulation
 ECON F415 | Turning an idea into a startup, from market study to pitch. | Idea to opportunity; Market analysis; Pitch deck; Lean startups; Funding; Exit
 ECON F417 | ~How risk is measured, shared and insured.
 ECON F435 | ~Finding out what customers want, using surveys and data.
+EEE F216, INSTR F216 | Simulating diodes and transistors on a computer to see what happens inside them. | Sentaurus TCAD software; Diodes; Bipolar transistors; MOSFETs; MOS capacitors
 EEE F312 | How electricity is carried from power stations to homes, and protected on the way. | Transmission lines; Load flow; Faults; Stability; Protection; HVDC
 EEE F313, INSTR F313 | Designing analog and digital chips. | MOS transistor models; CMOS fabrication; Digital circuits; Clocks and power; Memory; Amplifiers
 EEE F314 | Designing digital systems on programmable chips. | Programmable devices; Inside an FPGA; Timing and power; Hardware description languages; Synthesis and debugging; Connecting converters
@@ -205,7 +226,9 @@ EEE F437 | How chips are made, step by step. | Crystal growth to wafer; Oxidatio
 EEE F438 | The motors, batteries and chargers of electric vehicles. | Vehicle dynamics; EV and hybrid modelling; Motors and converters; Batteries; Charging; Vehicle to grid
 EEE F439 | How drones communicate, compute and stay secure. | Drone design; Communication and networking; Swarms; Signal processing; Security; AI and regulation
 EEE F472 | How satellites carry signals. | Orbits; Link design; Transponders; Earth stations; Multiple access; INSAT and INTELSAT
+EEE F474 | How antennas send and receive signals, and how to design one. | Radiation basics; Dipoles and loops; Antenna arrays; Reflector antennas; Patch antennas; Design software and measurement
 EEE F477 | The physics of very small transistors. | MOS transistor physics; Mobility; Short-channel effects; Temperature; SOI and multigate devices
+FIN F313 | How to judge a share or a bond, and how to build a set of investments. | Risk and return; Company analysis; Valuing shares; Bonds; Technical analysis; Portfolio theory
 FIN F414 | Measuring and managing financial risk. | Types of risk; CAPM and portfolio theory; Basel rules; Value at risk; Backtesting; Option sensitivities
 GS F211 | Ideas about the state, rights and government. | Nature of the state; Rights and duties; Forms of government; Political ideologies; Gandhism
 GS F212 | How development and climate change affect each other. | Climate negotiations; Environmental problems; Population and food; Renewable energy; Carbon credits; Water
@@ -246,17 +269,22 @@ HSS F236 | Writing arguments in symbols to check if they hold. | History of logi
 HSS F247 | How the internet and data affect society, privacy and rights. | Right to information; Critical informatics; Identity and community; Hacking; Ethics and law; Privacy and surveillance
 HSS F250 | Comics, manga and memes as a way to understand society. | Popular visual culture; Comics and manga; Methods of study; Culture industry; Political satire; Class, caste and gender
 HSS F316 | South Asian writing and cinema, and whose voices they carry. | South Asia as a region; Literature and cinema; Marginalised voices; Women's writing; Identity; Migration
+HSS F322 | How societies use nature, who gains from it and who pays for it. | Environmental history; Managing natural resources; Ecology and social movements; Gender and environment; Conservation; Urban ecology
 HSS F323 | How people behave at work: leadership, motivation and stress. | Leadership; Motivation; Recruitment and training; Culture; Work and family; Stress
 HSS F324 | ~Science fiction as literature.
 HSS F328 | How organisations hire, train and look after people. | Concepts; Planning staff; Recruitment and placement; Training; Employee relations; Trade unions
 HSS F329 | Music as history, theory and mathematics. | Philosophy of music; History; Music as mathematics; Terms and forms; Music in film; Music therapy
+HSS F331 | The life of Adi Sankara and the ideas of Advaita Vedanta. | Life of Sankara; Vedanta before him; Self and Brahman; Maya and the world; Knowledge; Bondage and liberation
 HSS F332 | Cinema as an art form, across countries. | Elements of cinema; Styles; Experimental techniques; Indian cinema; Analysis of world cinema; Theatre and cinema
 HSS F334 | The main teachings of the Bhagavad Gita. | Soul and reincarnation; Karma yoga; Transcendental knowledge; Dhyana yoga; Bhakti yoga
+HSS F340 | Stories and ideas from countries that were once colonies. | Colonisation and decolonisation; Language and power; Orientalism; Eurocentrism; Mixed identities; Selected literary texts
 HSS F343 | What makes an action right or wrong, especially in business and engineering. | Nature and purpose of ethics; Ethical theories; Business and management ethics; Engineering ethics; Global ethical issues
 HSS F346 | World politics from the World Wars onwards. | Nationalism and the World Wars; Cold War; Diplomacy and propaganda; Non-alignment; Foreign policies; UN and world peace
 HSS F349 | How literature, film and culture speak about nature. | Concepts of ecocriticism; Ecology and biodiversity; Deep ecology; Films on nature; Animal studies; Politics and activism
+HSS F360 | ~Studying language by searching large collections of real text.
 HSS F380 | Performance in theatre, ritual, play and daily life. | What performance means; Ritual; Play; Performativity; Oral and digital performance; Performances across cultures
 HSS F381 | Planning a startup that tackles climate or environmental problems. | Climate science and policy; Green technology; Circular business models; Carbon footprints; Climate finance; Business plan and pitch
+HSS F395 | How China is governed, and how it came to be that way. | Chinese nationalism; The Communist Party; Mao and the Cultural Revolution; Deng's reforms; State and society; China's view of the world
 INSTR F311 | Instruments that measure and record electrical quantities, and how to use them well. | Indicating and recording instruments; Signal generators; Grounding and shielding; Metrology; Quality standards; Industrial communication
 INSTR F312 | Sensors, and the circuits that read them. | How sensors behave; Passive and active transducers; MEMS sensors; Signal conditioning; Data acquisition
 INSTR F343 | Controlling industrial processes. | Control loops; Tuning; PLCs; Distributed control; AI for control
@@ -273,6 +301,7 @@ MATH F244 | A stronger theory of integration than the one in calculus. | Lebesgu
 MATH F311 | Shapes and spaces studied without distance or angle. | Metric and topological spaces; Separation axioms; Urysohn's lemma; Compactness; Fundamental group
 MATH F312 | The theory behind differential equations: when solutions exist and stay stable. | Existence and uniqueness; Linear systems; Stability; Liapunov's method; Bounded solutions
 MATH F313 | Solving maths problems approximately, with control over the error. | Nonlinear equations; Interpolation; Numerical integration; Differential equations; Eigenvalues
+MATH F315 | How to draw careful conclusions about a whole from a small sample. | Point estimation; Maximum likelihood; Sufficiency; Testing hypotheses; Likelihood ratio tests; Confidence intervals
 MATH F341 | Calculus and algebra on spaces with infinitely many dimensions. | Banach spaces; Hilbert spaces; Operators; Spectral theory
 MATH F342 | The geometry of curves and surfaces, using calculus. | Curvature; Surfaces; First fundamental form; Geodesics; Gauss-Bonnet theorem
 MATH F343 | Equations for heat, waves and flow. | First-order equations; Characteristics; Maximum principle; Green's functions; Transform methods
@@ -328,11 +357,15 @@ MF F317 | Linking design on a computer to making on a machine. | 2D and 3D trans
 MF F318 | Shaping parts with methods beyond ordinary cutting. | Mechanics of cutting; Effect of process settings; Non-traditional processes; Micro and nano fabrication; Rapid tooling
 MF F319 | Getting products from supplier to customer at the right time and cost. | Supply chain view; Fitting strategy; Distribution network; Demand and supply planning; Inventory; Transport and sourcing
 MF F418 | Cutting waste out of production. | Continuous improvement; Faster setup; Pull systems; Cell layout; Standard work; Activity based costing
+MF F421 | Getting goods from supplier to customer without waste or delay. | Production and distribution networks; Just-in-time; Supplier relationships; Dealer networks; Measuring performance; Mathematical models
 MF F422 | Studying supply chains with surveys, data and models. | Questionnaires; Buyers and suppliers; Statistical packages; Value stream mapping; Life cycle models; Cost-benefit analysis
 MF F473 | Taking a product from idea to prototype. | Architecture; Creating and choosing concepts; Design for manufacture and other goals; Robust design; Prototypes; Specifications
 MGTS F211 | The basics of managing an organisation. | Planning and organising; Staffing; Directing and controlling; Accounting and budgets; Balance sheets
+MGTS F314 | The money side of running a company, for students new to finance. | Financial statements; Time value of money; Bonds and shares; Risk and return; Cost of capital; Choosing projects
+MST F331 | The instruments that show what a material is made of and how it behaves. | Electron microscopy; X-ray diffraction; Spectroscopy; Mechanical tests; Electrical and thermal properties; Magnetic properties
 PHA F211 | Measuring what is in a medicine, and how much. | Titration; Instruments; Chromatography; Gravimetric analysis; Sources of error; Handling data
 PHA F215 | Genes, cells and immunity, for pharmacy students. | Copying DNA; From gene to protein; Controlling genes; Cell signals; Cell cycle; Immunity
+PHA F217 | ~Microbes in pharmacy: the germs that medicines fight, and keeping medicines free of them.
 PHA F241 | The organic and inorganic chemistry behind drugs. | Classes of organic compounds; Mechanisms; Ring compounds; Inorganic compounds in pharmacy
 PHA F242 | The chemistry of life, linked to disease. | Biomolecules; Vitamins and enzymes; Enzyme kinetics; Metabolism; Diseases of metabolism
 PHA F244 | The physical chemistry of tablets, liquids and creams. | Solids; Solubility and particle size; Stability; Flow; Colloids; Dissolving
@@ -346,9 +379,11 @@ PHA F343 | The law, ethics and history of the pharmacy profession. | Pharmacist 
 PHA F344 | Medicines that come from plants and other natural sources. | Classifying crude drugs; Growing and storing; Study by eye; Study by microscope; Adulterants
 PHA F413 | Running a pharmaceutical factory to the required standard. | Good manufacturing practice; Validation; Scaling up; Marketing; Hospital pharmacy
 PHA F415 | How disease changes the body. | Damage to cells; Inflammation and genetic disorders; Infections; Nutrition and disease
+PHA F416 | How chemists design and build medicines in the laboratory. | Drugs built on ring structures; Ways to make them; How they act in the body; Improving a drug candidate; Planning a synthesis backwards
 PHA F417 | Judging whether a medicine is worth its cost. | Cost-benefit analysis; Cost-effectiveness; Health insurance; Drug market; Pricing
 PHA F418 | How a drug is absorbed, spread and removed by the body. | Absorption to excretion; Compartment models; Bioavailability; Bioequivalence; Interactions
 PHA F419 | Making herbal and ayurvedic products to a proper standard. | Quality of raw material; Ayurvedic formulations; Nutraceuticals; Herbal cosmetics; Good manufacturing practice
+PHA F422 | The science inside creams, lipsticks, shampoos and perfumes. | Creams and powders; Lipsticks; Hair products; Toothpaste; Aerosols; Perfumes
 PHY F211 | Motion described through energy instead of force. | Lagrange's equations; Least action; Central forces; Rigid bodies; Hamilton's equations; Canonical transformations
 PHY F212 | Electric and magnetic fields, up to Maxwell's equations. | Electrostatics; Dielectrics; Magnetostatics; Induction; Maxwell's equations; Plane waves
 PHY F213 | How light travels, bends and interferes, up to lasers and fibres. | Geometrical optics; Diffraction; Crystal optics; Scattering; Lasers and holography; Fibre optics
@@ -367,8 +402,13 @@ PHY F341 | Why solids conduct, insulate or become magnetic. | Crystal structure;
 PHY F342 | The structure and spectra of atoms and molecules. | Atoms in fields; Fine and hyperfine structure; Many-electron atoms; Molecules; Spectra
 PHY F343 | The nucleus and the particles beyond it. | Nuclear mass; Decay; Deuteron; Scattering; Quarks; Standard model
 PHY F344 | Advanced physics experiments. | Solid state experiments; Spectroscopy experiments; Nuclear physics experiments
+PHY F379 | How films a few atoms thick are grown and studied. | Defects; Nucleation and growth; Vacuum technology; Growing single-crystal layers; Structure of films; Electrical and magnetic properties
+PHY F412 | The theory that joins quantum mechanics with special relativity. | Fields for bosons and fermions; Green functions; Relativistic equations; Symmetry and Noether's theorem; Quantising fields; Uses in metals and superconductors
 PHY F413 | The basic particles and forces of nature. | Scattering; Parity violation; Beta and muon decay; CP violation; Electroweak interaction; Higgs mechanism
 PHY F415 | Gravity as curved spacetime, and the history of the universe. | Curved spacetime; Geodesics; Einstein's equations; Black hole solution; Expanding universe; Dark matter and dark energy
 PHY F416 | The physics of polymers, colloids and liquid crystals. | Phase transitions; Simulation; Colloids; Polymers; Liquid crystals; Self-assembly
 PHY F422 | Symmetry in physics, described with groups. | Groups and subgroups; Representations; Point groups; Lie groups; Rotations; Groups of the standard model
 PHY F426 | ~The physics of how semiconductor devices work.
+BITS F111 | Heat, work and energy, and the laws they always follow. | Properties of pure substances; First law; Second law; Entropy; Power and refrigeration cycles
+MATH F113 | Chance, and how to draw conclusions from data. | Probability; Random variables; Common distributions; Estimation; Testing hypotheses; Regression
+ME F112 | Making things by hand and by machine in the workshop. | Machining; Casting; Welding; Fitting; Sheet metal; Basic measurement

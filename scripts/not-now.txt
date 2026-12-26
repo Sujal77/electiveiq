@@ -1,0 +1,33 @@
+# Ran in Second Semester 2025-26 (timetable of 3 March 2026) and is not in the tentative one for Second Semester 2026-27. What we wrote about them stays, in case they return.
+GS F232|Introductory Psychology
+GS F234|Development Economics
+GS F242|Cultural Studies
+GS F332|Contemporary India
+HSS F224|English Skills for Academics
+HSS F226|Postmodernism
+HSS F236|Symbolic Logic
+HSS F247|Social Informatics
+HSS F349|Ecocriticism
+HSS F380|Performance Studies
+HSS F381|Environmental Sustainability Ventures
+CS F422|Parallel Computing
+CS F437|Generative AI
+ME F325|Fundamentals of Soft Matter
+ME F425|Additive Manufacturing
+ME F430|Fluid-Structure Interactions
+ME F452|Composite Materials and Design
+MF F473|Product Design and Development
+CHE F419|Chemical Process Technology
+CE F416|Computer Applications in Civil Engineering
+CE F419|Geotechnical Earthquake Engineering
+CE F429|Design of Foundation Systems
+CE F431|Principles of Geographical Information Systems
+EEE F437|Semiconductor Fabrication Technology
+BIO F314|Conservation Biology
+CHEM F325|Polymer Chemistry
+CHEM F336|Nanochemistry
+CHEM F430|Atmospheric Chemistry
+ECON F215|Computational Methods for Economics
+MATH F353|Statistical Inference and Applications
+MATH F427|Statistical Simulation and Data Analysis
+PHY F313|Computational Physics

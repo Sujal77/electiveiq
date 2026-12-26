@@ -108,7 +108,7 @@ export function electiveType(c, code, db) {
   if (c.core && !(OPEN_CORE.includes(c.dept) && !b.depts.includes(c.dept))) return null;
   // One class can be listed under several codes: keep the student's own, or the main one.
   if (c.same && !(b.depts[0] === c.dept)) return null;
-  if (db.courses.some(x => x.same === c.no && b.depts[0] === x.dept)) return null;
+  if (db.courses.some(x => x.same === c.no && (b.depts[0] === x.dept || b.depts.some(d => db.dels?.[d]?.includes(x.no))))) return null;
   return b.depts.includes(c.dept) ? 'DEL' : 'OPEL';
 }
 /** "A4", "b4a7" or a full ID such as 2025A7PS0001P. Dual-degree students follow the first code in 2-2. */
@@ -405,7 +405,8 @@ export function scoreCombo(courses, scored, p, base = [], pins = {}) {
   const units = all.reduce((n, c) => n + (c.U || 0), 0), cap = +p.maxUnits || Infinity;
   const workload = clamp(1 - avg(s.map(x => x.load.value)) * (p.workload === 'heavy' ? .7 : p.workload === 'light' ? 1.3 : 1));
   const topics = courses.flatMap(c => c.tags.topics), variety = topics.length ? new Set(topics).size / topics.length : 0;
-  const exams = examClashes(all), tt = solve(all, pins);
+  const own = new Set(base.map(c => c.no)), exams = examClashes(all).filter(e => !(own.has(e.a) && own.has(e.b))), // two compulsory courses can clash in a tentative timetable; that is no fault of the mix
+     tt = solve(all, pins);
   // Two exams in a day count against an elective only as far as it is a weak match for the career. Three always count.
   let doubled = 0, strain = 0;
   courses.forEach((c, i) => { for (const d of sameDay(c, all)) { doubled++; strain += d.with.length > 1 ? 1 : clamp((.8 - Math.max(s[i].factors.career ?? s[i].factors.interest ?? 0, s[i].factors.study ?? 0, s[i].factors.want ?? 0)) / .5); } });
@@ -442,10 +443,10 @@ export function generateCombos(pattern, byType, scored, p, base = [], pins = {},
   return { combos: out.slice(0, limit), overUnits: !out.length && units.length ? Math.min(...units) : null };
 }
 const MONTH = ' Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
-/** The year of the exam dates in both timetables, needed for the day of the week. Set to null when a student loads another timetable, since its year is not known. */
+/** The academic year of the exam dates in both timetables, needed for the day of the week: 2026 covers October to December 2026 and March to May 2027. Set to null when a student loads another timetable, since its year is not known. */
 export const EXAMS = { year: 2026 };
 /** "9 Mar" with its day: "Mon 9 Mar". */
-export const dated = (d, m) => `${EXAMS.year ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(Date.UTC(EXAMS.year, m - 1, d)).getUTCDay()] + ' ' : ''}${+d} ${MONTH[+m]}`;
+export const dated = (d, m) => `${EXAMS.year ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(Date.UTC(EXAMS.year + (m < 7), m - 1, d)).getUTCDay()] + ' ' : ''}${+d} ${MONTH[+m]}`;
 /** "09/03 AN1" -> "Mon 9 Mar, afternoon". With `slot`, the official slot name follows: "Mon 9 Mar, afternoon (AN1)". */
 export const when = (x, slot) => { const m = /^(\d+)\/(\d+)\s*((FN|AN)\d?)?/.exec(x || ''); return m ? `${dated(m[1], m[2])}${m[3] ? `, ${m[4] === 'FN' ? 'morning' : 'afternoon'}${slot ? ` (${m[3]})` : ''}` : ''}` : 'not listed'; };
 const flat = s => String(s).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
