@@ -71,4 +71,4 @@ Under Grades, the lowest marks for each grade come from `scripts/curve-marks.txt
 
 ## Look
 
-A printed timetable with one colour for each type: HUEL salmon, DEL blue, OPEL gold, compulsory courses plain. Colours are from @semeedesign's "Premium color palette" post on Instagram. Fonts are Zilla Slab, Hind and Kalam, served from `fonts/` under the SIL Open Font License (`fonts/LICENSES.txt`).
+Every page is a green table with cream paper on it, like the marked-up timetable on the start page. One solid colour for each type: HUEL salmon, DEL blue, OPEL gold. Compulsory courses stay plain. Colours are from @semeedesign's "Premium color palette" post on Instagram. Fonts are Zilla Slab, Hind and Kalam, served from `fonts/` under the SIL Open Font License (`fonts/LICENSES.txt`).
