@@ -31,7 +31,7 @@ const NOT = /\b(no|not|avoid|hate|dislike|less|fewer|without|don'?t|never|bad at
 export function readWant(text) {
   const out = { goal: null, like: { topics: [], skills: [], styles: [] }, avoid: { topics: [], skills: [], styles: [] } }, has = (t, ws) => ws.some(w => t.includes(' ' + w));
   const whole = ' ' + String(text || '').toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, ' ').trim() + ' ';
-  out.goal = Object.keys(WANTS.goals).find(g => has(whole.replace(/[^a-z' -]+/g, ' '), WANTS.goals[g])) || null;
+  out.goal = Object.keys(WANTS.goals).find(g => has(whole.replace(/[^a-z' -]+/g, ' '), WANTS.goals[g])) || (/\b(nothing|not|no|don't|avoid|without)\b[^,.;]{0,24}\b(heavy|hectic|hard|tough|difficult)\b/.test(whole) ? 'light' : null);
   for (const part of whole.split(/[,;.\n]|\bbut\b|\bwith\b/)) {
     let not = false;
     part.split(/\band\b|&/).forEach((bit, i) => { // "no coding and exams" is one refusal; "no exams and learn AI" is not
@@ -166,7 +166,7 @@ export function scoreCourse(c, p, reports) {
   const tr = topics.filter(t => research.includes(t)), tc = topics.filter(t => career.main.includes(t)), ta = topics.filter(t => career.also.includes(t));
   const path = (k, ts) => { const n = career.hits.filter(x => ts.some(t => x[k].includes(t))).map(x => low(x.name)).slice(0, 2); return n.length ? n.join(' and ') : 'your career goal'; };
   if (tr.length) why.push({ f: 'research', t: `Connects to your research plan through ${name(TOPICS, tr)}` });
-  if (tc.length) why.push({ f: 'career', t: `Builds ${name(TOPICS, tc)} for ${path('main', tc)}` }); else if (ta.length) why.push({ f: 'career', t: `${name(TOPICS, ta).replace(/^./, x => x.toUpperCase())} is useful alongside ${path('also', ta)}` });
+  if (tc.length) why.push({ f: 'career', t: `Builds ${name(TOPICS, tc)} for ${path('main', tc)}` }); else if (ta.length) why.push({ f: 'career', t: `${name(TOPICS, ta).replace(/^./, x => x.toUpperCase())} goes well with ${path('also', ta)}` });
 
   if (p.study?.plan) {
     const st = studyTopics(p.study.plan, p.study.field), as = studyAs(p.study.plan, p.study.field), a = topics.filter(t => st.main.includes(t)), b = topics.filter(t => st.also.includes(t));
@@ -200,8 +200,8 @@ export function scoreCourse(c, p, reports) {
   const marks = ['cgpa', 'light'].includes(p.priority), level = +(/ F(\d)/.exec(c.no)?.[1] || 2);
   f.workload = marks ? clamp(1 - load.value * 1.3) : clamp(1 - Math.max(0, load.value - room) * 1.8 - Math.max(0, room - load.value) * .25);
   if (marks) { if (load.value < .3) why.push({ f: 'workload', t: `Light: ${load.hours ? load.hours + ' class hours a week' : 'students report a low workload'}` }); }
-  else if (f.workload > .85) why.push({ f: 'workload', t: 'Its weekly load keeps the semester balanced' });
-  if (load.value > room + .2) watch.push('Heavier than suits a balanced semester for you');
+  else if (f.workload > .85) why.push({ f: 'workload', t: 'The weekly load is manageable' });
+  if (load.value > room + .2) watch.push('Heavy for your semester');
 
   const g = gradingOf(reports);
   f.grading = pastScore(c.past) ?? (g.usable ? clamp((g.mean - 4) / 6) : null);

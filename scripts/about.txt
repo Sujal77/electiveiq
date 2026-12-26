@@ -153,7 +153,7 @@ CS F303 | How data travels across the internet, layer by layer. | Network models
 CS F317 | Teaching a program to make good decisions through reward and trial. | Markov decision processes; Temporal difference learning; Function approximation; Q-learning; Actor-critic methods; Several agents
 CS F320 | The statistics behind learning from data. | Probability and Bayesian inference; Gaussian models; Nonparametric methods; Dimensionality reduction; Visualization; Big data
 CS F342 | How a processor is organised to run fast. | Measuring performance; Instruction sets; Pipelining; Hazards; Branch prediction; Cache
-CS F351 | What computers can and cannot solve. | Regular languages and automata; Context-free grammars; Turing machines; Decidability; P and NP
+CS F351 | What computers can and can’t solve. | Regular languages and automata; Context-free grammars; Turing machines; Decidability; P and NP
 CS F363 | How source code is turned into machine code. | Phases of a compiler; Lexical analysis; Parsing; Intermediate code; Optimization; Garbage collection
 CS F364 | Standard strategies for designing fast algorithms, and proving limits. | Divide and conquer; Greedy methods; Dynamic programming; NP-completeness; Approximation; Linear programming
 CS F372 | How an operating system shares the processor, memory and files. | Processes and threads; Scheduling; Memory; File systems; Input and output; Security
@@ -189,7 +189,7 @@ ECON F215 | Using Python, R and MATLAB on economic problems. | Python for econom
 ECON F241 | ~Using statistics to test economic ideas on real data. The Bulletin prints a different course's text under this title, so we left its topics out.
 ECON F242 | A deeper look at how consumers, firms and prices behave. | Choice under risk; Production and cost; Pricing in markets; Pricing of labour and capital; Game theory
 ECON F243 | How whole economies grow, slow down and inflate. | National accounts; Income; IS-LM model; Inflation and unemployment; Consumption; Money supply
-ECON F244 | Why some countries grow rich and others do not. | Growth models; Harrod-Domar and Solow; Theories of development; Human development; Big push
+ECON F244 | Why some countries grow rich and others don’t. | Growth models; Harrod-Domar and Solow; Theories of development; Human development; Big push
 ECON F311 | Why countries trade, and what exchange rates do. | Trade theories; Comparative advantage; Trade policy; Balance of payments; Exchange rates
 ECON F312 | How banks, interest rates and central banks work. | Financial system; Interest rates; Term structure; Central banking; How policy reaches the economy; Credit risk
 ECON F313 | The problems poorer countries face. | Underdevelopment; Poverty and inequality; Cities; Education and health; Trade and investment; Sustainability

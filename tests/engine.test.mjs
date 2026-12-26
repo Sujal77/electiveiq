@@ -169,3 +169,4 @@ test('grade cut-offs fall from A to E and agree with the known average grade', (
   const { marks } = JSON.parse(readFileSync(new URL('../data/about.json', import.meta.url))), G = ['A', 'A-', 'B', 'B-', 'C', 'C-', 'D', 'E']; assert.ok(Object.keys(marks).length > 120);
   for (const c of db.courses) { const m = marks[c.no]; if (!m || !c.past?.g) continue; assert.equal(G[m[3].findIndex(x => x != null && x <= m[2])], c.past.g, c.no); if (c.past.up != null) assert.ok(Math.abs((m[3][0] - m[2]) / m[2] * 100 - c.past.up) <= 1.5, c.no); }
 });
+test('"nothing too heavy" asks for a lighter semester', () => { for (const t of ['so nothing too heavy.', 'not too hectic', 'no heavy courses']) assert.equal(E.readWant(t).goal, 'light', t); for (const t of ['heavy is fine', 'I like heavy metal']) assert.equal(E.readWant(t).goal, null, t); });
