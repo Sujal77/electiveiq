@@ -436,8 +436,48 @@ export function generateCombos(pattern, byType, scored, p, base = [], pins = {},
 const MONTH = ' Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 /** "09/03 AN1" -> "9 Mar, afternoon" */
 export const when = x => { const m = /^(\d+)\/(\d+)\s*(FN|AN)?/.exec(x || ''); return m ? `${+m[1]} ${MONTH[+m[2]]}${m[3] ? `, ${m[3] === 'FN' ? 'morning' : 'afternoon'}` : ''}` : 'not listed'; };
-/** Courses matching what has been typed so far, by name or course ID. Every word must match; the start of the name comes first, then the start of a word, then the list's own order. */
+const flat = s => String(s).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+/** How well a name or course ID matches: 4 whole words, 3 the start of the name, 2 starts of words, 1 inside a word, 0 not at all. */
+export function nameLevel(c, q) {
+  const t = flat(q), ws = t.split(' '), n = flat(c.title), all = ` ${n} ${flat(c.no)} `, tight = flat(c.no).replace(/ /g, '');
+  return !t ? 0 : ws.every(w => all.includes(` ${w} `)) ? 4 : n.startsWith(t) ? 3 : ws.every(w => all.includes(' ' + w)) || tight.startsWith(t.replace(/ /g, '')) ? 2 : ws.every(w => all.includes(w)) ? 1 : 0;
+}
+/** Courses matching what has been typed so far, by name or course ID. The start of the name comes first, then the start of a word, then the list's own order. */
 export function findCourses(list, q) {
-  const flat = s => String(s).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim(), t = flat(q), ws = t.split(' '); if (!t) return [...list];
-  return list.map(c => { const n = flat(c.title), all = ` ${n} ${flat(c.no)}`, tight = flat(c.no).replace(/ /g, ''); return { c, s: n.startsWith(t) ? 3 : ws.every(w => all.includes(' ' + w)) ? 2 : tight.startsWith(t.replace(/ /g, '')) ? 2 : ws.every(w => all.includes(w)) ? 1 : 0 }; }).filter(x => x.s).sort((a, b) => b.s - a.s).map(x => x.c);
+  if (!flat(q)) return [...list];
+  const s = c => (n => n && (flat(c.title).startsWith(flat(q)) ? 3 : Math.min(2, n)))(nameLevel(c, q));
+  return list.map(c => ({ c, s: s(c) })).filter(x => x.s).sort((a, b) => b.s - a.s).map(x => x.c);
+}
+
+/* ---------- search by credits and by topic ---------- */
+const COUNT = { one: 1, two: 2, three: 3, four: 4, five: 5 }, SHORT = { ai: 'artificial intelligence', ml: 'machine learning', iot: 'internet of things', nlp: 'natural language processing', cfd: 'computational fluid', cad: 'computer aided design', fem: 'finite element' };
+const FILLER = /\b(show|me|find|give|any|some|all|the|a|an|i|want|need|please|of|with|for|about|on|in|to|that|is|are|and|or|related|based|like|learn|learning about|courses?|subjects?|electives?|topics?)\b/g;
+/** Splits "2 credit HUEL on music" into its credits, type and the words left. */
+export function readSearch(q) {
+  let credits = null, type = null, t = ' ' + String(q || '').toLowerCase().replace(/[‘’“”"]/g, ' ') + ' ';
+  t = t.replace(/\b(\d+|one|two|three|four|five)[\s-]*(?:credits?|creds?|cr|units?)\b/, (_, n) => { credits = COUNT[n] || +n; return ' '; }); if (credits == null) t = t.replace(/\b(?:credits?|creds?|units?)\s*[:=]?\s*(\d)\b/, (_, n) => { credits = +n; return ' '; });
+  t = t.replace(/\b(huel|del|opel)s?\b/, (_, k) => { type = k.toUpperCase(); return ' '; });
+  const text = t.trim().replace(/\s+/g, ' '), plain = credits != null || type ? flat(text.replace(FILLER, ' ')) : text;
+  return { credits, type, text: plain };
+}
+const LOOSE = new Set(['robot', 'consult', 'quant', 'content', 'structural']); // fine for guessing interests, too wide for a search
+const stem = w => (w.length > 5 ? w.replace(/(ies|ing|es|s|e|y)$/, '') : w.length > 3 ? w.replace(/s$/, '') : w), hasAll = (s, ws) => { const x = ` ${flat(s)} `; return ws.every(w => x.includes(' ' + w) && (w.length > 3 || x.includes(` ${w} `))); };
+/** Why a course covers a topic, or null. `about` is [intro, [topics], second paragraph]. The strongest evidence comes first. */
+export function coversTopic(c, text, about) {
+  const t = flat(text).replace(FILLER, ' ').trim(), ws = t.split(/\s+/).filter(Boolean).map(stem); if (!ws.length || t.length < 2) return null;
+  const item = (about?.[1] || []).find(x => hasAll(x, ws)); if (item) return { s: 5, why: `Covers ${item}` };
+  if (about?.[0] && hasAll(about[0], ws)) return { s: 4, why: about[0] };
+  const line = ` ${t} `, tag = (c.tags?.topics || []).find(k => (LEXICON[k] || []).some(w => !LOOSE.has(w) && line.includes(w.startsWith(' ') ? w : ' ' + w)) || (TOPICS[k] && hasAll(TOPICS[k], ws))); if (tag) return { s: 3, why: `Its subject area is ${TOPICS[tag] || tag}` };
+  const said = String(about?.[2] || '').split(/(?<=[.!?])\s+/).find(x => !NOT.test(` ${x.toLowerCase()} `) && hasAll(x, ws)); return said ? { s: 2, why: said } : null;
+}
+/** One search for every box: credits and type narrow the list, then the words are looked up as a name or ID. Only when no course has that name are they read as a topic.
+ *  Returns { credits, type, text, by: 'all' | 'name' | 'topic' | 'none', hits: [{ c, why }] }. */
+export function searchCourses(list, q, { about = {}, typeOf = () => null, rank = () => 0, named = list } = {}) {
+  const r = readSearch(q), pool = list.filter(c => (r.credits == null || c.U === r.credits) && (!r.type || typeOf(c) === r.type)), best = l => l.sort((a, b) => !!typeOf(b.c) - !!typeOf(a.c) || rank(b.c) - rank(a.c)), done = (by, hits) => ({ ...r, by, hits });
+  if (!r.text) return r.credits == null && !r.type ? done('none', []) : done('all', best(pool.map(c => ({ c }))));
+  const full = SHORT[r.text] || r.text, bare = flat(full.replace(FILLER, ' ')), one = bare.replace(/(\w{3,}[^s\W])s\b/g, '$1'), ok = (c, min, t = full) => nameLevel(c, t) >= min;
+  if (!SHORT[r.text] || pool.some(c => ok(c, 2))) for (const t of new Set([full, bare, one])) { const l = t && findCourses(pool, t).filter(c => ok(c, 2, t)); if (l?.length) return done('name', l.map(c => ({ c }))); }
+  if (named.some(c => flat(c.title) === flat(full) || (/\d/.test(full) && ok(c, 4)))) return done('none', []); // it is a course's name, just not one in this list
+  const hits = full.length < 3 ? [] : pool.map(c => ({ c, ...coversTopic(c, full, about[c.no]) })).filter(x => x.s); if (hits.length) return done('topic', best(hits).sort((a, b) => b.s - a.s));
+  const l = findCourses(pool, full); return done(l.length ? 'name' : 'none', l.map(c => ({ c })));
 }

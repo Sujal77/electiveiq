@@ -133,3 +133,4 @@ textarea#f-note{font-size:17px;line-height:1.5;padding:16px 20px;border-radius:1
 @media(max-width:480px){.brand{font-size:0;gap:0}#nav a{padding:0 13px}}
 .cset h2 small{display:block;font:500 15px/1.4 'Figtree',sans-serif;color:var(--mute);margin-top:3px}.cset .cu{font-size:14px;font-weight:600;opacity:.8}.swaps small b{font-weight:600;color:var(--ink)}
 .cset .cempty{min-height:0;padding-block:14px}.cset .cempty .cin+small{line-height:1.35}
+.hit .wy1{grid-column:2;color:var(--ink);opacity:.85;margin-top:3px}.swaps .wy1{color:var(--ink)!important;opacity:.85!important}

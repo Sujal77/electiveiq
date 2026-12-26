@@ -154,3 +154,11 @@ test('class times in a comment are understood and only unavoidable ones count', 
   const T = E.readTimes; assert.deepEqual(T('No 8 am classes, keep Saturday free. I like mornings'), { early: true, late: false, days: [5] }); assert.deepEqual(T('I love morning walks'), { early: false, late: false, days: [] }); assert.deepEqual(T("can't do friday"), { early: false, late: false, days: [4] });
   const c = db.courses.find(x => E.electiveType(x, 'A4', db) && E.timeHits(x, { early: true, late: false, days: [] }).length), p = { priority: 'balanced', cgpa: 7, career: 'Finance' }; assert.ok(c); const a = E.scoreCourse(c, p, []), b = E.scoreCourse(c, { ...p, times: T('no 8 am') }, []); assert.ok(b.score < a.score); assert.match(b.watch[0], /8 am class/); assert.ok(E.scoreCourse(c, { ...p, times: T('no saturday') }, []).score <= a.score);
 });
+test('search reads credits, then names, and topics only when no course has the name', () => {
+  const about = JSON.parse(readFileSync(new URL('../data/about.json', import.meta.url))).courses, typeOf = c => E.electiveType(c, 'A4', db), S = q => E.searchCourses(db.courses.filter(c => !c.same), q, { about, typeOf });
+  for (const q of ['2 credits', '2 credit courses', 'show me 2-credit electives', 'two cr', 'credits 2']) { const r = S(q); assert.equal(r.by, 'all', q); assert.ok(r.hits.length > 1 && r.hits.every(x => x.c.U === 2), q); }
+  assert.ok(S('2 credit huel').hits.every(x => x.c.U === 2 && typeOf(x.c) === 'HUEL')); assert.equal(S('7 credits').hits.length, 0);
+  assert.equal(S('composite').by, 'name'); assert.ok(S('GS F232').hits.length === 1); assert.equal(S('music').by, 'name');
+  const t = S('aircraft wings'); assert.notEqual(t.by, 'name'); const j = S('impact damage'); assert.equal(j.by, 'topic'); assert.equal(j.hits[0].c.no, 'ME F452'); assert.match(j.hits[0].why, /Impact damage/);
+  assert.equal(S('zzqx').by, 'none');
+});

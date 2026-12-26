@@ -49,6 +49,10 @@ The Compare tab has two columns that start empty. Tapping a box lists the best s
 
 The Suggested tab lists the student's own HUELs, OPELs and DELs, highest past grade first, and nothing is picked for them.
 
+## Search
+
+Every course box uses `searchCourses()` in `js/engine.js`. It reads credits and type first ("2 credit HUEL"), then looks for a name or ID. Only when no course has that name are the words looked up as a topic, in the bulletin topics and subject areas, and each result says why it matched.
+
 ## Review
 
 The Review tab judges one HUEL, OPEL or DEL against the student's answers (`review()` in `js/app.js`): match score, what works, what to think about, clashes, prerequisites and better options of the same type. It is worked out from the answers and the course data. There are no student-written reviews in this project.
