@@ -148,7 +148,7 @@ test('several career paths are read together, and Maybe counts for less than a f
   const m = p => s('Finance', { plan: p, field: 'Robotics' }).weights.study; assert.equal(m('maybe') * 2, m('ms')); assert.equal(E.studyAs('maybe', 'Robotics'), 'further studies in robotics');
 });
 test('a clash always names a course and the exam date', () => {
-  let exam = 0, hrs = 0, group = 0; const base = db.branches.A4.preset.map(C); for (const c of db.courses) { if (base.includes(c)) continue; const f = E.fits(base, c); if (f.ok) continue; assert.match(f.reason, /with [A-Z]+ F\d{3}/, c.no); if (f.exam) { exam++; assert.match(f.reason, /\(\d+ [A-Z][a-z]{2}, (morning|afternoon)/); } else if (/together/.test(f.reason)) group++; else hrs++; } assert.ok(exam && hrs && group);
+  let exam = 0, hrs = 0, group = 0; const base = db.branches.A4.preset.map(C); for (const c of db.courses) { if (base.includes(c)) continue; const f = E.fits(base, c); if (f.ok) continue; assert.match(f.reason, /with [A-Z]+ F\d{3}/, c.no); if (f.exam) { exam++; assert.match(f.reason, /\((Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ [A-Z][a-z]{2}, (morning|afternoon)/); } else if (/together/.test(f.reason)) group++; else hrs++; } assert.ok(exam && hrs && group);
 });
 test('class times in a comment are understood and only unavoidable ones count', () => {
   const T = E.readTimes; assert.deepEqual(T('No 8 am classes, keep Saturday free. I like mornings'), { early: true, late: false, days: [5] }); assert.deepEqual(T('I love morning walks'), { early: false, late: false, days: [] }); assert.deepEqual(T("can't do friday"), { early: false, late: false, days: [4] });

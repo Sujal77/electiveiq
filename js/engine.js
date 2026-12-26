@@ -442,8 +442,12 @@ export function generateCombos(pattern, byType, scored, p, base = [], pins = {},
   return { combos: out.slice(0, limit), overUnits: !out.length && units.length ? Math.min(...units) : null };
 }
 const MONTH = ' Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
-/** "09/03 AN1" -> "9 Mar, afternoon" */
-export const when = x => { const m = /^(\d+)\/(\d+)\s*(FN|AN)?/.exec(x || ''); return m ? `${+m[1]} ${MONTH[+m[2]]}${m[3] ? `, ${m[3] === 'FN' ? 'morning' : 'afternoon'}` : ''}` : 'not listed'; };
+/** The year of the exam dates in both timetables, needed for the day of the week. Set to null when a student loads another timetable, since its year is not known. */
+export const EXAMS = { year: 2026 };
+/** "9 Mar" with its day: "Mon 9 Mar". */
+export const dated = (d, m) => `${EXAMS.year ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(Date.UTC(EXAMS.year, m - 1, d)).getUTCDay()] + ' ' : ''}${+d} ${MONTH[+m]}`;
+/** "09/03 AN1" -> "Mon 9 Mar, afternoon". With `slot`, the official slot name follows: "Mon 9 Mar, afternoon (AN1)". */
+export const when = (x, slot) => { const m = /^(\d+)\/(\d+)\s*((FN|AN)\d?)?/.exec(x || ''); return m ? `${dated(m[1], m[2])}${m[3] ? `, ${m[4] === 'FN' ? 'morning' : 'afternoon'}${slot ? ` (${m[3]})` : ''}` : ''}` : 'not listed'; };
 const flat = s => String(s).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
 /** How well a name or course ID matches: 4 whole words, 3 the start of the name, 2 starts of words, 1 inside a word, 0 not at all. */
 export function nameLevel(c, q) {

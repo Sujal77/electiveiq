@@ -102,7 +102,7 @@ const WHEN = { FN: 'morning', AN: 'afternoon' }, half = t => WHEN[t.slice(0, 2)]
 /** Exams that share a date with another course in the student's semester. */
 const dayLines = c => E.sameDay(c, M.base).map(d => {
   const [a, b] = d.date.split('/'), x = d.kind === 'midsem' ? 'Midsem' : 'Compre';
-  return `${x} is the same day as ${d.with.map(w => `${w.title} (${half(w.time) === half(d.time) ? w.time : half(w.time)})`).join(' and ')}: ${+a} ${MON[+b]}, ${d.with.some(w => half(w.time) === half(d.time)) ? d.time : half(d.time)}`;
+  return `${x} is the same day as ${d.with.map(w => `${w.title} (${half(w.time) === half(d.time) ? w.time : half(w.time)})`).join(' and ')}: ${E.dated(a, b)}, ${d.with.some(w => half(w.time) === half(d.time)) ? d.time : half(d.time)}`;
 });
 function pastBlock(c) {
   const p = c.past;
@@ -451,7 +451,7 @@ function openCourse(no) {
 ${t && S.done && s.why.length ? `<section><h2>Why it suits you</h2><ul class="why">${s.why.map(w => `<li>${h(w.t)}</li>`).join('')}${s.watch.map(w => `<li class="w">${h(w)}</li>`).join('')}</ul></section>` : ''}
 ${preBlock(c)}
 <section><h2>Grades</h2>${c.past ? pastBlock(c) : ''}<div id="marks">${curveLink(c)}</div></section>
-<section><h2>Classes and exams</h2><ul class="secs">${c.sections.map(x => `<li><b>${h(x.id)}</b> ${h(hours(x))}<small>${h(x.instructor)}${x.room ? ', room ' + h(x.room) : ''}</small></li>`).join('')}</ul><p>${c.both ? `Runs in both semesters, so you can also take it in ${nextSem(1)}.` : S.sem === '3-2' ? 'Runs in even semesters only, so this is likely your last chance before Practice School or a thesis.' : `Runs in ${E.isOdd(S.sem) ? 'odd' : 'even'} semesters only. After ${S.sem}, the next chance is ${nextSem(2)}.`}</p><p>Midsem ${h(c.midsem || 'not listed')}. Compre ${h(c.compre || 'not listed')}.</p>${t && S.done ? `<div><button data-a="tookit" data-v="${h(no)}">I have already taken this</button></div>` : ''}${M.b ? dayLines(c).map(l => `<p>${h(l)}.</p>`).join('') : ''}${c.tags.styles.length ? `<small>Likely assessment, judged from the title: ${c.tags.styles.map(x => STYLES[x].toLowerCase()).join(', ')}.</small>` : ''}</section></div>`;
+<section><h2>Classes and exams</h2><ul class="secs">${c.sections.map(x => `<li><b>${h(x.id)}</b> ${h(hours(x))}<small>${h(x.instructor)}${x.room ? ', room ' + h(x.room) : ''}</small></li>`).join('')}</ul><p>${c.both ? `Runs in both semesters, so you can also take it in ${nextSem(1)}.` : S.sem === '3-2' ? 'Runs in even semesters only, so this is likely your last chance before Practice School or a thesis.' : `Runs in ${E.isOdd(S.sem) ? 'odd' : 'even'} semesters only. After ${S.sem}, the next chance is ${nextSem(2)}.`}</p><p><b>Midsem:</b> ${h(E.when(c.midsem, true))}<br><b>Compre:</b> ${h(E.when(c.compre, true))}</p>${c.midsem || c.compre ? `<small>Dates from the ${h(db.semester.replace(' Semester', ' semester').toLowerCase())} timetable. They can change in a new one.</small>` : ''}${t && S.done ? `<div><button data-a="tookit" data-v="${h(no)}">I have already taken this</button></div>` : ''}${M.b ? dayLines(c).map(l => `<p>${h(l)}.</p>`).join('') : ''}${c.tags.styles.length ? `<small>Likely assessment, judged from the title: ${c.tags.styles.map(x => STYLES[x].toLowerCase()).join(', ')}.</small>` : ''}</section></div>`;
   if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; loadAbout();
 }
 
@@ -501,7 +501,7 @@ const A = {
   unimport: () => { S.imported = null; save(); location.reload(); }
 };
 /** Replaces slots, faculty and exam dates of courses we know. Returns how many changed. */
-function applyImport(list) { let n = 0; const into = E.isOdd(S.sem) ? odd : all; for (const c of list || []) { const i = into.courses.findIndex(x => x.no === c.no); if (i >= 0) { const o = into.courses[i]; into.courses[i] = { ...o, sections: c.sections, midsem: c.midsem, compre: c.compre }; n++; } } return n; }
+function applyImport(list) { let n = 0; const into = E.isOdd(S.sem) ? odd : all; for (const c of list || []) { const i = into.courses.findIndex(x => x.no === c.no); if (i >= 0) { const o = into.courses[i]; into.courses[i] = { ...o, sections: c.sections, midsem: c.midsem, compre: c.compre }; n++; } } if (n) E.EXAMS.year = null; return n; }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && (db || b.dataset.a === 'theme')) A[b.dataset.a]?.(b.dataset.v, b); else if (e.target === sheet) sheet.close(); });
 // Typing in a comparison box. Pressing on the list keeps the keyboard open; leaving the box closes it.
 const reveal = el => { const y = el.getBoundingClientRect().top; if (y > innerHeight * .35 || y < 80) scrollBy({ top: y - 130, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
