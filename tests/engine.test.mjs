@@ -107,7 +107,7 @@ const world = (code, sem, x = {}) => {
   return { d, b, base, p, scored, by, projects: pj.map(y => y.c), plan: E.creditPlan(b, d, sem, E.EXPECT[sem]), cap: 25 - b.untimed.reduce((n, y) => n + d.units[y], 0) };
 };
 test('every branch in every semester: CDCs fit, and there is a mix within 25 units', () => {
-  for (const code in db.branches) for (const sem of E.SEMS) {
+  for (const code in db.branches) for (const sem of E.semsOf(db.branches[code])) {
     const w = world(code, sem); assert.ok(w.base.every(Boolean)); assert.ok(E.solve(w.base).ok, code + sem); const printed = E.examClashes(w.base).map(e => e.a + ' ' + e.b); assert.ok(printed.every(x => code + sem === 'A43-2' && x === 'ME F318 ME F341'), code + sem + printed); /* printed that way in the tentative timetable of 23 December 2026 */
     const l = E.mixes({ ...w, project: 'maybe' }); assert.ok(l.length, code + ' ' + sem);
     for (const m of l) { assert.ok(m.units <= w.cap, code + sem + m.key); assert.ok(E.solve([...w.base, ...m.courses]).ok); assert.equal(E.examClashes([...w.base, ...m.courses]).length, printed.length); assert.ok(m.courses.filter(c => c.project).length <= 1); assert.equal(m.project, m.courses.some(c => c.project)); }
@@ -116,6 +116,28 @@ test('every branch in every semester: CDCs fit, and there is a mix within 25 uni
     assert.ok(E.mixes({ ...w, project: 'no' }).every(m => !m.project));
     const own = new Set(Object.values(w.b.sem).flat()); for (const t in w.by) assert.ok(w.by[t].every(c => !own.has(c.no)), 'a CDC is never an elective');
   }
+});
+const dualDb = E.withDuals(db), dualOdd = { ...oddDb, branches: dualDb.branches }, dat = sem => E.atSem(E.isOdd(sem) ? dualOdd : dualDb, sem), DUALS = Object.keys(dualDb.branches).filter(k => dualDb.branches[k].dual);
+test('dual degrees: 40 charts, CDCs that fit in both timetables, and the credits of the official charts', () => {
+  assert.equal(DUALS.length, 40); assert.equal(E.branchOf('2025B4A7PS0001P', dualDb), 'B4A7'); assert.equal(E.branchOf('b3a3', dualDb), 'B3A3'); assert.equal(E.branchOf('2025B4PS0001P', dualDb), 'B4');
+  // Read off pages 59, 62 and 36 of Details of Programmes.
+  const S = (k, s) => [...dualDb.branches[k].sem[s]].sort().join();
+  assert.equal(S('B4A4', '3-1'), 'MATH F311,MATH F312,MATH F313,ME F211,ME F212,ME F216,ME F217'); assert.equal(S('B4A4', '4-2'), 'ME F318,ME F319,ME F320,ME F341'); assert.equal(S('B4A7', '3-1'), 'CS F213,CS F214,CS F215,MATH F311,MATH F312,MATH F313'); assert.equal(S('B2A1', '3-1'), 'CHE F211,CHE F212,CHE F213,CHEM F311,CHEM F312,CHEM F313'); assert.ok(S('B5A3', '4-2').includes('PHY F344'));
+  for (const k of DUALS) {
+    const b = dualDb.branches[k], all = Object.values(b.sem).flat(); assert.equal(new Set(all).size, all.length, k + ' lists a course twice');
+    const a = E.creditPlan(b, dualDb, '2-1', {}); assert.ok(a.total >= 194 && a.total <= 206, k + a.total); assert.equal(a.done + a.left, a.total); assert.equal(a.sems, 7);
+    for (const sem of E.SEMS) {
+      const d = dat(sem), x = d.branches[k], base = x.preset.map(n => d.courses.find(c => c.no === n)); assert.ok(E.solve(base).ok, k + sem); assert.ok([...x.preset, ...x.untimed].reduce((n, y) => n + d.units[y], 0) <= 25, k + sem);
+      assert.ok(E.examClashes(base).every(e => k.endsWith('A4') && sem === '4-2' && e.a === 'ME F318'), k + sem);
+      if (sem === '3-2' && b.held) { assert.ok(!E.solve([...base, d.courses.find(c => c.no === b.held[0])]).ok, 'left out only while it clashes'); assert.match(x.note, /Biophysics/); }
+      const on = d.courses.filter(c => E.electiveType(c, k, d)); assert.equal(new Set(on.map(c => c.same || c.no)).size, on.length, k + sem); assert.ok(on.every(c => !all.includes(c.no)));
+    }
+  }
+  const t = (k, n) => E.electiveType(dat('4-2').courses.find(c => c.no === n), k, dat('4-2')); assert.equal(t('B4A7', 'CS F425') ?? 'DEL', 'DEL');
+});
+test('minors: 23, with real courses, and your own CDCs recognised', () => {
+  assert.equal(db.minors.list.length, 23); for (const sem of ['2-1', '2-2', '3-1']) for (const k of ['A4', 'A7', 'B5', 'B4A7', undefined]) { const l = E.minorsFor(dat(sem), k, null); assert.equal(l.length, 23); assert.ok(l.some(m => m.can)); assert.ok(l.every(m => m.mine <= 2 && m.core.length <= 4)); }
+  const g = (k, n) => E.minorsFor(dat('2-2'), k, null).find(m => m.name === n); assert.ok(g('A7', 'Computing and Intelligence').own); assert.ok(g('B5', 'Physics').own); assert.ok(!g('A4', 'Physics').own); assert.equal(g('A3', 'Robotics and Automation').core[1].at, 'cdc'); assert.ok(!g('A4', 'Aeronautics').can);
 });
 test('mixes cover two DELs, two OPELs and three HUELs', () => { const k = new Set(E.mixes({ ...world('A4', '3-1'), plan: null, project: 'no' }).map(m => m.key)); for (const x of ['200', '002', '030', '111']) assert.ok(k.has(x), x + ' of ' + [...k]); });
 test('credits left', () => {

@@ -36,6 +36,10 @@ const PLAN = {
   B5: ['M.Sc. Physics', ['PHY'], [`PHY F211,PHY F212,PHY F213,PHY F214,${S21},${E}`, 'PHY F241,PHY F242,PHY F243,PHY F244,ECON F211', 'PHY F311,PHY F312,PHY F313', 'PHY F341,PHY F342,PHY F343,PHY F344'], 5]
 };
 const SEMS = ['2-1', '2-2', '3-1', '3-2'];
+// Where the official dual-degree charts (Details of Programmes, pages 28 to 67) differ from putting the two charts together, which js/engine.js does.
+const DUAL = { url: 'https://www.bits-pilani.ac.in/wp-content/uploads/DETAILS_OF_PROGRAMMES.pdf', skip: { B2A1: ['CHE F214'] }, late: Object.fromEntries(['B5A2', 'B5A3', 'B5AA', 'B5A8'].map(k => [k, ['PHY F344']])),
+  // The chart has it in 3-2, but in the timetable of 23 December 2026 it is at the same hours as a second-year CDC of these branches.
+  held: Object.fromEntries(['A1', 'A2', 'A3', 'A4', 'A8', 'AA', 'AB'].map(k => ['B1' + k, ['BIO F215']])) };
 // First year, which a student has finished before 2-1: code, title, units.
 const FIRST = [['BIO F110', 'Biology Laboratory', 1], ['BIO F111', 'General Biology', 3], ['CHEM F110', 'Chemistry Laboratory', 1], ['CHEM F111', 'General Chemistry', 3], ['MATH F111', 'Mathematics I', 3], ['MATH F112', 'Mathematics II', 3], ['MATH F113', 'Probability and Statistics', 3], ['PHY F110', 'Physics Laboratory', 1], ['PHY F111', 'Mechanics, Oscillations and Waves', 3], ['BITS F110', 'Engineering Graphics', 2], ['BITS F111', 'Thermodynamics', 3], ['BITS F112', 'Technical Report Writing', 2], ['ME F112', 'Workshop Practice', 2], ['CS F111', 'Computer Programming', 4], ['EEE F111', 'Electrical Sciences', 3]];
 // CDCs on a chart that its timetable does not list, so their hours cannot be checked.
@@ -86,6 +90,15 @@ for (const n of new Set([...FIRST.map(f => f[0]), ...Object.values(PLAN).flatMap
 const only = (list, other) => list.filter(c => !other.has(c.no)).map(c => [c.no, c.title]);
 const EVEN = { title: 'Tentative timetable, Second Semester 2026-27 (23 December 2026)', url: 'https://academic.bits-pilani.ac.in/', semester: 'Second Semester 2026-27' };
 const ODD = { title: 'Timetable, First Semester 2026-27 (17 August 2026)', url: 'https://academic.bits-pilani.ac.in/Downloads/Time-Table/Timetable_17_Aug_2026_4fdfacd4-f4d2-4008-b8d7-5f9f8de95a1e.pdf', semester: 'First Semester 2026-27' };
+// Minors: name|courses|units|core|electives|note, then titles of the courses that are in neither timetable.
+const minors = { title: 'Academic Bulletin 2025-26', url: 'https://www.bits-pilani.ac.in/wp-content/uploads/uploadsnew/Academic-Bulletin-2025-26.pdf', titles: {}, list: [] };
+for (const l of readFileSync(new URL('minors.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#')) {
+  const [name, n, u, core, more, note] = l.split('|'), codes = x => x.split(', ').map(g => g.split('/'));
+  if (!u) { minors.titles[name] = n; continue; }
+  minors.list.push({ name, n: +n, u: +u, core: codes(core), more: codes(more), ...(note && { note }) });
+}
+for (const m of minors.list) for (const c of [...m.core, ...m.more].flat()) if (!/^[A-Z]{2,5} [FG]\d{3}$/.test(c) || (!known.has(c) && !minors.titles[c])) throw new Error(`minors.txt: ${m.name}: ${c}`);
+for (const c in minors.titles) if (known.has(c)) delete minors.titles[c];
 const db = {
   id: 'pilani-2026-27-2', campus: 'Pilani', semester: 'Second Semester 2026-27', tentative: true, parity: 'even', source: EVEN, other: { ...ODD, only: only(oddOut, evenNo) },
   last: { semester: 'Second Semester 2025-26', only: last.filter(([n]) => !oddNo.has(n)) }, // ran last year, in neither timetable now
@@ -97,9 +110,11 @@ const db = {
   projects,
   names: { ...NAMES, ...titles }, units, equal: EQUAL, first: FIRST.map(f => f[0]),
   branches: Object.fromEntries(Object.entries(PLAN).map(([k, [name, depts, sems, del, note]]) => {
-    const sem = Object.fromEntries(SEMS.map((s, i) => [s, sems[i].split(',')]));
+    const sem = { ...Object.fromEntries(SEMS.map((s, i) => [s, sems[i].split(',')])), '4-1': [] };
     return [k, { name, depts, sem, preset: sem['2-2'].filter(n => evenNo.has(n)), before: sem['2-1'], need: { h: 3, d: del, o: 5 }, ...(note && { note }) }];
   })),
+  dual: DUAL,
+  minors,
   courses: out
 };
 // One course per line keeps diffs readable.

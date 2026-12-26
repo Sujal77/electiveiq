@@ -107,14 +107,15 @@ export function electiveType(c, code, db) {
   if (c.own && !b.depts.includes(c.dept)) return null; // written for one department's students
   if (c.core && !(OPEN_CORE.includes(c.dept) && !b.depts.includes(c.dept))) return null;
   // One class can be listed under several codes: keep the student's own, or the main one.
-  if (c.same && !(b.depts[0] === c.dept)) return null;
-  if (db.courses.some(x => x.same === c.no && (b.depts[0] === x.dept || b.depts.some(d => db.dels?.[d]?.includes(x.no))))) return null;
+  const home = b.home || [b.depts[0]];
+  if (c.same && !home.includes(c.dept)) return null;
+  if (db.courses.some(x => x.same === c.no && (home.includes(x.dept) || b.depts.some(d => db.dels?.[d]?.includes(x.no))))) return null;
   return b.depts.includes(c.dept) ? 'DEL' : 'OPEL';
 }
-/** "A4", "b4a7" or a full ID such as 2025A7PS0001P. Dual-degree students follow the first code in 2-2. */
+/** "A4", "b4a7" or a full ID such as 2025A7PS0001P. A dual code gives the dual degree where its chart is loaded, else the first degree. */
 export function branchOf(text, db) {
   const m = /^(?:20\d\d)?([AB][0-9A-Z])([AB][0-9A-Z])?(?=PS|TS|\d|$)/.exec(String(text || '').toUpperCase().replace(/[^0-9A-Z]/g, ''));
-  return m && db.branches[m[1]] ? m[1] : null;
+  return m && db.branches[m[1]] ? (m[2] && db.branches[m[1] + m[2]] ? m[1] + m[2] : m[1]) : null;
 }
 /** Prerequisites judged for one student. state: 'unlisted' | 'none' | 'met' | 'missing'.
  *  before = finished before this semester; now = taken this semester, which only satisfies a "~" (co-requisite). */
@@ -259,25 +260,54 @@ export function projectsFor(code, db, p) {
 }
 
 /* ---------- semesters and credits ---------- */
-export const SEMS = ['2-1', '2-2', '3-1', '3-2'];
+export const SEMS = ['2-1', '2-2', '3-1', '3-2', '4-1', '4-2'];
+/** The semesters a branch can be planned for. 4-2 has classes only in a dual degree. */
+export const semsOf = b => SEMS.filter(s => (b ? b.sem[s] : s !== '4-2'));
 export const isOdd = sem => sem.endsWith('1');
 /** The same data seen from one semester: that semester's CDCs, and everything before it as finished. */
 export function atSem(db, sem) {
+  const held = b => (sem === '3-2' && b.held) || [], of = b => (b.sem[sem] || []).filter(n => !held(b).includes(n));
   const have = new Set(db.courses.map(c => c.no)), i = SEMS.indexOf(sem);
-  return { ...db, sem, branches: Object.fromEntries(Object.entries(db.branches).map(([k, b]) => [k, { ...b, cdc: undefined, preset: b.sem[sem].filter(n => have.has(n)), untimed: b.sem[sem].filter(n => !have.has(n)), before: SEMS.slice(0, i).flatMap(s => b.sem[s]) }])) };
+  return { ...db, sem, branches: Object.fromEntries(Object.entries(db.branches).map(([k, b]) => [k, { ...b, ...(held(b).length && { note: `The official chart also has ${held(b).map(n => `${db.names[n]} (${n})`).join(' and ')} in 3-2, but it clashes with your second degree’s CDCs in this timetable, so we left it out. Ask your department when to take it.` }), cdc: undefined, preset: of(b).filter(n => have.has(n)), untimed: of(b).filter(n => !have.has(n)), before: SEMS.slice(0, i).flatMap(s => b.sem[s] || []) }])) };
+}
+/** Adds the 40 dual degrees (M.Sc. with B.E.). The official charts are all put together the same way: second year is the M.Sc.'s,
+ *  third year is the M.Sc.'s third plus the B.E.'s second, fourth year is the B.E.'s third. What both degrees teach is done once. */
+export function withDuals(db) {
+  const D = db.dual, once = ['MATH F211', 'BITS F225', 'ECON F211', 'MGTS F211'], out = { ...db.branches };
+  for (const [m, a] of Object.entries(db.branches).filter(([k]) => k[0] === 'B')) for (const [e, b] of Object.entries(db.branches).filter(([k, x]) => k[0] === 'A' && /^B\.E\./.test(x.name))) {
+    const code = m + e, seen = new Set(Object.values(a.sem).flat().flatMap(n => [n, ...(db.equal.find(g => g.includes(n)) || [])]));
+    const own = s => b.sem[s].filter(n => !once.includes(n) && !seen.has(n) && !D.skip[code]?.includes(n)), late = D.late[code] || [];
+    const sem = { '2-1': a.sem['2-1'], '2-2': a.sem['2-2'], '3-1': [...a.sem['3-1'], ...own('2-1')], '3-2': [...a.sem['3-2'].filter(n => !late.includes(n)), ...own('2-2')], '4-1': own('3-1'), '4-2': [...late, ...own('3-2')] };
+    out[code] = { name: `${a.name} with ${b.name}`, dual: [m, e], ...(D.held[code] && { held: D.held[code] }), home: [a.depts[0], b.depts[0]], depts: [...a.depts, ...b.depts], sem, preset: sem['2-2'].filter(n => a.preset.includes(n)), before: sem['2-1'], need: { h: a.need.h, d: a.need.d + b.need.d, o: 0 } };
+  }
+  return { ...db, branches: out };
+}
+/** Each minor for one branch. A course is 'cdc' (compulsory in the student's own degree), 'now' (this semester), 'later' (in the other
+ *  timetable) or 'no' (in neither). `fit` says how well this semester's courses suit the student. At most 2 CDCs count towards a minor. */
+export function minorsFor(db, code, scored) {
+  const b = db.branches[code], here = new Map(db.courses.map(c => [c.no, c])), there = new Set(db.other.only.map(x => x[0]));
+  const cdc = new Set(Object.values(b?.sem || {}).flat().flatMap(n => [n, ...(db.equal.find(g => g.includes(n)) || [])]));
+  const course = g => { const own = g.find(n => cdc.has(n)), now = g.find(n => here.has(n)), at = g.find(n => there.has(n)), no = own || now || at || g[0]; return { no, at: own ? 'cdc' : now ? 'now' : at ? 'later' : 'no' }; };
+  return db.minors.list.map(m => {
+    const core = m.core.map(course), more = m.more.map(course), all = [...core, ...more], on = all.filter(x => x.at === 'now' || x.at === 'later').length, mine = all.filter(x => x.at === 'cdc').length;
+    const top = all.filter(x => x.at === 'now').map(x => scored?.get(x.no)?.score || 0).sort((x, y) => y - x).slice(0, 3);
+    const own = core.filter(x => x.at === 'cdc').length > 2 || (m.name === 'Computing and Intelligence' && !!b?.depts.includes('CS')), missing = core.filter(x => x.at === 'no').length;
+    return { ...m, core, more, own, missing, mine: Math.min(2, mine), can: !own && !missing && on + Math.min(2, mine) >= m.n, fit: top.length ? avg(top) + 4 * Math.min(2, mine) : 0 };
+  }).sort((x, y) => y.can - x.can || x.own - y.own || y.fit - x.fit);
 }
 export const LIMIT = 25; // units a semester
 /** Electives a semester on the official charts, 2-1 to 4-1. Nearly the same for every branch. */
 const CHART = [1, 1, 3, 3, 4];
-const PS = 20; // Practice School II. A thesis is 16.
+const DUALCHART = [1, 2, 0, 0, 3, 4, 2]; // a dual degree, 2-1 to 5-1
+const PS = 20, HALF = 9; // Practice School II (a thesis is 16), and the 9-credit thesis in 5-1 of a dual degree
 /** What is left in the degree from the start of `sem`. did = elective courses already finished, {h, d, o}. Electives are counted at 3 credits. */
 export function creditPlan(b, db, sem, did = {}) {
-  const sum = a => a.reduce((n, x) => n + (db.units[x] || 0), 0), i = SEMS.indexOf(sem), all = SEMS.flatMap(s => b.sem[s]);
-  const done = sum(db.first.filter(n => !all.includes(n))) + sum(SEMS.slice(0, i).flatMap(s => b.sem[s])), cdc = sum(SEMS.slice(i).flatMap(s => b.sem[s])), now = sum(b.sem[sem]);
+  const sum = a => a.reduce((n, x) => n + (db.units[x] || 0), 0), i = SEMS.indexOf(sem), all = SEMS.flatMap(s => b.sem[s] || []), chart = b.dual ? DUALCHART : CHART, ps = b.dual ? PS + HALF : PS;
+  const done = sum(db.first.filter(n => !all.includes(n))) + sum(SEMS.slice(0, i).flatMap(s => b.sem[s] || [])), cdc = sum(SEMS.slice(i).flatMap(s => b.sem[s] || [])), now = sum(b.sem[sem] || []);
   const got = { h: +did.h || 0, d: +did.d || 0, o: +did.o || 0 }, extra = Math.max(0, got.h - b.need.h) + Math.max(0, got.d - b.need.d); // extra HUELs and DELs count as open electives
-  const left = { h: Math.max(0, b.need.h - got.h), d: Math.max(0, b.need.d - got.d), o: Math.max(0, b.need.o - got.o - extra) }, courses = left.h + left.d + left.o, sems = 5 - i; // this semester up to 4-1
-  const need = b.need.h + b.need.d + b.need.o, credits = cdc + 3 * courses + PS, total = done + cdc + 3 * need + PS;
-  return { total, left: credits, done: total - credits, cdc, now, electives: left, courses, sems, pace: courses && Math.min(courses, CHART[i] + Math.max(0, courses - CHART.slice(i).reduce((a, x) => a + x, 0))), ps: PS };
+  const left = { h: Math.max(0, b.need.h - got.h), d: Math.max(0, b.need.d - got.d), o: Math.max(0, b.need.o - got.o - extra) }, courses = left.h + left.d + left.o, sems = chart.length - i; // this semester up to 4-1, or 5-1 in a dual degree
+  const need = b.need.h + b.need.d + b.need.o, credits = cdc + 3 * courses + ps, total = done + cdc + 3 * need + ps;
+  return { total, left: credits, done: total - credits, cdc, now, electives: left, courses, sems, pace: courses && Math.min(courses, chart[i] + Math.max(0, courses - chart.slice(i).reduce((a, x) => a + x, 0))), ps, dual: !!b.dual, fixed: b.dual ? HALF : 0 };
 }
 
 /* ---------- mixes: how many of each type to take ---------- */
@@ -311,7 +341,7 @@ export function laterLoad(plan, slots, moved = 0) {
   if (!plan || plan.sems < 2) return null;
   const e = { ...plan.electives }, K = { HUEL: 'h', DEL: 'd', OPEL: 'o' };
   for (const x of slots) { if (e[K[x.t]] > 0) e[K[x.t]]--; else if (e.o > 0) e.o--; }
-  const left = e.h + e.d + e.o; return { left, counted: plan.courses - left, sems: plan.sems - 1, credits: (plan.cdc - plan.now + Math.max(0, moved) + 3 * left) / (plan.sems - 1) };
+  const left = e.h + e.d + e.o; return { left, counted: plan.courses - left, sems: plan.sems - 1, credits: (plan.cdc - plan.now + plan.fixed + Math.max(0, moved) + 3 * left) / (plan.sems - 1) };
 }
 /** How well a mix moves the degree on: enough courses for the pace needed, more than one type, and HUELs in second year as on the official chart. */
 function degreeFit(m, n, plan) {
@@ -321,7 +351,9 @@ function degreeFit(m, n, plan) {
   return clamp(.55 * clamp(n / Math.min(plan.courses, Math.max(2, Math.min(4, plan.pace)))) + .25 * early + .2 * types.size / Math.max(1, Math.min(open, n)) - (plan.sems > 3 && plan.electives.h && !types.has('HUEL') ? .25 : 0));
 }
 /** Elective courses the official chart expects to be finished before each semester. A starting guess the student can correct. */
-export const EXPECT = { '2-1': { h: 0, d: 0, o: 0 }, '2-2': { h: 1, d: 0, o: 0 }, '3-1': { h: 2, d: 0, o: 0 }, '3-2': { h: 2, d: 2, o: 1 } };
+export const EXPECT = { '2-1': { h: 0, d: 0, o: 0 }, '2-2': { h: 1, d: 0, o: 0 }, '3-1': { h: 2, d: 0, o: 0 }, '3-2': { h: 2, d: 2, o: 1 }, '4-1': { h: 3, d: 3, o: 2 } };
+const DUALEXPECT = { '2-1': { h: 0, d: 0, o: 0 }, '2-2': { h: 1, d: 0, o: 0 }, '3-1': { h: 3, d: 0, o: 0 }, '3-2': { h: 3, d: 0, o: 0 }, '4-1': { h: 3, d: 0, o: 0 }, '4-2': { h: 3, d: 3, o: 0 } };
+export const expected = (b, sem) => (b?.dual ? DUALEXPECT : EXPECT)[sem] || EXPECT['4-1'];
 /** The five things two mixes are compared on, each 0 to 1, with the plain fact behind it. */
 export function mixStats(m, courses, { scored, base, plan, w, used }) {
   const s = courses.map(c => scored.get(c.no)), units = used + courses.reduce((n, c) => n + (c.U || 0), 0), all = [...base, ...courses];
