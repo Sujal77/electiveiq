@@ -635,7 +635,8 @@ addEventListener('hashchange', () => { if (!db) { document.documentElement.class
   const step = x => +/^#find-(\d)$/.exec(x)?.[1] || 0, was = step(shown), now = step(location.hash);
   if (was && now) { view.className = ''; render(); scrollTo(0, 0); void view.offsetWidth; view.className = now > was ? 'fwd' : 'back'; } // between questions the page only slides
   else between(() => { view.className = ''; render(); scrollTo(0, 0); }); });
-addEventListener('resize', () => mark($('#nav')));
+// The line under the current tab follows the tab whenever its size changes: a font arriving, zoom, a turned phone, the menu appearing.
+{ const ro = new ResizeObserver(() => mark($('#nav'))); for (const x of [$('#nav'), ...$('#nav').children]) ro.observe(x); }
 course.name = no => all?.names[no] || db?.courses.find(c => c.no === no)?.title || '';
 course.open = no => { if (db && !locked() && M.map.has(no)) A.open(no); };
 async function start() {
