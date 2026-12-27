@@ -119,22 +119,37 @@ function pastBlock(c) {
   const p = c.past;
   return `<p class="facts">${p.g ? `The average student got ${/^A/.test(p.g) ? 'an' : 'a'} <b>${h(p.g)}</b>. ` : ''}${p.up != null ? `An A began <b>${Math.abs(p.up)}% ${p.up < 0 ? 'below' : 'above'}</b> the average.` : ''}</p><p>${p.n > 1 ? `From the latest of ${p.n} semesters on record` : 'From the only semester on record'}. A high past grade doesn’t mean the course is easy.</p>`;
 }
+/** One line of a course page that opens for the details, with a short answer on the right where there is one. */
+const fold = (t, body, side = '') => `<details class="fold"><summary>${t}${side ? ` <small>${side}</small>` : ''}</summary><div class="stackv">${body}</div></details>`;
 function preBlock(c) {
   const p = M.pre(c), src = `<a href="${h(db.prereqs.url)}" target="_blank" rel="noopener">official list</a>`;
   const says = n => (!M.b ? '' : n.own ? '' : n.ok ? (n.co ? 'done or taken alongside' : 'done') : n.doing ? `you study this in ${S.sem}, so take the course later` : n.co ? 'must be done before or alongside' : `not done by ${S.sem}`);
-  return `<section><h2>Prerequisites</h2>${p.needs.length ? `<ul class="why">${p.needs.map(n => `<li${M.b && !n.ok ? ' class="w"' : ''}>${n.names.map(x => `${h(x.t)} (${h(x.no)})`).join(' or ')}${says(n) ? ': ' + says(n) : ''}</li>`).join('')}</ul>` : `<p>${p.state === 'none' ? 'None.' : p.state === 'unread' ? 'We couldn’t find this course in the list we read, so look it up in the ' + src + ' before you register.' : 'This course has no entry in the ' + src + '.'}</p>`}</section>`;
+  if (p.state === 'none') return '<p class="frow">Prerequisites <small>None</small></p>';
+  return fold('Prerequisites', `${p.needs.length ? `<ul class="why">${p.needs.map(n => `<li${M.b && !n.ok ? ' class="w"' : ''}>${n.names.map(x => `${h(x.t)} (${h(x.no)})`).join(' or ')}${says(n) ? ': ' + says(n) : ''}</li>`).join('')}</ul>` : `<p>${p.state === 'unread' ? 'We couldn’t find this course in the list we read, so look it up in the ' + src + ' before you register.' : 'This course has no entry in the ' + src + '.'}</p>`}`, !p.needs.length ? 'Not listed' : !M.b || p.needs.some(n => n.own) ? '' : p.state === 'met' ? 'Done' : 'Not done yet');
 }
 const PART = { mid: 'Midsem', comp: 'Compre', quiz: 'Quizzes and tests', tut: 'Tutorial tests', lab: 'Lab', asg: 'Assignments', proj: 'Project', pres: 'Presentations', part: 'Class participation', cont: 'Work through the semester' }, BOOK = { c: 'closed book', o: 'open book', b: 'partly open book' };
-/** What the marks were made of, from the course's own handout. */
+const SHORT = { mid: 'midsem', comp: 'compre', quiz: 'quizzes', tut: 'tutorial tests', lab: 'lab', asg: 'assignments', proj: 'project', pres: 'presentations', part: 'participation', cont: 'coursework' };
+/** What the marks were made of, from the course's own handout: one bar, exams dark. A part too narrow for its name on a phone is named below the bar. */
 function howBlock(c) {
-  if (!c.how) return '';
-  const [parts, book] = c.how, rule = { mid: BOOK[book[0]], comp: BOOK[book[1]] };
-  return `<section><h2>How it’s marked</h2><ul class="mk">${parts.map(([k, n]) => `<li><span>${PART[k]}${rule[k] ? `<small>${rule[k]}</small>` : ''}</span><i class="bar2" style="--p:${n}%" aria-hidden="true"></i><b>${n}%</b></li>`).join('')}</ul><small>From the <a href="${h(all.links.handouts)}" target="_blank" rel="noopener">first semester 2026-27 handout</a>. The instructor can change it, so check the new one.</small></section>`;
+  if (!c.how) return c.tags.styles.length ? `<section><h2>How it’s marked</h2><p>We don’t have its handout. Going by the title, expect ${E.low(c.tags.styles.map(x => STYLES[x].toLowerCase()).join(', '))}.</p></section>` : '';
+  const [parts, book] = c.how, exam = k => k === 'mid' || k === 'comp', wide = ([k, n]) => n * 3.2 - 12 >= Math.max(...SHORT[k].split(' ').map(w => w.length)) * 7.2, rest = parts.filter(x => !wide(x));
+  const rule = parts.filter(([k]) => exam(k)).map(([k]) => [SHORT[k], BOOK[book[+(k === 'comp')]]]).filter(x => x[1]), same = rule.length > 1 && rule[0][1] === rule[1][1];
+  const books = same ? `Both exams are ${rule[0][1]}.` : rule.map(([k, b], i) => `${i ? 'the' : 'The'} ${k} is ${b}`).join(' and ') + (rule.length ? '.' : '');
+  return `<section><h2>How it’s marked</h2><div class="split">${parts.map(x => `<span class="${exam(x[0]) ? 'ex' : ''}" style="flex-grow:${x[1]}" title="${x[1]}% ${PART[x[0]]}">${wide(x) ? `<b>${x[1]}%</b> ${SHORT[x[0]]}` : x[1] > 8 ? `<b>${x[1]}%</b>` : ''}</span>`).join('')}</div><p>${rest.length ? `The rest is ${rest.map(([k, n]) => `${n}% ${SHORT[k]}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}. ` : ''}${books}</p><small>From the <a href="${h(all.links.handouts)}" target="_blank" rel="noopener">first semester 2026-27 handout</a>. The instructor can change it, so check the new one.</small></section>`;
 }
 const examShare = c => c.how[0].reduce((a, [k, n]) => a + (k === 'mid' || k === 'comp' ? n : 0), 0);
 /** Where to study it from. Both sites need a BITS sign-in and have no page per course that we could link to. */
-const studyFrom = c => `<section><h2>Notes and past papers</h2><p>Search for <b>${h(c.no)}</b> on <a href="${h(all.links.studydeck)}" target="_blank" rel="noopener">StudyDeck</a> for notes and in the <a href="${h(all.links.papers)}" target="_blank" rel="noopener">library’s past papers</a>. Both ask for your BITS sign-in.</p></section>`;
-const hours = s => { const by = {}; for (const x of s.slots) (by[x.d] ||= []).push(x.h); return Object.entries(by).map(([d, a]) => `${DAY[d]} ${a.join(', ')}`).join('; '); };
+const studyFrom = c => fold('Notes and past papers', `<p>Search for <b>${h(c.no)}</b> on <a href="${h(all.links.studydeck)}" target="_blank" rel="noopener">StudyDeck</a> for notes and in the <a href="${h(all.links.papers)}" target="_blank" rel="noopener">library’s past papers</a>. Both ask for your BITS sign-in.</p>`);
+const oc = n => (n === 12 ? '12\u00a0noon' : n > 12 ? `${n - 12}\u00a0pm` : `${n}\u00a0am`);
+/** A section's hours as a student would say them: "Mon, Wed, Fri 2 pm" or "Thu 2 to 4 pm". Hour 1 starts at 8 am. */
+function hours(s) {
+  const by = {}, say = new Map(); for (const x of s.slots) (by[x.d] ||= []).push(x.h + 7);
+  for (const [d, a] of Object.entries(by)) {
+    const runs = []; for (const x of a.sort((p, q) => p - q)) { const e = runs.at(-1); if (e?.[1] === x) e[1]++; else runs.push([x, x + 1]); }
+    const t = runs.map(([x, y]) => (y - x < 2 ? oc(x) : `${x < 12 === y < 12 ? (x > 12 ? x - 12 : x) : oc(x)} to ${oc(y)}`)).join(' and '); say.set(t, [...(say.get(t) || []), DAY[d]]);
+  }
+  return [...say].map(([t, d]) => `${d.join(', ')} ${t}`).join('; ');
+}
 function week(sol) {
   const at = {}; let max = 10; for (const k of sol) for (const x of k.section.slots) { at[x.h + '-' + x.d] = k; max = Math.max(max, x.h); }
   let o = '<span></span>' + DAY.map(d => `<span class="d">${d}</span>`).join('');
@@ -320,7 +335,7 @@ function searchNote(f) {
   if (f.by === 'topic') return `No ${f.credits != null ? cr(f.credits).replace(/s$/, '').replace(' ', '-') + ' ' : ''}${f.type || (UI.cell ? 'elective' : 'course')} this semester is named “${f.text}”. ${f.hits.length === 1 ? 'This one covers' : 'These cover'} it.`;
   return '';
 }
-/** Electives that match what is being typed: any DEL, HUEL, OPEL or project of this semester, not only the suggested ones. */
+/** Electives that match what is being typed: any HUEL, DEL, OPEL or project of this semester, not only the suggested ones. */
 function matches() {
   const { k, i, q } = UI.cell, rest = column(k).filter((c, n) => c && n !== i), here = column(k)[i], t = q.trim().toLowerCase();
   const pool = [...db.courses.filter(c => M.type(c) && c !== here && !(c.same && !c.no.toLowerCase().startsWith(t))), ...(k === 'r' || !canProject() || S.proj === 'no' || rest.some(c => c.project) ? [] : M.proj.filter(c => c !== here))];
@@ -329,7 +344,7 @@ function matches() {
 /** Before anything is typed: the best suggestions of each type that still fit with the rest of the column. */
 function firstPicks() {
   const { k, i } = UI.cell, all = column(k), rest = all.filter((c, n) => c && n !== i); let n = 0;
-  const l = ['HUEL', 'OPEL', 'DEL'].map(t => [t, M.by[t].filter(c => c !== all[i] && !inColumn(c, rest) && !S.rev.includes(k === 'r' ? c.no : '') && !blocked(c, rest) && (k === 'r' || !over(c, rest))).slice(0, 3)]).filter(x => x[1].length); if (!l.length) return '<p>None of your suggestions fit in the credits and hours left. You can still type any course.</p>';
+  const l = ['HUEL', 'DEL', 'OPEL'].map(t => [t, M.by[t].filter(c => c !== all[i] && !inColumn(c, rest) && !S.rev.includes(k === 'r' ? c.no : '') && !blocked(c, rest) && (k === 'r' || !over(c, rest))).slice(0, 3)]).filter(x => x[1].length); if (!l.length) return '<p>None of your suggestions fit in the credits and hours left. You can still type any course.</p>';
   return `<p>Suggested for you. Or type a course, a topic, or “2 credits”.</p>${l.map(([t, cs]) => `<b class="ty ${t} gh">${t}s</b>${cs.map(c => option(c, n++, '', true)).join('')}`).join('')}`;
 }
 const option = (c, n, no, plain, why) => `<button id="sw${n}" role="option" tabindex="-1" data-a="put" data-v="${h(c.no)}" aria-selected="${n === UI.cell.at}"><b>${h(c.title)}</b><small>${plain ? '' : `<span class="ty ${M.type(c)}">${M.type(c)}</span> `}${h(id(c))}${c.project ? ', project' : ''}, <b>${cr(c.U)}</b>, suits you ${M.scored.get(c.no).score}/100</small>${why ? `<small class="wy1">${h(why)}</small>` : ''}${no ? `<small class="warn">${h(no)}</small>` : ''}</button>`;
@@ -338,7 +353,7 @@ function swaps() {
   const f = matches(), l = f.hits, show = l.slice(0, UI.cell.n), note = searchNote(f); UI.cell.at = Math.min(UI.cell.at, show.length - 1);
   if (!l.length) {
     const named = a => f.text && a.find(c => E.nameLevel(c, f.text) > 1), cdc = named(M.base), off = named(absent());
-    return `<p>${cdc ? `${h(cdc.title)} is one of your compulsory courses.` : off ? h(absentNote(off)) : f.credits != null && !f.text ? `No ${f.type || 'DEL, HUEL or OPEL'} in ${S.sem} has ${cr(f.credits)}.` : `No DEL, HUEL or OPEL in ${S.sem} matches “${h(q)}” by name or topic. Try a shorter word.`}</p>`;
+    return `<p>${cdc ? `${h(cdc.title)} is one of your compulsory courses.` : off ? h(absentNote(off)) : f.credits != null && !f.text ? `No ${f.type || 'HUEL, DEL or OPEL'} in ${S.sem} has ${cr(f.credits)}.` : `No HUEL, DEL or OPEL in ${S.sem} matches “${h(q)}” by name or topic. Try a shorter word.`}</p>`;
   }
   return (note ? `<p>${h(note)}</p>` : '') + show.map(({ c, why }, n) => { const rest = column(UI.cell.k).filter((x, m) => x && m !== UI.cell.i); return option(c, n, blocked(c, rest) || (UI.cell.k === 'r' ? '' : over(c, rest)), false, why); }).join('') + (l.length > show.length ? `<button class="mo" tabindex="-1" data-a="swapMore">Show more (${l.length - show.length})</button>` : '');
 }
@@ -346,7 +361,7 @@ function swaps() {
 function cell(k, i) {
   const c = column(k)[i], on = UI.cell?.k === k && UI.cell.i === i, n = k === 'r' ? '' : `, course ${i + 1}`;
   if (c && !on) return `<article class="ctile ${c.project ? 'PROJ' : M.type(c)}"><div class="ctl"><button class="cid" data-a="open" data-v="${h(c.no)}" aria-label="Details of ${h(c.title)}">${c.project ? 'Project' : M.type(c)}, <u>${h(id(c))}</u></button><button class="cx" data-a="clearCell" data-k="${k}" data-t="${i}" aria-label="Remove ${h(c.title)} from ${SIDE[k]}">×</button></div><button class="ct" data-a="editCell" data-k="${k}" data-t="${i}" aria-label="${h(c.title)}, ${cr(c.U)}. Type another course for ${SIDE[k]}">${h(c.title)}</button><p class="cu">${cr(c.U)}</p>${(no => (no ? `<p class="cw">${h(no.replace(/ \([^)]*\)/g, ''))}</p>` : ''))(blocked(c, column(k).filter((x, m) => x && m !== i)))}</article>`;
-  return `<div class="cempty"><div class="cin"><input data-cell data-k="${k}" data-t="${i}" id="f-${k}${i}" maxlength="60" value="${on ? h(UI.cell.q) : ''}" placeholder="${k === 'r' ? 'Course, topic or credits' : 'Pick or type'}" role="combobox" aria-expanded="false" aria-controls="sw-${k}${i}" aria-autocomplete="list" aria-label="${SIDE[k]}${n}: course name, topic or credits" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><div class="swaps ${k}" id="sw-${k}${i}" role="listbox" aria-label="Matching courses"></div></div><small>${k === 'r' ? 'DEL, HUEL or OPEL' : `DEL, HUEL or OPEL, up to ${cr(Math.max(0, room() - sumU(column(k).filter((x, m) => x && m !== i))))}`}</small></div>`;
+  return `<div class="cempty"><div class="cin"><input data-cell data-k="${k}" data-t="${i}" id="f-${k}${i}" maxlength="60" value="${on ? h(UI.cell.q) : ''}" placeholder="${k === 'r' ? 'Course, topic or credits' : 'Pick or type'}" role="combobox" aria-expanded="false" aria-controls="sw-${k}${i}" aria-autocomplete="list" aria-label="${SIDE[k]}${n}: course name, topic or credits" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><div class="swaps ${k}" id="sw-${k}${i}" role="listbox" aria-label="Matching courses"></div></div><small>${k === 'r' ? 'HUEL, DEL or OPEL' : `HUEL, DEL or OPEL, up to ${cr(Math.max(0, room() - sumU(column(k).filter((x, m) => x && m !== i))))}`}</small></div>`;
 }
 const drawCell = (k, i) => put(`#c-${k}${i}`, cell(k, i));
 function drawSwaps() {
@@ -384,7 +399,7 @@ function reviewPage() {
   if (!S.done || !M.b) return '<section class="page"><h1>Review a course</h1><p class="verdict">Tell us about yourself first. The review compares a course with your answers.</p><div class="row mid"><a class="btn pri" href="#find-1">Answer a few questions</a></div></section>';
   return `<section class="page"><div class="intro"><h1>Should you take it?</h1><p>Heard about a course from a senior? Type it here and see if it suits you.</p></div><div id="c-r0" class="ctop rin">${cell('r', 0)}</div><div id="revs" class="revs" aria-live="polite">${reviews()}</div></section>`;
 }
-const reviews = () => S.rev.map(byNo).filter(c => c && M.type(c)).map(review).join('') || `<div class="stackv starters"><p>Or start with one we would suggest.</p>${['HUEL', 'OPEL', 'DEL'].flatMap(t => M.by[t].slice(0, 1)).map(c => `<button class="hit ${M.type(c)}" data-a="review" data-v="${h(c.no)}"><b>${h(c.title)}</b><small>${M.type(c)} ${h(c.no)}, ${cr(c.U)}</small></button>`).join('')}</div>`;
+const reviews = () => S.rev.map(byNo).filter(c => c && M.type(c)).map(review).join('') || `<div class="stackv starters"><p>Or start with one we would suggest.</p>${['HUEL', 'DEL', 'OPEL'].flatMap(t => M.by[t].slice(0, 1)).map(c => `<button class="hit ${M.type(c)}" data-a="review" data-v="${h(c.no)}"><b>${h(c.title)}</b><small>${M.type(c)} ${h(c.no)}, ${cr(c.U)}</small></button>`).join('')}</div>`;
 function review(c) {
   const t = M.type(c), s = M.scored.get(c.no), fit = E.fits(M.base, c), pre = M.pre(c), k = {}; for (const x of c.sections) k[x.kind] ??= x.slots.length;
   const hrs = Object.values(k).reduce((a, b) => a + b, 0), stop = !fit.ok ? named(fit.reason) : pre.state === 'missing' ? `Needs ${pre.needs.filter(n => !n.ok).map(needText).join(' and ')} first` : '', word = s.score >= 75 ? 'Yes, this one suits you' : s.score >= 60 ? 'A decent pick for you' : s.score >= 45 ? 'Could work, nothing special' : 'Probably not for you';
@@ -418,7 +433,7 @@ const inMinor = (g, c) => g.some(x => x.includes(c.no) || (c.same && x.includes(
 /** The minors one course counts towards, on its own page. */
 function minorBlock(c) {
   const l = db.minors.list.filter(m => inMinor([...m.core, ...m.more], c)); if (!l.length) return '';
-  return `<section><h2>Counts towards a minor</h2><p>${l.map(m => `${h(m.name)}${inMinor(m.core, c) ? ' (core)' : ''}`).join(', ')}. <a href="#minors">See what a minor needs</a></p></section>`;
+  return fold('Counts towards a minor', `<p>${l.map(m => `${h(m.name)}${inMinor(m.core, c) ? ' (core)' : ''}`).join(', ')}. <a href="#minors">See what a minor needs</a></p>`);
 }
 function minorsPage() {
   const l = E.minorsFor(db, M.code, S.done ? M.scored : null), name = n => all.names[n] || db.minors.titles[n] || db.courses.find(c => c.no === n)?.title || db.other.only.find(x => x[0] === n)?.[1] || n;
@@ -514,10 +529,10 @@ function clashing() {
 }
 function found() {
   const q = UI.q.trim().toLowerCase().replace(/^([a-z]{2,5})\s*(f\d*)$/, '$1 $2'); if (q.length < 2) {
-    if (!S.done || !M.b) return '<p class="note">Answer a few questions and your suggested HUELs, OPELs and DELs show up here.</p><div class="row mid"><a class="btn" href="#find-1">Find my electives</a></div>';
+    if (!S.done || !M.b) return '<p class="note">Answer a few questions and your suggested HUELs, DELs and OPELs show up here.</p><div class="row mid"><a class="btn" href="#find-1">Find my electives</a></div>';
     const g = c => GRADES[c.past?.g] ?? -1, by = (x, y) => g(y) - g(x) || (x.past?.up ?? 999) - (y.past?.up ?? 999) || M.scored.get(y.no).score - M.scored.get(x.no).score;
     const group = (t, l, more) => `<section class="sgroup ${t}"><h2 class="ty ${t}">${t === 'PROJ' ? 'Projects (SOP)' : t + 's'}</h2>${t === 'OPEL' && M.dual ? '<p>Your dual degree doesn’t need OPELs, so these would be extra.</p>' : ''}${l || `<p>No ${t} fits this semester.</p>`}${more}</section>`;
-    return `<div class="sugs">${['HUEL', 'OPEL', 'DEL'].map(t => {
+    return `<div class="sugs">${['HUEL', 'DEL', 'OPEL'].map(t => {
       const l = M.by[t].slice(0, Math.max(10, UI.sug[t] || 0)).sort(by), n = UI.sug[t] || 5;
       return group(t, l.slice(0, n).map(c => `<button class="hit sug ${t}" data-a="open" data-v="${h(c.no)}"><b>${h(c.title)}</b><small>${h(c.no)}, ${cr(c.U)}, suits you ${M.scored.get(c.no).score}/100</small><em${c.past?.g ? '' : ' class="none"'}>${h(c.past?.g || '–')}<small>${c.past?.g ? 'average' : 'no record'}</small></em></button>`).join(''), l.length > n || M.by[t].length > l.length || n > 5 ? `<div class="row">${l.length > n || M.by[t].length > l.length ? `<button data-a="moreSug" data-v="${t}">Show more ${t}s</button>` : ''}${n > 5 ? `<button data-a="lessSug" data-v="${t}">Show less</button>` : ''}</div>` : '');
     }).join('')}</div>${canProject() && S.proj !== 'no' && M.best.length ? group('PROJ', `<p>3 credits with a professor, and no midsem or compre.</p><div class="sugs">${M.best.map(({ c }) => `<button class="hit PROJ" data-a="open" data-v="${h(c.no)}" aria-pressed="false"><b>${h(c.title)}</b><small>${h(id(c))}, ${cr(c.U)}, counts as ${c.type === 'DEL' ? 'a DEL' : 'an OPEL'}</small></button>`).join('')}</div>`, '') : S.sem === '2-1' ? '<p class="shut">Projects (SOP) start from 2-2, so there are none in 2-1.</p>' : projectsShut() ? `<p class="shut">Applications for a project (SOP) in ${S.sem} have closed. <a href="#find-5">${ideas() ? `Applied already, or looking for ${nextSem(1)}?` : 'Applied already?'}</a></p>` : ''}${E.isOdd(S.sem) || today() > all.dates.swap ? '' : `<p class="shut">${today() > all.dates.register ? '' : `Registration is on <b>${day(all.dates.register)}</b>. `}You can swap electives until <b>${day(all.dates.swap)}</b>. <a href="#info">See all the dates</a></p>`}<small>Grades are from the latest semester on record. Uses the <a href="#info">${h(db.semester.replace(' Semester', ' semester').toLowerCase())} timetable</a>.</small>`;
@@ -530,9 +545,11 @@ function mail(c, prof) {
   const goal = marks() ? '' : ` I want to work in ${(E.careerTopics(paths()).names.slice(0, 2).map(E.low).join(' or ')) || S.career.trim()}, and this area is close to that.`, study = ['ms', 'phd'].includes(S.plan) ? ` I also plan to apply for ${E.studyAs(S.plan, S.field)}.` : '';
   return `Subject: Request for a study project (${id(c)}) next semester\n\nDear Prof. ${prof || '[name]'},\n\nI am a ${{ 2: 'second', 3: 'third', 4: 'fourth' }[S.sem[0]]}-year ${M.b.name} student with a CGPA of ${S.cgpa}. I would like to do a study project with you next semester on ${c.title.replace(/^[A-Z](?=[a-z])/, x => x.toLowerCase())}.${goal}${study}\n\nI read [one paper or project of theirs] and was interested in [what caught your attention]. I can give it steady time every week.\n\nCould I meet you for ten minutes this week to discuss it?\n\nRegards,\n[Your name]\n[BITS ID]`;
 }
+/** The coloured top of a course page: what it is, in its type's colour. */
+const head = (c, t, line, intro) => `<header class="shead ${t || 'CORE'}"><div><span>${line}</span><button class="x" data-a="close" aria-label="Close">×</button></div><h1>${h(c.title)}</h1>${intro}</header>`;
 function openProject(c) {
   const d = db.projects.depts[c.dept], a = c.project, s = M.scored.get(c.no), L = (u, t) => `<a href="${h(u)}" target="_blank" rel="noopener">${t}</a>`;
-  sheet.innerHTML = `<div class="sheet"><button class="x" data-a="close" aria-label="Close">×</button><div class="stackv"><p><span class="ty ${c.type}">${c.type}</span> ${h(id(c))}, 3 credits</p><h1>${h(c.title)}</h1><p>A study project with a ${h(d.name)} professor, in place of a class. No midsem or compre. You are judged on your work, reports and presentations.</p><div id="addto">${addTo(c)}</div></div>
+  sheet.innerHTML = `<div class="sheet">${head(c, c.type, `${c.type}, ${h(id(c))}, 3 credits`, `<p>A study project with a ${h(d.name)} professor, in place of a class. No midsem or compre. You are judged on your work, reports and presentations.</p>`)}<div id="addto">${addTo(c)}</div>
 ${s.why.filter(w => w.f !== 'workload').length ? `<section><h2>Why it suits you</h2><ul class="why">${s.why.filter(w => w.f !== 'workload').map(w => `<li>${h(w.t)}</li>`).join('')}</ul></section>` : ''}
 <section><h2>Who to ask</h2>${a.named ? `<p>Prof. ${h(a.profs[0])}, as you entered. Ask whether they are taking students and whether the topic suits them.</p>` : a.profs.length ? `<p>These professors list work in ${a.chosen ? h(a.area.toLowerCase().includes('(') ? a.area : E.low(a.area)) + ', the closest area to your topic' : 'this area'}:</p><ul class="why">${a.profs.map(n => `<li>Prof. ${h(n)}</li>`).join('')}</ul><p>From the ${L(db.projects.faculty, 'department’s list')}. Newer professors may be missing.</p>` : `<p>${a.chosen ? `Look for a professor close to your topic in the ${d.url ? L(d.url, h(d.name) + ' department') : h(d.name) + ' department'}.` : `The ${L(d.url, h(d.name) + ' department')} works in this area.`} Its faculty pages show who does what.</p>`}</section>
 <section><h2>What to write</h2><pre class="mail" id="mail">${h(mail(c, a.profs[0]))}</pre><div><button class="pri" data-a="mail" data-v="${h(c.no)}">Copy email</button></div><p>Fill in the brackets. Professors reply more often to someone who has read their work.</p></section>
@@ -540,33 +557,63 @@ ${s.why.filter(w => w.f !== 'workload').length ? `<section><h2>Why it suits you<
 <section><h2>Before you decide</h2><ul class="why">${a.chosen ? '<li>Agree the exact topic with your professor. They may narrow it or change it.</li>' : ''}${d.hours ? `<li>Expect ${h(d.hours)} hours a week, by the student guide.</li>` : ''}<li>It isn’t an automatic A. Your professor grades your work.</li><li>One project a semester until final year, and only one study project in your degree.</li><li>Projects run in both semesters, so you can also do one in ${nextSem(1)}.</li><li>Up to 3 projects count as DELs, and 5 in all.</li></ul><p>Sources: ${L(db.projects.rules, 'ARCD questions')} and the ${L(db.projects.guide, 'Students’ Academic Cell guide, 2023')}.</p></section></div>`;
   if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;
 }
-/** What the course is: a short intro first, and what it covers behind a tap. */
+/** What the course is: one line at the top of its page, and the rest behind a tap. */
 let about = null;
-function aboutBlock(c) {
-  const a = about?.courses[c.no]; if (!a) return about === null ? '<p class="lead">Loading…</p>' : '<p class="note">The course details didn’t load. Check your connection and open the course again.</p>';
-  const [intro, topics, extra] = a, k = {}; for (const x of c.sections) k[x.kind] ??= x.slots.length;
-  const week = Object.entries(k).map(([a, n]) => `${n} ${{ L: 'lecture', T: 'tutorial', P: 'lab' }[a]} hour${n > 1 ? 's' : ''}`).join(', ');
-  return `<h2>What it is</h2><p class="lead">${h(intro)}</p><p>${h(extra)}</p>${topics.length ? `<details class="fold"><summary>See what it covers</summary><ul class="cover">${topics.map(x => `<li>${h(x)}</li>`).join('')}</ul>${week ? `<p>Each week: ${week}.</p>` : ''}</details>` : `<small>We judged this from the course title. Ask the professor for the handout.</small>`}`;
+const intro = c => { const a = about?.courses[c.no]; return a ? `<p>${h(a[0])}</p>${a[1].length ? '' : '<small>We judged this from the course title. Ask the professor for the handout.</small>'}` : about === null ? '<p>Loading…</p>' : '<p>The course details didn’t load. Check your connection and open the course again.</p>'; };
+const covers = c => { const a = about?.courses[c.no]; return a ? fold(a[1].length ? 'What it covers' : 'More about it', `<p>${h(a[2])}</p>${a[1].length ? `<ul class="cover">${a[1].map(x => `<li>${h(x)}</li>`).join('')}</ul>` : ''}`) : ''; };
+const G = ['A', 'A-', 'B', 'B-', 'C', 'C-', 'D', 'E'], marksOf = c => about?.marks[[c.no, c.same].find(n => n && about.marks[n])], averageAt = (c, m) => (c.past ? G.indexOf(c.past.g) : m[3].findIndex(x => x != null && x <= m[2]));
+/** The average student's grade in large type: from the record, else from the marks table once it has loaded. */
+function average(c) {
+  const p = c.past, m = marksOf(c), g = p ? p.g : G[m ? averageAt(c, m) : -1];
+  return `<b>${h(g || '–')}</b><span>${g ? 'average grade' : 'no average grade on record'}${p?.up != null ? `. An A began ${Math.abs(p.up)}% ${p.up < 0 ? 'below' : 'above'} the average` : ''}</span>`;
 }
 /** The lowest marks for each grade the last time it was graded, with the class average's grade marked. */
 function markTable(c) {
-  const id = [c.no, c.same].find(n => n && about.marks[n]); if (!id) return '';
-  const [year, sem, avg, cut] = about.marks[id], G = ['A', 'A-', 'B', 'B-', 'C', 'C-', 'D', 'E'], at = c.past ? G.indexOf(c.past.g) : cut.findIndex(x => x != null && x <= avg), up = Math.round(cut[0] - avg);
-  return `<h3>Lowest marks for each grade</h3><p>The class average was <b>${avg}</b>${at >= 0 ? `, which got ${G[at] === 'A' || G[at] === 'A-' || G[at] === 'E' ? 'an' : 'a'} <b>${G[at]}</b>` : ''}. An A needed ${up > 0 ? `about ${up} marks more than that` : 'about the same'}.</p><ol class="cuts">${G.map((g, i) => `<li class="${i === at ? 'at' : ''}${cut[i] == null ? ' none' : ''}"><span>${g}</span><b>${cut[i] ?? '–'}</b>${i === at ? '<small>average</small>' : ''}</li>`).join('')}</ol><small>Semester ${sem}, ${year}. ${cut.includes(null) ? 'A dash means no one got that grade. ' : ''}Total marks differ between courses, and cut-offs change every semester.</small>`;
+  const m = marksOf(c); if (!m) return '';
+  const [year, sem, avg, cut] = m, at = averageAt(c, m), up = Math.round(cut[0] - avg);
+  return `<p>The class average was <b>${avg}</b>${at >= 0 ? `, which got ${G[at] === 'A' || G[at] === 'A-' || G[at] === 'E' ? 'an' : 'a'} <b>${G[at]}</b>` : ''}. An A needed ${up > 0 ? `about ${up} marks more than that` : 'about the same'}.</p><ol class="cuts">${G.map((g, i) => `<li class="${i === at ? 'at' : ''}${cut[i] == null ? ' none' : ''}"><span>${g}</span><b>${cut[i] ?? '–'}</b>${i === at ? '<small>average</small>' : ''}</li>`).join('')}</ol><small>Semester ${sem}, ${year}. ${cut.includes(null) ? 'A dash means no one got that grade. ' : ''}Total marks differ between courses, and cut-offs change every semester.</small>`;
 }
-/** The marks table, or a plain line when nothing is on record. */
-const gradesBelow = c => (about ? markTable(c) || (c.past ? '' : '<p>No past grades on record for this course yet.</p>') : '');
+/** Past grades behind a tap: the average, and the marks table where there is one. */
+const pastFold = c => { const m = about ? markTable(c) : ''; return m || c.past ? fold(m ? 'Lowest marks for each grade' : 'Past grades', (c.past ? pastBlock(c) : '') + m) : ''; };
 let loading = false;
-async function loadAbout() { if (about || loading) return; loading = true; try { const r = await fetch($('link[data-about]').href); if (!r.ok) throw 0; about = await r.json(); } catch { about = undefined; } loading = false; if (sheet.open && openNo && $('#about')) { const c = byNo(openNo); $('#about').innerHTML = aboutBlock(c); if (about) $('#marks').innerHTML = gradesBelow(c); } if (about && route() === 'review') put('#revs', reviews()); if (about && UI.cell?.q.trim()) drawSwaps(); if (about && UI.q.trim().length > 1 && $('#list')) $('#list').innerHTML = found(); if (!about) about = null; }
+async function loadAbout() { if (about || loading) return; loading = true; try { const r = await fetch($('link[data-about]').href); if (!r.ok) throw 0; about = await r.json(); } catch { about = undefined; } loading = false; if (sheet.open && openNo && $('#about')) { const c = byNo(openNo); $('#about').innerHTML = intro(c); $('#covers').innerHTML = covers(c); $('#avg').innerHTML = average(c); $('#marks').innerHTML = pastFold(c); } if (about && route() === 'review') put('#revs', reviews()); if (about && UI.cell?.q.trim()) drawSwaps(); if (about && UI.q.trim().length > 1 && $('#list')) $('#list').innerHTML = found(); if (!about) about = null; }
+/** What decides it, in a line or two: a clash or an unfinished prerequisite first, else that it fits and how its exams fall. */
+function verdict(c, fit) {
+  const p = M.pre(c), miss = p.state === 'missing' ? p.needs.filter(n => !n.ok) : [], out = [];
+  if (!fit.ok) out.push(`${h(named(fit.reason))}.`);
+  if (miss.length) out.push(`You need ${miss.map(n => h(needText(n))).join(' and ')} ${miss.every(n => n.co) ? 'before this or alongside it' : 'first'}.${miss.length === 1 && miss[0].doing ? ` You study it in ${S.sem}, so take this one later.` : ''}`);
+  if (out.length) return out.map(x => `<p class="note no">${x}</p>`).join('');
+  const d = E.sameDay(c, M.base).map(x => `The ${x.kind} is on the same day as ${x.with.map(w => h(w.title)).join(' and ')}.`);
+  return `<p class="note">It fits your week. ${d.join(' ') || (c.midsem || c.compre ? 'No exam shares a day with another.' : '')}</p>`;
+}
+/** When its classes are: the sections that fit this student's week, or the first of each kind. */
+function classTimes(c, wk) {
+  const kinds = ['L', 'T', 'P'].map(k => [k, c.sections.filter(x => x.kind === k)]).filter(x => x[1].length), many = kinds.length > 1 || kinds[0]?.[0] !== 'L';
+  return kinds.map(([k, l]) => { const x = wk?.picks.find(p => p.no === c.no && p.kind === k)?.section || l[0]; return `<p>${many ? `<i>${{ L: 'Lecture', T: 'Tutorial', P: 'Lab' }[k]}</i> ` : ''}${h(hours(x))}${l.length > 1 ? `<small>one of ${l.length} sections</small>` : ''}</p>`; }).join('') || '<p>Not in the timetable</p>';
+}
+/** When the course can be taken again. */
+function again(c) {
+  const nb = x => `<span class="nb">${x}</span>`;
+  if (c.both) return nextSem(1) ? `Runs in both semesters, so you can also take it in ${nb(nextSem(1))}.` : 'Runs in both semesters.';
+  if (c.was) return `It also ran in the ${h(db.last.semester.replace(' Semester', ' semester').toLowerCase())}, but it isn’t in the timetable for the one after this.`;
+  const kind = `Runs in ${E.isOdd(S.sem) ? 'odd' : 'even'} semesters only`;
+  return nextSem(2) ? `${kind}. After ${nb(S.sem)}, the next chance is ${nb(nextSem(2))}.` : `${kind}, ${S.sem === '3-2' && !M.dual ? `so your next chance is ${nb('4-2')}, if you do Practice School or a thesis in ${nb('4-1')}` : S.sem === '4-2' ? 'so this is your last chance' : 'so this is likely your last chance before Practice School or a thesis'}.`;
+}
+/** A course page. What a student decides on is on the first screen; the rest opens with a tap. */
 function openCourse(no) {
-  const c = byNo(no); if (c.project) return openProject(c); openNo = no; const t = M.type(c), s = M.scored.get(no), fit = M.b && t ? E.fits(M.base, c) : null, wk = fit?.ok ? E.withLunch([...M.base, c]) : null;
-  sheet.innerHTML = `<div class="sheet"><button class="x" data-a="close" aria-label="Close">×</button><div class="stackv"><p>${t ? `<span class="ty ${t}">${t}</span> ` : ''}${h(no)}, ${cr(c.U)}</p><h1>${h(c.title)}</h1>${fit ? `<p class="note ${fit.ok ? '' : 'no'}">${fit.ok ? 'No clash with your CDCs.' : h(named(fit.reason)) + '.'}</p>` : ''}<div id="addto">${addTo(c)}</div></div>
-<section id="about">${aboutBlock(c)}</section>
-${t && S.done && s.why.length ? `<section><h2>Why it suits you</h2><ul class="why">${s.why.map(w => `<li>${h(w.t)}</li>`).join('')}${s.watch.map(w => `<li class="w">${h(w)}</li>`).join('')}</ul></section>` : ''}
-${preBlock(c)}
-${howBlock(c)}${minorBlock(c)}<section><h2>Grades</h2>${c.past ? pastBlock(c) : ''}<div id="marks">${gradesBelow(c)}</div></section>
-<section><h2>Classes and exams</h2>${fit?.ok ? `<p>Your week with this course in it.</p>${week(wk.picks)}${wk.days.length ? `<p class="note no">No lunch break on ${wk.days.map(d => DAY[d]).join(' and ')}. BITS asks you to keep hour 4, 5 or 6 free every day.</p>` : ''}` : ''}<ul class="secs">${c.sections.map(x => `<li><b>${h(x.id)}</b> ${h(hours(x))}<small>${h(x.instructor)}${x.room ? ', room ' + h(x.room) : ''}</small></li>`).join('')}</ul><p>${c.both ? (nextSem(1) ? `Runs in both semesters, so you can also take it in ${nextSem(1)}.` : 'Runs in both semesters.') : c.was ? `It also ran in the ${h(db.last.semester.replace(' Semester', ' semester').toLowerCase())}, but it isn’t in the timetable for the one after this.` : !nextSem(2) ? `Runs in ${E.isOdd(S.sem) ? 'odd' : 'even'} semesters only, ${S.sem === '3-2' && !M.dual ? 'so your next chance is 4-2, if you do Practice School or a thesis in 4-1' : S.sem === '4-2' ? 'so this is your last chance' : 'so this is likely your last chance before Practice School or a thesis'}.` : `Runs in ${E.isOdd(S.sem) ? 'odd' : 'even'} semesters only. After ${S.sem}, the next chance is ${nextSem(2)}.`}</p><p><b>Midsem:</b> ${h(E.when(c.midsem, true))}<br><b>Compre:</b> ${h(E.when(c.compre, true))}</p>${c.midsem || c.compre ? `<small>Dates from the ${h(db.semester.replace(' Semester', ' semester').toLowerCase())} timetable. ${E.isOdd(S.sem) || !all.tentative ? 'They can change in a new one.' : 'It is still tentative, so check the final one before you register.'}</small>` : ''}${t && S.done ? `${S.taken.includes(no) ? `<p>You marked this as taken, so it’s hidden from your suggestions.</p><div><button data-a="back" data-v="${h(no)}">Bring it back</button></div>` : `<div><button data-a="tookit" data-v="${h(no)}">I have already taken this</button></div>`}` : ''}${M.b ? dayLines(c).map(l => `<p>${h(l)}.</p>`).join('') : ''}${c.tags.styles.length && !c.how ? `<small>Likely assessment, judged from the title: ${c.tags.styles.map(x => STYLES[x].toLowerCase()).join(', ')}.</small>` : ''}</section>
-${studyFrom(c)}</div>`;
+  const c = byNo(no); if (c.project) return openProject(c); openNo = no; const t = M.type(c), s = M.scored.get(no), fit = M.b && t ? E.fits(M.base, c) : null, wk = fit?.ok ? E.withLunch([...M.base, c]) : null, mine = t && S.done, taken = S.taken.includes(no);
+  const why = mine && s.why.length ? fold('Why it suits you', `<ul class="why">${s.why.map(w => `<li>${h(w.t)}</li>`).join('')}${s.watch.map(w => `<li class="w">${h(w)}</li>`).join('')}</ul>`) : '';
+  const lines = M.b ? dayLines(c).map(l => `<p>${h(l)}.</p>`).join('') : '';
+  sheet.innerHTML = `<div class="sheet">${head(c, t, `${t ? t + ', ' : ''}${h(no)}, ${cr(c.U)}`, `<div id="about">${intro(c)}</div>`)}
+${taken ? '<p class="note no">You marked this as taken, so it’s hidden from your suggestions.</p>' : fit ? `<div class="stackv">${verdict(c, fit)}</div>` : ''}
+<div class="facts4">${mine ? `<div><b>${s.score}</b><span>out of 100, how well it suits you</span></div>` : ''}<div id="avg">${average(c)}</div>
+<div><h2>Classes</h2>${classTimes(c, wk)}</div><div><h2>Exams</h2><p><i>Midsem</i> ${h(E.when(c.midsem))}</p><p><i>Compre</i> ${h(E.when(c.compre))}</p></div></div>
+${howBlock(c)}
+<div class="stackv"><div id="addto">${addTo(c)}</div><p>${again(c)}</p></div>
+<div class="folds">${why}<div id="covers">${covers(c)}</div>${preBlock(c)}<div id="marks">${pastFold(c)}</div>${fit?.ok ? fold('See it in your week', `${week(wk.picks)}${wk.days.length ? `<p class="note no">No lunch break on ${wk.days.map(d => DAY[d]).join(' and ')}. BITS asks you to keep hour 4, 5 or 6 free every day.</p>` : ''}`) : ''}
+${fold('Sections, teachers and exam slots', `<ul class="secs">${c.sections.map(x => `<li><b>${h(x.id)}</b> ${h(hours(x))}<small>${h(x.instructor)}${x.room ? ', room ' + h(x.room) : ''}</small></li>`).join('')}</ul><p><b>Midsem:</b> ${h(E.when(c.midsem, true))}<br><b>Compre:</b> ${h(E.when(c.compre, true))}</p>${lines}`)}${minorBlock(c)}${studyFrom(c)}</div>
+<small>Hours and dates are from the ${h(db.semester.replace(' Semester', ' semester').toLowerCase())} timetable. ${E.isOdd(S.sem) || !all.tentative ? 'They can change in a new one.' : 'It is still tentative, so check the final one before you register.'}</small>
+${mine ? `<div>${taken ? `<button data-a="back" data-v="${h(no)}">Bring it back</button>` : `<button data-a="tookit" data-v="${h(no)}">I have already taken this</button>`}</div>` : ''}</div>`;
   if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; loadAbout();
 }
 
