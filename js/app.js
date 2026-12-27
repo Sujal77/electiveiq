@@ -45,20 +45,22 @@ function model() {
   const p = { cgpa: S.cgpa, year: +S.sem[0], career: marks() ? '' : paths(), priority: S.goal, strengths: marks() ? S.good : said().good, want: wishes(), times: S.note.trim() ? noted().times : null, workload: noted().goal === 'light' ? 'light' : null, study: S.plan && S.field.trim() ? { plan: S.plan, field: S.field } : null, explore: S.topicBy === 'find' ? S.explore : '', topic: hasTopic() ? { title: S.topic, dept: S.topicDept, prof: S.topicProf } : null }, inBase = new Set(base.map(c => c.no));
   const scored = new Map(courses.map(c => [c.no, E.scoreCourse(c, p, [])]));
   const now = base.map(c => c.no), pre = c => E.prereqStatus(c, code, db, now);
-  const type = c => c.project ? c.type : (inBase.has(c.no) ? null : E.electiveType(c, code, db)), by = { DEL: [], HUEL: [], OPEL: [] };
+  const type = c => c.project ? (canProject() ? c.type : null) : (inBase.has(c.no) ? null : E.electiveType(c, code, db)), by = { DEL: [], HUEL: [], OPEL: [] };
   for (const c of courses) { const t = type(c); if (t && !S.taken.includes(c.no) && pre(c).state !== 'missing' && E.fits(base, c).ok) by[t].push(c); }
   for (const t of T) by[t].sort((x, y) => scored.get(y.no).score - scored.get(x.no).score);
-  const proj = canProject() && b ? E.projectsFor(code, db, p) : [], best = proj.slice(0, 3), pin = proj.findIndex(x => x.c.no === S.pin); if (pin > 0) proj.unshift(...proj.splice(pin, 1)); for (const x of proj) { map.set(x.c.no, x.c); scored.set(x.c.no, x.s); }
+  const proj = (canProject() || ideas()) && b ? E.projectsFor(code, db, p) : [], best = proj.slice(0, 3), pin = proj.findIndex(x => x.c.no === S.pin); if (pin > 0) proj.unshift(...proj.splice(pin, 1)); for (const x of proj) { map.set(x.c.no, x.c); scored.set(x.c.no, x.s); }
   const repeats = b ? added.filter(c => b.before.includes(c.no) || all.first.includes(c.no)) : [], untimed = b ? b.untimed.filter(n => !S.base?.length || b.untimed.includes(n)) : [];
   M = { best, proj: proj.map(x => x.c), code, b, map, base, cdc, added, repeats, untimed, p, scored, type, by, pre, dual, plan: b && E.creditPlan(b, db, S.sem, { ...E.expected(b, S.sem), ...S.did }), cap: E.LIMIT - untimed.reduce((n, x) => n + all.units[x], 0) };
 }
 /** The student has already decided what their project is about. */
-const hasTopic = () => S.topicBy === 'own' && S.proj !== 'no' && !!S.topic.trim();
+const hasTopic = () => S.topicBy === 'own' && (S.proj !== 'no' || ideas()) && !!S.topic.trim();
 /** Projects start in 2-2. */
 const today = () => new Date().toLocaleDateString('en-CA'), day = (iso, wd = true) => new Date(iso + 'T12:00').toLocaleDateString('en-IN', { ...(wd && { weekday: 'long' }), day: 'numeric', month: 'long' });
 /** Projects for the coming even semester had to be applied for by a date that has passed, so only a student who did that can count on one. */
 const projectsShut = () => !E.isOdd(S.sem) && today() > all.dates.projects;
 const canProject = () => S.sem !== '2-1' && (!projectsShut() || S.applied);
+/** Too late for this semester, but they can look for one for the next. These are shown to talk to a professor about, never as part of this semester. */
+const ideas = () => projectsShut() && !S.applied && (S.sem[0] !== '4' || !!all.branches[E.branchOf(S.code, all)]?.dual);
 /* ---------- the comparison: two columns that only the student fills ---------- */
 const SIDE = { a: 'Option A', b: 'Option B', r: 'Review' };
 /** Credits free this semester after the compulsory courses. */
@@ -227,16 +229,22 @@ function topicNote() {
   if (S.topicBy === 'own') {
     if (!hasTopic()) return '';
     const c = M.proj[0], a = c.project;
-    return `<small>${h(id(c))}, which counts as ${type(c)}.${a.area ? ` Closest listed area: ${h(a.area)}.` : ''}${!a.named && a.profs.length ? ` Professors in it: ${h(a.profs.join(', '))}.` : ''}</small>`;
+    return `<small>${h(id(c))}, which counts as ${type(c)}.${a.area ? ` Closest listed area: ${h(a.area)}.` : ''}${!a.named && a.profs.length ? ` Professors in it: ${h(a.profs.join(', '))}.` : ''}</small>${ideas() ? `<div><button type="button" data-a="open" data-v="${h(c.no)}">See who to ask and what to write</button></div>` : ''}`;
   }
   const lost = S.explore.trim().length > 2 && !(M.best[0].wish > .15);
-  return `${lost ? '<small>No listed area matches that. Try another word, or choose “I have a topic” to use your own.</small>' : ''}<small class="grp">${S.explore.trim() && !lost ? 'Closest projects' : 'Best for you so far'}</small>${M.best.map(({ c }) => `<button type="button" class="hit PROJ" data-a="pin" data-v="${h(c.no)}" aria-pressed="${c === M.proj[0]}"><b>${h(c.title)}</b><small>${h(id(c))}, ${cr(c.U)}, counts as ${type(c)}</small></button>`).join('')}`;
+  return `${lost ? '<small>No listed area matches that. Try another word, or choose “I have a topic” to use your own.</small>' : ''}<small class="grp">${S.explore.trim() && !lost ? 'Closest projects' : 'Best for you so far'}</small>${M.best.map(({ c }) => `<button type="button" class="hit PROJ" data-a="${ideas() ? 'open' : 'pin'}" data-v="${h(c.no)}" ${ideas() ? '' : `aria-pressed="${c === M.proj[0]}"`}><b>${h(c.title)}</b><small>${h(id(c))}, ${cr(c.U)}, counts as ${type(c)}</small></button>`).join('')}`;
 }
 const deptPick = () => { const at = hasTopic() && M.b ? M.proj[0]?.dept : M.b && E.projectHome(M.b); return Object.entries(db.projects.depts).map(([k, d]) => `<option value="${k}" ${k === (S.topicDept || at) ? 'selected' : ''}>${h(d.name)}</option>`).join(''); };
-/** The next semester a project can still be applied for, once this one has closed. */
-const nextProject = () => (S.sem[0] === '4' && !M.dual ? '' : nextSem(1));
-const projectBlock = () => (projectsShut() ? `<div class="stackv" role="group" aria-labelledby="pa"><span class="lab" id="pa">Did you apply for a project (SOP) by ${day(all.dates.projects, false)}?</span><div class="chips">${chip('applied', 'yes', 'Yes', S.applied)}${chip('applied', 'no', 'No', !S.applied)}</div><small>${S.applied ? '3 credits with a professor, and no exams.' : `That was the last date for ${S.sem}, so a new project can’t be added now.${nextProject() ? ` You can take one in ${nextProject()} if you apply before it starts.` : ''}`}</small></div>` : '') + (projectsShut() && !S.applied ? '' : `<div class="stackv" role="group" aria-labelledby="pj"><span class="lab" id="pj">${projectsShut() ? 'What is it about?' : 'Taking a project (SOP)?'}</span>${canProject() ? `${projectsShut() ? '' : `<div class="chips">${PROJECT.map(([k, t]) => chip('proj', k, t, S.proj === k)).join('')}</div><small>3 credits with a professor, and no exams.</small>`}${S.proj === 'no' ? '' : `<div class="chips">${chip('topicBy', 'find', 'Find one for me', S.topicBy === 'find')}${chip('topicBy', 'own', 'I have a topic', S.topicBy === 'own')}</div>
-<div class="blanks">${S.topicBy === 'own' ? blank('topic', 'My topic is', 'fatigue of 3D-printed parts') + `<label class="blank"><span>Department</span><select id="f-topicDept" data-f="topicDept">${deptPick()}</select></label>` + blank('topicProf', 'Professor', 'if you know who') : blank('explore', 'Interested in', 'drones, batteries')}</div><div id="topic" class="stackv" aria-live="polite">${topicNote()}</div>`}` : '<small>Projects start from 2-2, so there are none this semester.</small>'}</div>`);
+/** Choosing what the project is about: one we find, or the student's own topic. */
+const aboutProject = () => `<div class="chips">${chip('topicBy', 'find', 'Find one for me', S.topicBy === 'find')}${chip('topicBy', 'own', 'I have a topic', S.topicBy === 'own')}</div>
+<div class="blanks">${S.topicBy === 'own' ? blank('topic', 'My topic is', 'fatigue of 3D-printed parts') + `<label class="blank"><span>Department</span><select id="f-topicDept" data-f="topicDept">${deptPick()}</select></label>` + blank('topicProf', 'Professor', 'if you know who') : blank('explore', 'Interested in', 'drones, batteries')}</div><div id="topic" class="stackv" aria-live="polite">${topicNote()}</div>`;
+function projectBlock() {
+  const part = (id, t, body) => `<div class="stackv" role="group" aria-labelledby="${id}"><span class="lab" id="${id}">${t}</span>${body}</div>`;
+  if (S.sem === '2-1') return part('pj', 'Taking a project (SOP)?', '<small>Projects start from 2-2, so there are none this semester.</small>');
+  if (!projectsShut()) return part('pj', 'Taking a project (SOP)?', `<div class="chips">${PROJECT.map(([k, t]) => chip('proj', k, t, S.proj === k)).join('')}</div><small>3 credits with a professor, and no exams.</small>${S.proj === 'no' ? '' : aboutProject()}`);
+  return part('pa', 'Have you applied for a project (SOP)?', `<div class="chips">${chip('applied', 'yes', 'Yes', S.applied)}${chip('applied', 'no', 'No', !S.applied)}</div>${ideas() || S.applied ? '' : `<small>Applications for ${S.sem} have closed.</small>`}`)
+    + (S.applied ? part('pj', 'What is it about?', aboutProject()) : ideas() ? part('pj', 'Looking for one?', `<small>Applications for ${S.sem} have closed, so these are for ${nextSem(1)}. Tap one to see who to ask and an email you can send.</small>${aboutProject()}`) : '');
+}
 /* ---------- comparing mixes ---------- */
 /** Hours a week a set of electives takes: classes, plus the project hours in the student guide. */
 function weekly(cs) {
@@ -298,7 +306,7 @@ function searchNote(f) {
 /** Electives that match what is being typed: any DEL, HUEL, OPEL or project of this semester, not only the suggested ones. */
 function matches() {
   const { k, i, q } = UI.cell, rest = column(k).filter((c, n) => c && n !== i), here = column(k)[i], t = q.trim().toLowerCase();
-  const pool = [...db.courses.filter(c => M.type(c) && c !== here && !(c.same && !c.no.toLowerCase().startsWith(t))), ...(k === 'r' || S.proj === 'no' || rest.some(c => c.project) ? [] : M.proj.filter(c => c !== here))];
+  const pool = [...db.courses.filter(c => M.type(c) && c !== here && !(c.same && !c.no.toLowerCase().startsWith(t))), ...(k === 'r' || !canProject() || S.proj === 'no' || rest.some(c => c.project) ? [] : M.proj.filter(c => c !== here))];
   return search(pool.filter(c => !inColumn(c, rest)), q);
 }
 /** Before anything is typed: the best suggestions of each type that still fit with the rest of the column. */
@@ -495,7 +503,7 @@ function found() {
     return `<div class="sugs">${['HUEL', 'OPEL', 'DEL'].map(t => {
       const l = M.by[t].slice(0, Math.max(10, UI.sug[t] || 0)).sort(by), n = UI.sug[t] || 5;
       return group(t, l.slice(0, n).map(c => `<button class="hit sug ${t}" data-a="open" data-v="${h(c.no)}"><b>${h(c.title)}</b><small>${h(c.no)}, ${cr(c.U)}, suits you ${M.scored.get(c.no).score}/100</small><em${c.past?.g ? '' : ' class="none"'}>${h(c.past?.g || '–')}<small>${c.past?.g ? 'average' : 'no record'}</small></em></button>`).join(''), l.length > n || M.by[t].length > l.length || n > 5 ? `<div class="row">${l.length > n || M.by[t].length > l.length ? `<button data-a="moreSug" data-v="${t}">Show more ${t}s</button>` : ''}${n > 5 ? `<button data-a="lessSug" data-v="${t}">Show less</button>` : ''}</div>` : '');
-    }).join('')}</div>${canProject() && S.proj !== 'no' && M.best.length ? group('PROJ', `<p>${projectsShut() ? `For those who applied by ${day(all.dates.projects, false)}.` : '3 credits with a professor, and no midsem or compre.'}</p><div class="sugs">${M.best.map(({ c }) => `<button class="hit PROJ" data-a="open" data-v="${h(c.no)}" aria-pressed="false"><b>${h(c.title)}</b><small>${h(id(c))}, ${cr(c.U)}, counts as ${c.type === 'DEL' ? 'a DEL' : 'an OPEL'}</small></button>`).join('')}</div>`, '') : S.sem === '2-1' ? '<p class="shut">Projects (SOP) start from 2-2, so there are none in 2-1.</p>' : projectsShut() ? `<p class="shut">Projects (SOP) for this semester closed on ${day(all.dates.projects, false)}. <button data-a="applied">I applied for one</button></p>` : ''}${E.isOdd(S.sem) || today() > all.dates.swap ? '' : `<p class="shut">${today() > all.dates.register ? '' : `Registration is on <b>${day(all.dates.register)}</b>. `}You can swap electives until <b>${day(all.dates.swap)}</b>. <a href="#info">See all the dates</a></p>`}<small>Grades are from the latest semester on record. Uses the <a href="#info">${h(db.semester.replace(' Semester', ' semester').toLowerCase())} timetable</a>.</small>`;
+    }).join('')}</div>${canProject() && S.proj !== 'no' && M.best.length ? group('PROJ', `<p>3 credits with a professor, and no midsem or compre.</p><div class="sugs">${M.best.map(({ c }) => `<button class="hit PROJ" data-a="open" data-v="${h(c.no)}" aria-pressed="false"><b>${h(c.title)}</b><small>${h(id(c))}, ${cr(c.U)}, counts as ${c.type === 'DEL' ? 'a DEL' : 'an OPEL'}</small></button>`).join('')}</div>`, '') : S.sem === '2-1' ? '<p class="shut">Projects (SOP) start from 2-2, so there are none in 2-1.</p>' : projectsShut() ? `<p class="shut">Applications for a project (SOP) in ${S.sem} have closed. <a href="#find-5">${ideas() ? `Applied already, or looking for ${nextSem(1)}?` : 'Applied already?'}</a></p>` : ''}${E.isOdd(S.sem) || today() > all.dates.swap ? '' : `<p class="shut">${today() > all.dates.register ? '' : `Registration is on <b>${day(all.dates.register)}</b>. `}You can swap electives until <b>${day(all.dates.swap)}</b>. <a href="#info">See all the dates</a></p>`}<small>Grades are from the latest semester on record. Uses the <a href="#info">${h(db.semester.replace(' Semester', ' semester').toLowerCase())} timetable</a>.</small>`;
   }
   const f = search(db.courses.filter(c => !(c.same && !c.no.toLowerCase().startsWith(q))), q), a = f.hits, note = searchNote(f), off = (f.text ? absent().filter(x => E.nameLevel(x, f.text) > 1) : []).slice(0, UI.n).map(x => `<div class="hit CORE"><b>${h(x.title)}</b><small>${h(x.no)}. Not running in ${S.sem}. ${x.at === db.last.semester ? 'Last ran' : 'Listed'} in the ${h(x.at.replace(' Semester', ' semester').toLowerCase())}</small></div>`).join(''); // courses of that name in another timetable: first when nothing by that name runs now, else last
   return (f.by === 'name' ? '' : off) + (note ? `<p>${h(note)}</p>` : '') + (a.slice(0, UI.n).map(({ c, why }) => `<button class="hit ${M.type(c) || 'CORE'}" data-a="open" data-v="${h(c.no)}"><b>${h(c.title)}</b><small>${h(c.no)}${M.type(c) ? ', ' + M.type(c) : ''}${c.U ? ', ' + cr(c.U) : ''}</small>${why ? `<small class="wy1">${h(why)}</small>` : ''}${clashLine(c)}</button>`).join('') + (a.length > UI.n || UI.n > 5 && a.length > 5 ? `<div class="row">${a.length > UI.n ? '<button data-a="moreHits">Show more</button>' : ''}${UI.n > 5 ? '<button data-a="lessHits">Show less</button>' : ''}</div>` : '') + (f.by === 'name' ? off : '') || (off ? '' : `<p class="note">${f.credits != null && !f.text ? `No ${f.type || 'course'} this semester has ${cr(f.credits)}.` : 'No course has that name, ID or topic. Try a shorter word.'}</p>`));
@@ -588,7 +596,7 @@ const A = {
   put: v => { const { k, i } = UI.cell; UI.cell = null; if (k === 'r') return A.review(v); setCell(k, i, v); board(); $(`#c-${k}${column(k).indexOf(byNo(v))} .ct`)?.focus({ preventScroll: true }); }, swapMore: () => { UI.cell.n += 20; drawSwaps(); },
   review: v => { S.rev = [v, ...S.rev.filter(x => x !== v)].slice(0, 5); save(); if (route() !== 'review') return go('review'); drawCell('r', 0); put('#revs', reviews()); document.activeElement?.blur(); $('.rev')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); loadAbout(); },
   unreview: v => { S.rev = S.rev.filter(x => x !== v); save(); put('#revs', reviews()); },
-  applied: v => { S.applied = v !== 'no'; if (S.applied) S.proj = 'yes'; save(); model(); if (location.hash === '#find-5') render(); else location.hash = 'find-5'; },
+  applied: v => redo(() => { S.applied = v === 'yes'; if (S.applied) S.proj = 'yes'; }),
   clearCell: (v, el) => { const { k, t } = el.dataset; setCell(k, +t, null); board(); }, clearAll: () => { S.cmp = { a: [], b: [] }; UI.why = []; save(); board(); },
   signOut: () => { signOut(); if (sheet.open) sheet.close(); location.hash === '' || location.hash === '#home' ? render() : go('home'); },
   tryTwo: () => { const s = myWeek().shows; S.cmp = { a: s[0].picks.map(p => p.c.no), b: s[1].picks.map(p => p.c.no) }; save(); board(); },
