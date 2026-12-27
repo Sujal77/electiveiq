@@ -262,3 +262,4 @@ footer #me:empty{display:none}footer #me{margin-right:22px}footer #me button,[da
 .shut{margin:0}.shut button{margin-left:6px}
 #toast.on{pointer-events:auto}#toast button{margin:-6px -8px -6px 12px;min-height:36px;padding:4px 14px;background:#d6ad61;border:0;color:#132620;font-weight:700}#toast{box-shadow:0 0 0 2px #132620,0 12px 32px rgb(0 0 0/.45)}
 .tk{display:flex;justify-content:space-between;align-items:center;gap:16px}.tk small{display:block}.tk button{flex:none}
+.cdcs{list-style:none;margin:4px 0;padding:0}.cdcs li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line);line-height:1.3}.cdcs small{display:block;font-size:14px}.cdcs button{flex:none;width:44px;min-height:44px;padding:0;background:none;font-size:20px;border-radius:50%}.cdcs button:hover{background:var(--raise)}
