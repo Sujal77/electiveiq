@@ -124,7 +124,7 @@ export function branchOf(text, db) {
 /** Prerequisites judged for one student. state: 'unlisted' | 'none' | 'met' | 'missing'.
  *  done = electives the student says are finished; before = finished before this semester; now = taken this semester, which only satisfies a "~" (co-requisite). */
 export function prereqStatus(c, code, db, now = db.branches[code]?.preset || [], done = []) {
-  if (!c.prereq) return { state: c.unread ? 'unread' : 'unlisted', needs: [] };
+  if (!c.prereq) return { state: 'unlisted', needs: [] };
   if (!c.prereq.length) return { state: 'none', needs: [] };
   const b = db.branches[code], widen = a => new Set(a.flatMap(n => [n, ...(db.equal.find(g => g.includes(n)) || [])]));
   // A CDC the student removed counts as finished, except when Economics was only swapped with Management.
@@ -224,7 +224,7 @@ export function scoreCourse(c, p, reports) {
   if (/ F4\d\d/.test(c.no) && !c.prereq?.length && !(p.year > 2)) watch.unshift('A 400-level course, usually taken later. No prerequisite is listed for it');
   why.sort((a, b) => w[b.f] * (f[b.f] || 0) - w[a.f] * (f[a.f] || 0));
   const times = p.times ? timeHits(c, p.times) : []; if (times.length) watch.unshift(`Has ${times.join(' and ')}, which you wanted to avoid`);
-  const early = Math.min(.2, times.length * .1) + (p.year > 2 ? (level > 3 && marks ? .05 : 0) : level > 3 ? (marks ? .16 : p.year ? .12 : .06) : level > 2 && marks ? .05 : 0) + (c.unread && !c.humanities ? (p.year > 2 ? .05 : .12) : 0); // higher levels come later, and are a risk when marks matter most
+  const early = Math.min(.2, times.length * .1) + (p.year > 2 ? (level > 3 && marks ? .05 : 0) : level > 3 ? (marks ? .16 : p.year ? .12 : .06) : level > 2 && marks ? .05 : 0); // higher levels come later, and are a risk when marks matter most
   return { score: Math.round(100 * clamp((tot ? sum / tot : 0) - early)), factors: f, weights: w, coverage: all ? tot / all : 0, why, watch, load, times, grading: g };
 }
 
@@ -249,8 +249,8 @@ export function topicDept(text, code, db) {
  *  p.explore: what they want a project in. p.topic: {title, dept, prof} when they have already decided, which is then the only project. */
 export function projectsFor(code, db, p) {
   const b = db.branches[code]; if (!b || !db.projects) return [];
-  const home = projectHome(b), marks = ['cgpa', 'light'].includes(p.priority);
-  const make = a => { const own = a.dept === home; return { no: `${own ? b.depts[0] : a.dept} F266:${a.id}`, title: a.title, U: 3, L: 0, dept: a.dept, sections: [], midsem: '', compre: '', prereq: [], tags: { topics: a.topics, skills: a.skills, styles: ['projects', 'writing'] }, project: a, type: own ? 'DEL' : 'OPEL' }; };
+  const homes = (b.dual ? b.dual.map(k => db.branches[k]) : [b]).map(x => [projectHome(x), x.depts[0]]), marks = ['cgpa', 'light'].includes(p.priority);
+  const make = a => { const own = homes.find(x => x[0] === a.dept); return { no: `${own ? own[1] : a.dept} F266:${a.id}`, title: a.title, U: 3, L: 0, dept: a.dept, sections: [], midsem: '', compre: '', prereq: [], tags: { topics: a.topics, skills: a.skills, styles: ['projects', 'writing'] }, project: a, type: own ? 'DEL' : 'OPEL' }; };
   if (p.topic?.title) {
     const title = p.topic.title.trim().replace(/^./, x => x.toUpperCase()), dept = p.topic.dept || topicDept(title, code, db), near = db.projects.areas.filter(a => a.dept === dept).map(a => [areaMatch(title, a), a]).sort((x, y) => y[0] - x[0])[0], close = near?.[0] > .25 ? near[1] : null;
     const c = make({ dept, id: 'own', title, chosen: true, area: close?.title, topics: careerTopics(title).main.slice(0, 3).concat(close?.topics || []).filter((x, i, a) => a.indexOf(x) === i).slice(0, 4), skills: close?.skills || ['analysis'], profs: p.topic.prof?.trim() ? [p.topic.prof.trim().replace(/^(prof|dr)\.?\s+/i, '')] : close?.profs || [], named: !!p.topic.prof?.trim() });
@@ -266,9 +266,8 @@ export function projectsFor(code, db, p) {
 
 /* ---------- semesters and credits ---------- */
 export const SEMS = ['2-1', '2-2', '3-1', '3-2', '4-1', '4-2'];
-/** The semesters a branch can be planned for. In fourth year of a single degree, one semester is for classes and the other for Practice School or a thesis, in either order. */
-export const semsOf = b => SEMS.filter(s => !b || b.sem[s]);
-export const isOdd = sem => sem.endsWith('1');
+/** The semesters a student can plan here. Only the even ones: the odd ones wait for their new timetable. The charts keep all six, to know what is finished and what is left. */
+export const OPEN = ['2-2', '3-2', '4-2'];
 /** The same data seen from one semester: that semester's CDCs, and everything before it as finished. */
 /** Environmental Studies is a CDC that part of a batch does in 2-1 and the rest in 2-2, whatever the chart says. `when` is the student's own semester for it. */
 export const EVS = 'BITS F225';
@@ -290,7 +289,7 @@ export function withDuals(db) {
     const code = m + e, seen = new Set(Object.values(a.sem).flat().flatMap(n => [n, ...(db.equal.find(g => g.includes(n)) || [])])); for (const n of D.keep?.[m] || []) seen.delete(n); // on the official chart even though the M.Sc. has the same subject
     const own = s => b.sem[s].filter(n => !once.includes(n) && !seen.has(n) && !D.skip[code]?.includes(n)), late = D.late[code] || [];
     const sem = { '2-1': a.sem['2-1'], '2-2': a.sem['2-2'], '3-1': [...a.sem['3-1'], ...own('2-1')], '3-2': [...a.sem['3-2'].filter(n => !late.includes(n)), ...own('2-2')], '4-1': own('3-1'), '4-2': [...late, ...own('3-2')] };
-    out[code] = { name: `${a.name} with ${b.name}`, dual: [m, e], ...(D.held[code] && { held: D.held[code] }), home: [a.depts[0], b.depts[0]], depts: [...a.depts, ...b.depts], sem, preset: sem['2-2'].filter(n => a.preset.includes(n)), before: sem['2-1'], need: { h: a.need.h, d: a.need.d + b.need.d, o: 0 } };
+    out[code] = { name: `${a.name} with ${b.name}`, dual: [m, e], ...(D.held[code] && { held: D.held[code] }), home: [a.depts[0], b.depts[0]], depts: [...a.depts, ...b.depts], sem, preset: sem['2-2'].filter(n => a.preset.includes(n)), before: sem['2-1'], need: { h: a.need.h, d: a.need.d, e: b.need.d, o: 0 }, least: { h: a.least.h, d: a.least.d, e: b.least.d, o: 0 } }; // d: the M.Sc.'s DELs, e: the B.E.'s. The DELs of each are the open electives of the other
   }
   return { ...db, branches: out };
 }
@@ -312,14 +311,26 @@ export const LIMIT = 25; // units a semester
 const CHART = [1, 1, 3, 3, 4];
 const DUALCHART = [1, 2, 0, 0, 3, 4, 2]; // a dual degree, 2-1 to 5-1
 const PS = 20, HALF = 9; // Practice School II (a thesis is 16), and the 9-credit thesis in 5-1 of a dual degree
-/** What is left in the degree from the start of `sem`. did = elective courses already finished, {h, d, o}. Electives are counted at 3 credits. */
-export function creditPlan(b, db, sem, did = {}) {
+const KEY = { HUEL: 'h', DEL: 'd', OPEL: 'o' }, add4 = e => e.h + e.d + e.e + e.o;
+/** Which requirement a DEL counts towards: 'd' in a single degree. In a dual degree 'd' is the M.Sc.'s and 'e' the B.E.'s, and a course on both lists can go to either. */
+export function halves(c, b, db) {
+  if (!b.dual) return ['d'];
+  const on = b.dual.map(k => db.branches[k]).map(x => (c.project ? projectHome(x) === c.dept : x.depts.includes(c.dept) || x.depts.some(d => db.dels?.[d]?.includes(c.no))));
+  return ['d', 'e'].filter((_, i) => on[i]);
+}
+/** Takes one elective off what is left, a whole course at a time: from its own requirement first, else from the open electives. Says which, or null when it is extra. */
+export function spend(left, x) {
+  const k = [].concat(x.k || KEY[x.t]).find(y => left[y] > 0) || (left.o > 0 ? 'o' : null); if (k) left[k] = Math.max(0, left[k] - (x.u ?? 3)); return k;
+}
+/** What is left in the degree from the start of `sem`, in credits, as the Academic Bulletin counts it. did = elective credits the student says are finished, {h, d, e, o}, or null when they haven't said. */
+export function creditPlan(b, db, sem, did = null) {
   const sum = a => a.reduce((n, x) => n + (db.units[x] || 0), 0), i = SEMS.indexOf(sem), all = SEMS.flatMap(s => b.sem[s] || []), chart = b.dual ? DUALCHART : CHART, ps = b.dual ? PS + HALF : PS, back = !b.dual && sem === '4-2', at = back ? 4 : i; // `back` from Practice School in 4-1: the same electives are left, and it is done
-  const done = sum(db.first.filter(n => !all.includes(n))) + sum(SEMS.slice(0, i).flatMap(s => b.sem[s] || [])), cdc = sum(SEMS.slice(i).flatMap(s => b.sem[s] || [])), now = sum(b.sem[sem] || []);
-  const got = { h: +did.h || 0, d: +did.d || 0, o: +did.o || 0 }, extra = Math.max(0, got.h - b.need.h) + Math.max(0, got.d - b.need.d); // extra HUELs and DELs count as open electives
-  const left = { h: Math.max(0, b.need.h - got.h), d: Math.max(0, b.need.d - got.d), o: Math.max(0, b.need.o - got.o - extra) }, courses = left.h + left.d + left.o, sems = chart.length - at; // this semester up to 4-1, or 5-1 in a dual degree
-  const need = b.need.h + b.need.d + b.need.o, credits = cdc + 3 * courses + (back ? 0 : ps), total = done + cdc + 3 * need + ps;
-  return { total, left: credits, done: total - credits, cdc, now, electives: left, courses, sems, pace: courses && Math.min(courses, chart[at] + Math.max(0, courses - chart.slice(at).reduce((a, x) => a + x, 0))), ps: back ? 0 : ps, dual: !!b.dual, fixed: b.dual ? HALF : 0 };
+  const cdc = sum(SEMS.slice(i).flatMap(s => b.sem[s] || [])), now = sum(b.sem[sem] || []), need = { e: 0, ...b.need };
+  const got = Object.fromEntries(['h', 'd', 'e', 'o'].map(k => [k, Math.max(0, +did?.[k] || 0)])), over = k => Math.floor(Math.max(0, got[k] - need[k]) / 3) * 3; // a whole extra HUEL or DEL counts as an open elective
+  const electives = { h: Math.max(0, need.h - got.h), d: Math.max(0, need.d - got.d), e: Math.max(0, need.e - got.e), o: Math.max(0, need.o - got.o - over('h') - over('d') - over('e')) };
+  const courses = Object.values(electives).reduce((n, x) => n + Math.ceil(x / 3), 0), sems = chart.length - at; // this semester up to 4-1, or 5-1 in a dual degree
+  return { known: did != null, need, got, electives, credits: add4(electives), courses, cdc, now, sems, chart: chart[at], pace: courses && Math.min(courses, chart[at] + Math.max(0, courses - chart.slice(at).reduce((a, x) => a + x, 0))), ps: back ? 0 : ps, dual: !!b.dual, fixed: b.dual ? HALF : 0,
+    total: sum(db.first.filter(n => !all.includes(n))) + sum(all) + add4(need) + ps };
 }
 
 /* ---------- mixes: how many of each type to take ---------- */
@@ -329,15 +340,14 @@ export const MIXKEYS = ['fit', 'load', 'exams', 'grading', 'degree'];
 /** Every mix of DEL, HUEL and OPEL that fits under the unit limit, each filled with its best courses, best mix first.
  *  project: 'yes' (only mixes with one), 'no', or 'maybe' (both). `cap` is the room left in units after CDCs whose hours are unknown. */
 export function mixes({ by, scored, p, base, projects = [], project = 'maybe', plan, cap = LIMIT }) {
-  const used = base.reduce((n, c) => n + (c.U || 0), 0), room = cap - used, out = [], T = ['DEL', 'HUEL', 'OPEL'], K = { DEL: 'd', HUEL: 'h', OPEL: 'o' };
+  const used = base.reduce((n, c) => n + (c.U || 0), 0), room = cap - used, out = [], T = ['DEL', 'HUEL', 'OPEL'], K = KEY;
   const own = projects.find(c => c.type === 'DEL'), other = projects.find(c => c.type === 'OPEL'), options = [...(project === 'yes' ? [] : [null]), ...(project === 'no' ? [] : [own, other].filter(Boolean))];
   const w = MIXW[p.priority] || MIXW.balanced, most = Math.min(4, Math.floor((room + 1) / 3));
   for (const pr of options) for (let d = 0; d <= most; d++) for (let h = 0; h + d <= most; h++) for (let o = 0; o + h + d <= most; o++) {
     const n = d + h + o, all = { DEL: d + (pr?.type === 'DEL'), HUEL: h, OPEL: o + (pr?.type === 'OPEL') }, size = n + (pr ? 1 : 0);
     if (!size || size > 4) continue;
-    if (plan?.courses) { // each course should still count towards the degree
-      const over = Math.max(0, all.HUEL - plan.electives.h) + Math.max(0, all.DEL - plan.electives.d) + all.OPEL;
-      if (over > plan.electives.o) continue;
+    if (plan?.known && plan.credits) { // each course should still count towards the degree
+      const left = { ...plan.electives }; if (Object.entries(all).some(([t, m]) => Array.from({ length: m }).some(() => !spend(left, { t, k: t === 'DEL' ? ['d', 'e'] : 0 })))) continue;
     }
     const q = { ...p, maxUnits: cap - (pr ? 3 : 0) }, r = n ? generateCombos({ DEL: d, HUEL: h, OPEL: o }, by, scored, q, base, {}, 1, n > 2 ? 7 : n > 1 ? 12 : 18).combos[0] : scoreCombo([], scored, q, base);
     if (!r || (n && !r.ok) || used + (pr ? 3 : 0) + r.courses.reduce((a, c) => a + c.U, 0) > cap) continue;
@@ -348,24 +358,19 @@ export function mixes({ by, scored, p, base, projects = [], project = 'maybe', p
   const full = out.filter(m => m.units + (LIMIT - cap) >= 16); // 16 is the least a semester normally holds
   return (full.length ? full : out).sort((a, b) => b.score - a.score || a.units - b.units);
 }
-/** What a choice of electives leaves for the semesters after this one, up to 4-1. `slots` are the types taken, `moved` the credits of compulsory courses put off. Null when there is no later semester. */
+/** What a choice of electives leaves for the semesters after this one, in credits. `slots` are the courses taken: type, requirement `k` and credits `u`; `moved` the credits of compulsory courses put off. Null when there is no later semester, or the student hasn't said what is done. */
 export function laterLoad(plan, slots, moved = 0) {
-  if (!plan || plan.sems < 2) return null;
-  const e = { ...plan.electives }, K = { HUEL: 'h', DEL: 'd', OPEL: 'o' };
-  for (const x of slots) { if (e[K[x.t]] > 0) e[K[x.t]]--; else if (e.o > 0) e.o--; }
-  const left = e.h + e.d + e.o; return { left, counted: plan.courses - left, sems: plan.sems - 1, credits: (plan.cdc - plan.now + plan.fixed + Math.max(0, moved) + 3 * left) / (plan.sems - 1) };
+  if (!plan?.known || plan.sems < 2) return null;
+  const e = { ...plan.electives }; for (const x of slots) spend(e, x);
+  const left = add4(e); return { left, counted: plan.credits - left, sems: plan.sems - 1, credits: (plan.cdc - plan.now + plan.fixed + Math.max(0, moved) + left) / (plan.sems - 1) };
 }
 /** How well a mix moves the degree on: enough courses for the pace needed, more than one type, and HUELs in second year as on the official chart. */
 function degreeFit(m, n, plan) {
-  if (!plan?.courses) return clamp(n / 3);
+  if (!plan?.known || !plan.credits) return clamp(n / 3);
   const types = new Set(m.slots.map(x => x.t)), open = Object.values(plan.electives).filter(Boolean).length;
-  const early = clamp(laterLoad(plan, m.slots) ? laterLoad(plan, m.slots).counted / Math.min(plan.courses, 6) : 1); // every elective done now makes the later semesters lighter
+  const early = clamp(laterLoad(plan, m.slots) ? laterLoad(plan, m.slots).counted / Math.min(plan.credits, 18) : 1); // every elective done now makes the later semesters lighter
   return clamp(.55 * clamp(n / Math.min(plan.courses, Math.max(2, Math.min(4, plan.pace)))) + .25 * early + .2 * types.size / Math.max(1, Math.min(open, n)) - (plan.sems > 3 && plan.electives.h && !types.has('HUEL') ? .25 : 0));
 }
-/** Elective courses the official chart expects to be finished before each semester. A starting guess the student can correct. */
-export const EXPECT = { '2-1': { h: 0, d: 0, o: 0 }, '2-2': { h: 1, d: 0, o: 0 }, '3-1': { h: 2, d: 0, o: 0 }, '3-2': { h: 2, d: 2, o: 1 }, '4-1': { h: 3, d: 3, o: 2 } };
-const DUALEXPECT = { '2-1': { h: 0, d: 0, o: 0 }, '2-2': { h: 1, d: 0, o: 0 }, '3-1': { h: 3, d: 0, o: 0 }, '3-2': { h: 3, d: 0, o: 0 }, '4-1': { h: 3, d: 0, o: 0 }, '4-2': { h: 3, d: 3, o: 0 } };
-export const expected = (b, sem) => (b?.dual ? DUALEXPECT : EXPECT)[sem] || EXPECT['4-1'];
 /** The five things two mixes are compared on, each 0 to 1, with the plain fact behind it. */
 export function mixStats(m, courses, { scored, base, plan, w, used }) {
   const s = courses.map(c => scored.get(c.no)), units = used + courses.reduce((n, c) => n + (c.U || 0), 0), all = [...base, ...courses];

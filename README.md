@@ -1,6 +1,6 @@
 # ElectiveIQ
 
-Helps BITS Pilani students choose electives for 2-1, 2-2, 3-1 or 3-2. Branch code, CGPA, what matters most, career path and further studies in; the best mix of DELs, HUELs, OPELs and a project out, with no clashes against the CDCs and within 25 units.
+Helps BITS Pilani students choose electives for 2-2, 3-2 or 4-2. The odd semesters come back when their new timetable is out (`OPEN` in `js/engine.js`). Branch code, CGPA, what matters most, career path and further studies in; the best mix of DELs, HUELs, OPELs and a project out, with no clashes against the CDCs and within 25 units.
 
 Live: https://sujal77.github.io/electiveiq/
 
@@ -20,26 +20,26 @@ Live: https://sujal77.github.io/electiveiq/
 | `scripts/prereqs.txt` | Official prerequisites |
 | `scripts/curve.txt` | Past grading, from The Curve |
 | `scripts/projects.txt` | Study project areas and professors |
-| `scripts/odd-rows.txt`, `scripts/tags-odd.txt` | Odd-semester sections and our tags for them |
+| `scripts/odd-rows.txt`, `scripts/tags-odd.txt` | First Semester 2026-27 sections and our tags for them. Not published: they only tell which courses ran in both semesters |
 | `scripts/even-rows.txt` | Every section of the even semester, taken from the timetable PDF's own tables |
 | `scripts/del.txt` | Other departments' courses that count as a DEL |
 | `scripts/tags.txt` | Our own topic and assessment tags |
 | `scripts/build-data.mjs` | Branch codes, CDC lists, and the data build |
 
 ## Data
-- Slots, faculty and exams: official Pilani timetables: the tentative one for Second Semester 2026-27 (23 December 2026) and First Semester 2026-27 (26 November 2026). CDC lists: Details of Programmes.
+- Slots, faculty and exams: official Pilani timetables: the tentative one for Second Semester 2026-27 (23 December 2026) and First Semester 2026-27 (26 November 2026). CDC lists: Details of Programmes, checked again on 28 December 2026 against the copy of 12 December 2026, with all 40 dual-degree charts.
 - Mathematics and Computing (AD), Environmental and Sustainability (AJ) and Semiconductor and Nanoscience (B7), with their dual degrees: charts in the Academic Bulletin 2025-26, Part IV. Not covered: M.Sc. General Studies, and Pharmaceutical Engineering, which has no chart in that Bulletin.
 - How each course is marked: the First Semester 2026-27 handouts on the AUGSD student site, facts only, in `scripts/handouts.txt` (read 27 December 2026). Courses whose parts could not be read to exactly 100% are left out.
 - Dates and the project deadline: Academic Calendar 2026-27 and the project notice of 16 October 2026, in `scripts/build-data.mjs`.
 - StudyDeck, Nalanda and the library's past papers need a BITS sign-in, so the site only links to them.
-- Prerequisites: official list of 22 November 2025, with the list of 18 January 2025 for the courses it was not read for, mostly those of odd semesters. The two agree wherever both have a course. An elective is left out when it needs a course beyond first year and the branch's 2-1 CDCs. A course studied in 2-2 does not count, unless the list allows it alongside. Courses with no entry in the list say so.
+- Prerequisites: official list of 22 November 2025 and list of 18 January 2025. The two agree wherever both have a course. An elective is left out when it needs a course beyond first year and the branch's 2-1 CDCs. A course studied in 2-2 does not count, unless the list allows it alongside. Courses with no entry in the list say so.
 - Two exams at the same time rule an elective out. Two on the same day do not: the site shows them, and they lower a pick only if it is a weak match for the career.
 - A student can type their own project topic, or say what interests them and get the closest listed areas. The matching is by words (`areaMatch`).
 - Projects (F266): own department counts as a DEL, any other as an OPEL. Areas are from the Students' Academic Cell guide (Nov 2023); professors are loaded for Mechanical only.
-- Even or odd: compared from the same two timetables. `scripts/not-now.txt` lists courses that ran in Second Semester 2025-26 but are not in the new one; the site says so when someone searches for them.
+- Whether a course also ran in the first semester: compared from the same two timetables. `scripts/not-now.txt` lists courses that ran in Second Semester 2025-26 but are not in the new one; the site says so when someone searches for them.
 - Mixes: `mixes()` in `js/engine.js` fills every count of DEL, HUEL, OPEL and project under 25 units, then scores fit, load, exam days, past grading and degree progress. The weights are ours.
-- Credits left are added up from the semester charts with 3 credits an elective, so they are an estimate.
-- Not loaded: hours of first-year courses. About 25 newer odd-semester electives are in neither prerequisites list, and their pages say so.
+- Credits: the elective credits each degree needs (HUEL 8, DEL 12 to 18, OPEL 15) are the ones printed under its chart in the Academic Bulletin, in `DELS` in `scripts/build-data.mjs`. The student types the credits they have finished and nothing is assumed. In a dual degree the DELs of the M.Sc. and the B.E. are counted separately and no OPELs are needed (`creditPlan()`, `halves()`).
+- Not loaded: hours of first-year courses.
 - Dual degrees (`withDuals()`) are put together from the M.Sc. and B.E. charts, as in the 40 official charts of Details of Programmes. The differences are listed in `DUAL` in `scripts/build-data.mjs`. Minors are in `scripts/minors.txt`, from the Academic Bulletin 2025-26. Parallel tutorials at the same hour are one row. For Microprocessors, CS uses the sections marked C and electronics branches those marked E.
 - Career links, workload and assessment are our judgement. Past grading is from The Curve (curve.thepilani.online), latest semester per course. Missing grade data is left out of a score, never guessed.
 
@@ -57,7 +57,7 @@ The Suggested tab lists the student's own HUELs, DELs and OPELs, in that order, 
 
 Every course box uses `searchCourses()` in `js/engine.js`. It reads credits and type first ("2 credit HUEL"), then looks for a name or ID. Only when no course has that name are the words looked up as a topic, in the bulletin topics and subject areas, and each result says why it matched.
 
-`laterLoad()` works out what each column leaves for later: the remaining compulsory credits and 3 credits for each elective left, spread over the semesters up to 4-1 (5-1 in a dual degree). More electives finished now count in favour of a column.
+`laterLoad()` works out what each column leaves for later: the remaining compulsory credits and elective credits, spread over the semesters up to 4-1 (5-1 in a dual degree). More electives finished now count in favour of a column.
 
 ## Review
 
