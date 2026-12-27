@@ -3,7 +3,7 @@ import * as E from './engine.js';
 import { TOPICS, STYLES, SKILLS, GOALS, CAREERS, COMMON, PLANS, PLAN_AS, FIELDS, MBA_FIELDS, DAY, GRADES, FACTORS } from './taxonomy.js';
 import { parseAny } from './importer.js';
 import { CLIENT_ID, locked, me, button, signOut } from './signin.js';
-import { scene, leave, between, mark, line } from './motion.js';
+import { course, scene, leave, between, mark, line } from './motion.js';
 
 const $ = s => document.querySelector(s), h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const view = $('#view'), sheet = $('#sheet'), T = ['DEL', 'HUEL', 'OPEL'], KEY = 'electiveiq.v2';
@@ -137,7 +137,11 @@ function myWeek() {
   /** One box for each run of hours of a course on a day. */
   const runs = ks => { const l = []; for (const k of ks) for (const x of [...k.section.slots].sort((a, b) => a.d - b.d || a.h - b.h)) { const e = l.at(-1); if (e && e.k === k && e.d === x.d && e.h + e.n === x.h) e.n++; else l.push({ k, d: x.d, h: x.h, n: 1 }); } return l; };
   const core = runs(sol.picks), shows = out.map(({ cs, w }) => ({ picks: cs.map(c => ({ c, t: M.type(c), runs: runs(w.picks.filter(k => k.no === c.no && !own.has(k.no))) })) })), all = [...core, ...shows.flatMap(s => s.picks.flatMap(p => p.runs))];
-  const week = { days: Math.max(5, ...all.map(x => x.d + 1)), hours: Math.max(8, ...all.map(x => x.h + x.n - 1)), week: core.map(x => [x.k.no, byNo(x.k.no).U, x.d, x.h, x.n]), shows,
+  // One true thing about these CDCs, in handwriting: a day without any, a day that ends early or starts late, or how much is free.
+  const FULL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], oclock = n => (n === 12 ? 'noon' : n > 12 ? n - 12 + ' pm' : n + ' am'), on = d => core.filter(x => x.d === d);
+  const ends = FULL.map((_, d) => Math.max(0, ...on(d).map(x => x.h + x.n - 1))), low = Math.min(...ends), starts = FULL.map((_, d) => Math.min(...on(d).map(x => x.h), 99)), late = Math.max(...starts);
+  const jot = !core.length ? 'No CDCs, so the week is yours' : !low ? `${FULL[ends.lastIndexOf(0)]} can be free of CDCs` : low <= 5 ? `${FULL[ends.lastIndexOf(low)]} CDCs can end by ${oclock(8 + low)}` : late >= 3 ? `${FULL[starts.lastIndexOf(late)]} CDCs can start at ${oclock(7 + late)}` : `${45 - core.filter(x => x.d < 5).reduce((n, x) => n + x.n, 0)} free hours a week for electives`;
+  const week = { jot, days: Math.max(5, ...all.map(x => x.d + 1)), hours: Math.max(8, ...all.map(x => x.h + x.n - 1)), week: core.map(x => [x.k.no, byNo(x.k.no).U, x.d, x.h, x.n]), shows,
     notes: s => s.picks.map(({ c, t }, i) => `<button class="${t}" style="--i:${i}" data-a="open" data-v="${h(c.no)}"><b>${t}</b> ${h(c.title)}</button>`).join('') };
   WHOLE.set('week', week); return week;
 }
@@ -393,7 +397,7 @@ function enter(who) {
 }
 const doors = () => { if (locked()) return gate(); const on = S.done && M.b; return `<div class="doors"><a class="door main" href="${on ? '#find' : '#find-1'}"><b>${on ? 'See my electives' : 'Find my electives'}</b><span>${on ? h(`${M.code} in ${S.sem}`) : 'Takes a minute'}</span></a><a class="door" href="#courses"><b>Look up a course</b><span>Grades, slots, exams</span></a></div>${on ? '<a class="quiet" href="#compare">Compare two options</a>' : ''}`; };
 const V = {
-  home: () => { const w = myWeek(); return `<section class="start${w ? ' mine' : ''}"><canvas class="sky" aria-hidden="true"></canvas><div class="say">${w ? `<h1 class="hero" aria-label="Which electives should I take in ${S.sem}?"><span class="ln" aria-hidden="true"><span>Which electives</span></span><span class="ln" aria-hidden="true"><span>should I take</span></span><span class="goal" aria-hidden="true">${line('in ' + S.sem)}</span></h1>` : HERO}${doors()}</div>${w ? `<div class="stage"><div class="pens">${w.notes(w.shows[0])}</div></div>` : PAPER}</section>`; },
+  home: () => { const w = myWeek(); return `<section class="start${w ? ' mine' : ''}"><canvas class="sky" aria-hidden="true"></canvas><div class="say">${w ? `<h1 class="hero" aria-label="Which electives should I take in ${S.sem}?"><span class="ln" aria-hidden="true"><span>Which electives</span></span><span class="ln" aria-hidden="true"><span>should I take</span></span><span class="goal" aria-hidden="true">${line('in ' + S.sem)}</span></h1>` : HERO}${doors()}</div>${w ? `<div class="stage"><p class="jot">${h(w.jot)}<svg viewBox="0 0 70 46" aria-hidden="true"><path d="M4 5c10 24 30 33 58 31M50 27l13 9-12 8"/></svg></p><svg class="steam" viewBox="-30 -70 60 70" aria-hidden="true"><path d="M-9 -6c-9-12 8-18 0-30s6-16 1-26"/><path d="M8 -4c8-11-7-18 1-29s-5-14 0-22"/></svg><span class="tip" aria-hidden="true"></span><div class="pens">${w.notes(w.shows[0])}</div></div>` : PAPER}</section>`; },
   find() {
     const at = +location.hash.split('-')[1] || (S.done && M.b ? 0 : 1);
     return at ? form(Math.min(at, last())) : results();
@@ -615,6 +619,8 @@ addEventListener('hashchange', () => { if (!db) { document.documentElement.class
   if (was && now) { view.className = ''; render(); scrollTo(0, 0); void view.offsetWidth; view.className = now > was ? 'fwd' : 'back'; } // between questions the page only slides
   else between(() => { view.className = ''; render(); scrollTo(0, 0); }); });
 addEventListener('resize', () => mark($('#nav')));
+course.name = no => all?.names[no] || db?.courses.find(c => c.no === no)?.title || '';
+course.open = no => { if (db && !locked() && M.map.has(no)) A.open(no); };
 async function start() {
   // The start page is already on screen (index.html).
   try { const r = await fetch($('link[rel=preload][as=fetch]').href); if (!r.ok) throw new Error(r.status); all = E.withDuals(await r.json()); }
