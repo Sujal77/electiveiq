@@ -181,7 +181,9 @@ ${M.added.length ? `<p>You added:</p><ul class="cdcs">${M.added.map(c => x(c, 'u
 ${UI.adding ? `<label class="add">Repeat or add a course<input id="f-add" data-add value="${h(UI.aq)}" type="search" placeholder="Course ID or name" autocomplete="off"></label><div id="addlist" class="stackv">${addList()}</div>` : `<div><button type="button" class="tag" data-a="adding">+ Repeat or add a course</button></div>`}${UI.amsg ? `<small class="warn" role="status">${h(UI.amsg)}</small>` : ''}</div>`;
 }
 /** Some of a batch finish EVS in 2-1 and the rest take it in 2-2. The chart's answer is picked until the student says otherwise. */
-const cdcBox = () => evsBlock() + cdcList();
+/** A dual-degree student who types one code gets the wrong CDCs and electives, so say how to enter both. */
+const dualHint = () => (M.b && !M.dual ? `<small class="dualhint">Doing a dual degree? Enter both codes together, such as ${h(M.code[0] === 'B' ? M.code + 'A4' : 'B1' + M.code)}. Your CDCs and electives are different.</small>` : '');
+const cdcBox = () => dualHint() + evsBlock() + cdcList();
 function evsBlock() {
   if (!M.b || !['2-1', '2-2'].includes(S.sem)) return '';
   const now = M.base.some(c => c.no === E.EVS), q = S.sem === '2-2' ? 'Have you finished EVS in 2-1?' : 'Are you doing EVS in 2-1?', yes = S.sem === '2-2' ? !now : now;
