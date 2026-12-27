@@ -215,3 +215,7 @@ test('EVS moves between 2-1 and 2-2 with the student, and the degree total stays
   assert.ok(at('B4A7', '2-2', '2-2').preset.includes(E.EVS));
   const a = sum(at('A4', null, '2-2'), '2-2'), b = sum(done, '2-2'); assert.equal(a.total, b.total); assert.equal(a.left - b.left, 3);
 });
+test('4-2 is there for single degrees that do Practice School in 4-1', () => {
+  assert.ok(E.semsOf(db.branches.A4).includes('4-2')); const b = E.atSem(db, '4-2').branches.A4, one = E.creditPlan(b, db, '4-1', E.expected(b, '4-1')), two = E.creditPlan(b, db, '4-2', E.expected(b, '4-2'));
+  assert.deepEqual(b.preset, []); assert.equal(one.total, two.total); assert.equal(one.left - two.left, 20); assert.equal(two.sems, 1); assert.equal(two.courses, one.courses); assert.equal(two.ps, 0); assert.equal(E.laterLoad(two, []), null);
+});

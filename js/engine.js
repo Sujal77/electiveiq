@@ -261,8 +261,8 @@ export function projectsFor(code, db, p) {
 
 /* ---------- semesters and credits ---------- */
 export const SEMS = ['2-1', '2-2', '3-1', '3-2', '4-1', '4-2'];
-/** The semesters a branch can be planned for. 4-2 has classes only in a dual degree. */
-export const semsOf = b => SEMS.filter(s => (b ? b.sem[s] : s !== '4-2'));
+/** The semesters a branch can be planned for. In fourth year of a single degree, one semester is for classes and the other for Practice School or a thesis, in either order. */
+export const semsOf = b => SEMS.filter(s => !b || b.sem[s]);
 export const isOdd = sem => sem.endsWith('1');
 /** The same data seen from one semester: that semester's CDCs, and everything before it as finished. */
 /** Environmental Studies is a CDC that part of a batch does in 2-1 and the rest in 2-2, whatever the chart says. `when` is the student's own semester for it. */
@@ -309,12 +309,12 @@ const DUALCHART = [1, 2, 0, 0, 3, 4, 2]; // a dual degree, 2-1 to 5-1
 const PS = 20, HALF = 9; // Practice School II (a thesis is 16), and the 9-credit thesis in 5-1 of a dual degree
 /** What is left in the degree from the start of `sem`. did = elective courses already finished, {h, d, o}. Electives are counted at 3 credits. */
 export function creditPlan(b, db, sem, did = {}) {
-  const sum = a => a.reduce((n, x) => n + (db.units[x] || 0), 0), i = SEMS.indexOf(sem), all = SEMS.flatMap(s => b.sem[s] || []), chart = b.dual ? DUALCHART : CHART, ps = b.dual ? PS + HALF : PS;
+  const sum = a => a.reduce((n, x) => n + (db.units[x] || 0), 0), i = SEMS.indexOf(sem), all = SEMS.flatMap(s => b.sem[s] || []), chart = b.dual ? DUALCHART : CHART, ps = b.dual ? PS + HALF : PS, back = !b.dual && sem === '4-2', at = back ? 4 : i; // `back` from Practice School in 4-1: the same electives are left, and it is done
   const done = sum(db.first.filter(n => !all.includes(n))) + sum(SEMS.slice(0, i).flatMap(s => b.sem[s] || [])), cdc = sum(SEMS.slice(i).flatMap(s => b.sem[s] || [])), now = sum(b.sem[sem] || []);
   const got = { h: +did.h || 0, d: +did.d || 0, o: +did.o || 0 }, extra = Math.max(0, got.h - b.need.h) + Math.max(0, got.d - b.need.d); // extra HUELs and DELs count as open electives
-  const left = { h: Math.max(0, b.need.h - got.h), d: Math.max(0, b.need.d - got.d), o: Math.max(0, b.need.o - got.o - extra) }, courses = left.h + left.d + left.o, sems = chart.length - i; // this semester up to 4-1, or 5-1 in a dual degree
-  const need = b.need.h + b.need.d + b.need.o, credits = cdc + 3 * courses + ps, total = done + cdc + 3 * need + ps;
-  return { total, left: credits, done: total - credits, cdc, now, electives: left, courses, sems, pace: courses && Math.min(courses, chart[i] + Math.max(0, courses - chart.slice(i).reduce((a, x) => a + x, 0))), ps, dual: !!b.dual, fixed: b.dual ? HALF : 0 };
+  const left = { h: Math.max(0, b.need.h - got.h), d: Math.max(0, b.need.d - got.d), o: Math.max(0, b.need.o - got.o - extra) }, courses = left.h + left.d + left.o, sems = chart.length - at; // this semester up to 4-1, or 5-1 in a dual degree
+  const need = b.need.h + b.need.d + b.need.o, credits = cdc + 3 * courses + (back ? 0 : ps), total = done + cdc + 3 * need + ps;
+  return { total, left: credits, done: total - credits, cdc, now, electives: left, courses, sems, pace: courses && Math.min(courses, chart[at] + Math.max(0, courses - chart.slice(at).reduce((a, x) => a + x, 0))), ps: back ? 0 : ps, dual: !!b.dual, fixed: b.dual ? HALF : 0 };
 }
 
 /* ---------- mixes: how many of each type to take ---------- */

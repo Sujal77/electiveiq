@@ -131,7 +131,7 @@ const db = {
   projects,
   names: { ...NAMES, ...titles }, units, equal: EQUAL, first: FIRST.map(f => f[0]),
   branches: Object.fromEntries(Object.entries(PLAN).map(([k, [name, depts, sems, del, note]]) => {
-    const sem = { ...Object.fromEntries(SEMS.map((s, i) => [s, sems[i].split(',')])), '4-1': [] };
+    const sem = { ...Object.fromEntries(SEMS.map((s, i) => [s, sems[i].split(',')])), '4-1': [], '4-2': [] };
     return [k, { name, depts, sem, preset: sem['2-2'].filter(n => evenNo.has(n)), before: sem['2-1'], need: { h: 3, d: del, o: 5 }, ...(note && { note }) }];
   })),
   dual: DUAL,
