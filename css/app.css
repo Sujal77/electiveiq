@@ -271,4 +271,4 @@ footer #me:empty{display:none}footer #me{margin-right:22px}footer #me button,[da
 footer{gap:0 24px}footer a{padding:0}
 /* sections to pick, branch codes, and the credit line */
 .need{border-left:0}.need p{font-weight:600}.need ul,.codes{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.need li b{font-weight:600}.used{display:block;margin-top:10px}.codes{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:15px}.codes b{display:inline-block;min-width:26px}
-.hit .warn+.warn{margin-top:0}footer .by{margin:0 0 0 auto;flex-basis:auto;color:var(--ink);font-size:18px}footer .by b{font:700 23px/1.2 var(--h);color:#d6ad61}@media(max-width:560px){footer .by{flex-basis:100%;margin:0;padding:10px 0 6px;order:-1}}
+.hit .warn+.warn{margin-top:0}footer{justify-content:center}footer #me{margin:0}footer .by{order:-1;flex-basis:100%;margin:0;padding:12px 0 6px;text-align:center;color:var(--ink);font-size:18px}footer .by b{font:700 23px/1.2 var(--h);color:#d6ad61}@media(max-width:560px){footer #me{text-align:center}}
