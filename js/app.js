@@ -452,9 +452,9 @@ const BODY = {
   5: () => `<div id="project">${projectBlock()}</div>`
 };
 /** The last question: anything the others did not ask. We show at once what we could use from it. */
-const noteBlock = () => `<div class="stackv"><label for="f-note">Anything else we should know?</label><textarea id="f-note" data-f="note" rows="3" maxlength="400" placeholder="No 8 am classes. I have club practice, so nothing too heavy. I would love some coding.">${h(S.note)}</textarea><div id="note" aria-live="polite">${noteNote()}</div></div>`;
+const noteBlock = () => `<div class="stackv general"><label for="f-note">Anything else about your semester?</label><small>This is for all your electives${S.sem === '2-1' ? '' : ', not the project'}. You can leave it empty.</small><textarea id="f-note" data-f="note" rows="3" maxlength="400" placeholder="No 8 am classes. I have club practice, so nothing too heavy. I would love some coding.">${h(S.note)}</textarea><div id="note" aria-live="polite">${noteNote()}</div></div>`;
 function noteNote() {
-  if (S.note.trim().length < 3) return '<small>Write it in your own words, such as subjects, class times or how busy you are.</small>';
+  if (S.note.trim().length < 3) return '<small>Use your own words: subjects, class times or how busy you are.</small>';
   const n = noted(), yes = E.wantNames(n.like).filter(x => !E.wantNames(n.avoid).includes(x)), no = [...E.wantNames(n.avoid), ...E.timeNames(n.times)], out = [yes.length && `Looking for: ${yes.join(', ')}.`, no.length && `Avoiding: ${no.join(', ')}.`, n.goal === 'light' && 'Keeping the workload lighter.'].filter(Boolean);
   return `<small>${out.length ? h(out.join(' ')) + ' Your suggestions use this.' : 'Saved with your answers. We couldn’t turn it into a preference, so it doesn’t change your suggestions. Naming a subject, a class time or your workload helps.'}</small>`;
 }
