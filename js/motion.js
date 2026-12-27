@@ -69,6 +69,15 @@ function draw(g, boxes, now, cam, dpr) {
   g.globalAlpha = 1;
 }
 
+/** The box that the sheet and what stands on it fill on screen at scale 1, in every position that the pointer can tilt it to: left, top, right, bottom from its middle. */
+function reach(yaw0, pitch0) {
+  const o = [0, 0, 0, 0], far = 21;
+  for (const yaw of [yaw0 - .1, yaw0, yaw0 + .1]) for (const pitch of [pitch0 - .06, pitch0 + .06]) for (const x of [-W / 2, W / 2]) for (const z of [-D / 2, D / 2]) for (const y of [-.16, 1]) {
+    const a = x * Math.cos(yaw) - z * Math.sin(yaw), b = x * Math.sin(yaw) + z * Math.cos(yaw), f = far / (far + b * Math.cos(pitch) - y * Math.sin(pitch)), u = a * f, v = -(y * Math.cos(pitch) + b * Math.sin(pitch)) * f;
+    o[0] = Math.min(o[0], u); o[1] = Math.min(o[1], v); o[2] = Math.max(o[2], u); o[3] = Math.max(o[3], v);
+  }
+  return o;
+}
 let stop = () => {};
 /** Runs the start page. The week builds itself, moves aside for the headline, and then shows electives for one goal after another.
  *  `mine` is the student's own week once we know it: { days, hours, week, shows, goal, notes }, in the shapes of WEEK and SCENES. */
@@ -79,12 +88,12 @@ export function scene(root, mine) {
   let live = true, raf = 0, dpr = 1, at = 0, timer, began = 0, shift = 0, box0, size, drag = null, back = 0, yaw = 0, pitch = 0, ty = 0, tp = 0, last = 0;
   const speed = full ? 1 : 2.1; // seen already in this visit: the same opening, but quick
   let boxes = [...first.map(([no, cr, d, hr, len = 1]) => box('CORE', no, cr, d, hr, len, .75 + (d * .55 + (HOURS - hr) * .1) * .42, false)), ...picks(shows[0], 2.75, .1)];
-  const fit = () => { const a = cv.getBoundingClientRect(), b = stage.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); size = [a.width, a.height]; if (cv.width !== Math.round(a.width * dpr) || cv.height !== Math.round(a.height * dpr)) { cv.width = Math.round(a.width * dpr); cv.height = Math.round(a.height * dpr); } const room = b.height - (mine ? pens.offsetHeight + 14 : 0); box0 = [b.left - a.left + b.width / 2, b.top - a.top + room * (mine ? .5 : .47), mine ? Math.min(b.width / (W + 2.5), room / (D * .8 + 2)) : Math.min(b.width / 8.9, b.height / 7.6)]; };
+  const fit = () => { const a = cv.getBoundingClientRect(), b = stage.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); size = [a.width, a.height]; if (cv.width !== Math.round(a.width * dpr) || cv.height !== Math.round(a.height * dpr)) { cv.width = Math.round(a.width * dpr); cv.height = Math.round(a.height * dpr); } const room = b.height - pens.offsetHeight - 16, [l, t, rt, bt] = reach(YAW, PITCH), wide = Math.min(size[0], b.width + 24), k = Math.min(wide / (rt - l), room / (bt - t)); box0 = [b.left - a.left + b.width / 2 - (l + rt) / 2 * k, b.top - a.top + room / 2 - (t + bt) / 2 * k, k]; };
   const clock = () => (began ? (performance.now() - began) / 1000 * speed + shift : 0);
   const frame = () => {
     raf = 0; if (!live) return; if (!began) began = performance.now(); const now = calm.matches ? 99 : clock();
     const e = both((now - .1) / (full ? 2.7 : 2.5)), m = full ? both((now - 1.9) / 1.15) : 1, big = Math.min(size[0] / 9.6, size[1] / 8.4);
-    yaw += (ty - yaw) * .1; pitch += (tp - pitch) * .1; if (back && !drag && performance.now() > back) { ty *= .94; tp *= .94; if (Math.abs(ty) + Math.abs(tp) < .004) ty = tp = back = 0; }
+    yaw += (ty - yaw) * .1; pitch += (tp - pitch) * .1; if (back && !drag && performance.now() > back) { ty *= .94; tp *= .94; if (Math.abs(ty) + Math.abs(tp) < .004) { ty = tp = back = 0; stage.classList.remove('held'); } }
     draw(g, boxes, now, { yaw: mix(full ? -3.5 : -1.5, YAW, e) + yaw, pitch: clamp(mix(full ? .2 : .5, PITCH, e) + pitch, .1, 1.5), k: mix(full ? big : box0[2], box0[2], m) * dpr, x: mix(size[0] / 2, box0[0], m) * dpr, y: mix(size[1] * .5, box0[1], m) * dpr }, dpr);
     if (now < Math.max(END, last) || drag || back || Math.abs(ty - yaw) + Math.abs(tp - pitch) > .001) ask();
   };
@@ -102,7 +111,7 @@ export function scene(root, mine) {
     if (drag) { ty = clamp(drag.y + (e.clientX - drag.cx) * -.0085, -7, 7); tp = clamp(drag.p + (e.clientY - drag.cy) * .005, -.7, .6); return ask(); }
     if (e.pointerType === 'mouse' && !calm.matches && !back && began && clock() > END) { ty = (.5 - e.clientX / innerWidth) * .2; tp = (e.clientY / innerHeight - .5) * .12; ask(); }
   };
-  const up = () => { if (!drag) return; drag = null; stage.classList.remove('held'); back = performance.now() + 1600; ty %= Math.PI * 2; yaw = ty + (yaw - ty) % (Math.PI * 2); ask(); };
+  const up = () => { if (!drag) return; drag = null; back = performance.now() + 1600; ty %= Math.PI * 2; yaw = ty + (yaw - ty) % (Math.PI * 2); ask(); };
   stage.onpointerdown = e => { if (e.button || e.target.closest('button')) return; drag = { cx: e.clientX, cy: e.clientY, y: ty, p: tp }; back = 0; stage.classList.add('held'); };
   const seen = new ResizeObserver(() => { fit(); ask(); }); seen.observe(home); fit(); ask(); document.fonts?.ready.then(ask);
   const L = [['pointermove', move], ['pointerup', up], ['pointercancel', up], ['pointerdown', skip], ['keydown', skip], ['wheel', skip]]; L.forEach(([n, f]) => addEventListener(n, f, { passive: true }));
