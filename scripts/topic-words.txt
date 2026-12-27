@@ -1,0 +1,414 @@
+# Words that mark a department's own courses, counted in the course descriptions of the Academic Bulletin 2025-26, Part VI (13 departments, 1,300 courses).
+# Made by script: a word's share among departments, 9 at most. Endings are cut by root() in js/engine.js. DEPARTMENT and strength|words
+BIO5|bioconver mammalian transplan
+BIO5 CHE2|biomass
+BIO5 CHEM2|quantific
+BIO5 CHEM4|biomolecu biophys
+BIO5 HSS2|mediat
+BIO5 ME4|metallurg
+BIO5 PHA2|antibody bioproces host immobiliz metabolit mutagenes purific regenerat transgen
+BIO5 PHA3|enzyme protein
+BIO6|cell microbi pcr placed polymeras prokaryot stem
+BIO6 CHE3|downstrea
+BIO6 CS2|sequenc
+BIO6 PHA2|cloning
+BIO6 PHA3|microbe microbiol
+BIO6 PHA4|ferment immunolog physiolog
+BIO7|genet
+BIO7 CHE2|bioremedi
+BIO7 PHA2|biotechno
+BIO7 PHA3|immune
+BIO8|animal bioinform biology dna eukaryot genome manipul tissue
+BIO8 MATH2|organism
+BIO8 PHA2|cancer genom
+BIO9|gene proteom recombina
+CE10|earthquak hydrolog hydrology pavement
+CE5|admixture cause construct flexur flexure freight grading gravel length rotary serviceab sight storey subgrade survey
+CE5 BIO2|alignment grade
+CE5 CHE2|deterior street tank
+CE5 CHE3|column
+CE5 ECON2|fuzzy
+CE5 ECON3|rural
+CE5 ECON4|settlemen
+CE5 EEE2|capac ground
+CE5 EEE3|station
+CE5 HSS2|geograph
+CE5 MATH3|proportio
+CE5 ME2|frp liquefact plate shear strengthe stresse vertical
+CE5 ME3|acceptanc cpm elast pert
+CE5 ME4|beam plastic stiffness
+CE5 MGTS3|mix queuing
+CE5 PHA2|compactio
+CE5 PHY2|earth
+CE5 PHY3|geometr
+CE6|bituminou distress durabil pedestria railway termin
+CE6 CHE2|bitumen flood
+CE6 CHE3|mitig
+CE6 CHEM2|rigid
+CE6 ECON2|land
+CE6 EEE2|bridge man
+CE6 EEE3|flexible
+CE6 ME2|bar bearing loading shallow trusse wall
+CE6 ME3|horizont
+CE6 ME4|deform
+CE6 PHA2|travel
+CE6 PHA3|cement
+CE6 PHY2|zone
+CE6 PHY3|distance
+CE7|anchorage drainage geosynthe girder irc resistant traff
+CE7 ME2|harden steel
+CE7 ME3|deflectio
+CE8|accident airport civil foot parking prestress rehabilit reinforc retain rock seism soil
+CE8 EEE2|geo
+CE8 ME2|geotechn slab slope transit
+CE9|concrete highway road
+CHE5|multicomp oil phenomena pulp separ uranium
+CHE5 CE2|damage
+CHE5 CHEM2|isotope radioacti refinery
+CHE5 CHEM3|chemical
+CHE5 CHEM4|catalyt
+CHE5 EEE2|pollutant
+CHE5 EEE3|engi hazardous petrochem
+CHE5 HSS3|paper
+CHE5 MATH3|laminar
+CHE5 ME2|fuel vessel
+CHE5 ME3|contact
+CHE5 ME4|exchanger turbulent
+CHE5 PHY2|agricultu
+CHE6|reservoir
+CHE6 CHEM2|corrosion
+CHE6 ME3|pump
+CHE6 PHA3|rheology
+CHE7|bed
+CHE7 CHEM3|adsorptio concentr
+CHE7 ME3|boiling
+CHE8|reactor
+CHE8 ME2|multiphas
+CHE9|distill petroleum refin
+CHEM5|afm bioinorga boltzmann ion photophys reactiv spectra stereoche
+CHEM5 CHE2|conductiv gase radio
+CHEM5 CHE3|colloid electroch
+CHEM5 CHE5|chem
+CHEM5 ME3|vibration
+CHEM5 PHA2|compound lipid nucle
+CHEM5 PHA3|nmr resonance
+CHEM5 PHY2|orbit
+CHEM5 PHY3|perturb photoelec
+CHEM5 PHY4|phy
+CHEM6|catalysi emphasiz ionic photochem
+CHEM6 BIO3|fluoresce
+CHEM6 CHE2|solvent
+CHEM6 CS2|coordin
+CHEM6 EEE2|hartree kohn sham
+CHEM6 EEE3|oxidation
+CHEM6 PHA2|acid organ
+CHEM6 PHY2|monolayer spectrosc
+CHEM6 PHY3|bonding
+CHEM7 MATH3|iii
+CHEM7 PHA2|chemistry
+CHEM7 PHA3|heterocyc
+CHEM8|crystallo inorgan
+CS10|pervasive
+CS5|garbage mining runtime xml
+CS5 CE3|overlay shared
+CS5 ECON2|secur
+CS5 EEE2|ada call strong thread
+CS5 EEE3|paralleli testable virtu
+CS5 EEE4|verific
+CS5 EEE5|ieee
+CS5 HSS2|author email message
+CS5 HSS3|privacy
+CS5 HSS4|paradigm
+CS5 MATH2|encapsul overload queue
+CS5 MATH3|backtrack recursion sorting
+CS5 MATH4|completen divide
+CS5 MGTS2|enabl execution generativ sql
+CS5 MGTS5|warehous
+CS5 PHY2|allocat comput dynamical scalabil
+CS6|object operat query
+CS6 CE2|user
+CS6 EEE2|authentic file parallel
+CS6 EEE3|instructi register
+CS6 EEE4|node pipelin synchroni
+CS6 HSS2|script
+CS6 MATH2|binary connectiv
+CS6 MGTS2|cyber
+CS6 MGTS4|internetw
+CS6 PHY2|secure tolerant
+CS7|attack client concurren
+CS7 MATH2|exception inheritan server
+CS7 MGTS2|web
+CS7 PHY3|compil
+CS8|cpu multimedi passing syntax
+CS9|cloud compiler retriev semant
+ECON5|assumptio causal econom hold interest option var
+ECON5 CE2|exit optim
+ECON5 CHE3|venture
+ECON5 CHEM2|house
+ECON5 CS2|anomaly mutual
+ECON5 HSS3|economy foreign
+ECON5 HSS4|globaliz
+ECON5 MATH3|arbitrage likelihoo
+ECON5 MGTS2|currency listing risk stock
+ECON5 MGTS3|entry offer player working
+ECON5 MGTS4|dividend entrepren equity finance pricing
+ECON6|discount empir fiscal inflation trade treasury welfare
+ECON6 CHEM2|imperfect
+ECON6 MATH2|fixed
+ECON6 MATH3|convex hedging volatil
+ECON6 MGTS2|sebi
+ECON6 MGTS3|capit firm insurance portfolio return swap taxation
+ECON6 MGTS4|account financi profit tax
+ECON7|asset bank debt econometr fdi
+ECON7 MGTS2|cash credit money price
+ECON7 MGTS3|employmen investmen monetary payment trading
+ECON8|banking microecon
+ECON8 MGTS2|fund income
+ECON9|macroecon
+EEE10|cmo dsp inverter telecommu
+EEE5|adhoc breaker buck chopper emi encryptio fir hvdc iir latch lightwave lti phasor pwm sinusoid submicron switchgea tdma timeinvar timer waveform
+EEE5 BIO4|apparatus
+EEE5 CE2|sign
+EEE5 CHE3|capacitor electrome wound
+EEE5 CHEM2|chip
+EEE5 CS2|induction modular sequenti
+EEE5 CS3|arithmet controlle edge hardware interrupt mobile
+EEE5 CS4|microproc middlewar processor
+EEE5 MATH2|filter
+EEE5 ME2|braking feedback lineariz power sram
+EEE5 ME3|insul rectifier rotat rotor
+EEE5 ME5|actuator
+EEE5 MGTS2|digit
+EEE5 PHY2|accelerat doping hemt impedance led tcad
+EEE5 PHY3|diode
+EEE5 PHY4|jfet
+EEE5 PHY5|dielectr
+EEE6|asic cdma frequency jitter modulator multistag nmo salient scan signal tcp
+EEE6 CHE2|switche
+EEE6 CHEM2|satellite
+EEE6 CS2|atm isdn programma switch synchrono timing
+EEE6 CS3|combinati
+EEE6 CS4|cache embedd
+EEE6 ME2|transduce
+EEE6 ME3|drive
+EEE6 MGTS2|boost
+EEE6 PHY2|clock display microwave packet
+EEE6 PHY3|biasing
+EEE6 PHY4|antenna
+EEE7|bjt comparato generator receiver voltage
+EEE7 CS2|multiplex
+EEE7 ME2|pole
+EEE7 ME3|motor transmitt
+EEE7 PHY2|amplifier
+EEE7 PHY3|mirror mosfet optoelect passive transisto
+EEE8|circuit debugg distortio eee equaliz f214 f242 fpga lan modul nanoelect
+EEE8 CS2|coverage testabil
+EEE8 HSS2|negative
+EEE8 ME2|opamp torque
+EEE9|analog converter ece instr microelec soc vlsi wireless
+HSS10|caste cinema cinemat drama fiction liber lingu literary metaphys religion theatre thought
+HSS5|anthropol arabic carnat conscious demograph dictators epistemol feminist gandhian graduate heritage ideology justice middle phonology play poetry protest race religious school truth violence visual
+HSS5 BIO2|sexual
+HSS5 BIO3|sanit
+HSS5 CHE2|consequen propos
+HSS5 CHE3|city
+HSS5 CHEM2|sentence
+HSS5 CHEM3|convers
+HSS5 CS2|spoken
+HSS5 CS3|mental
+HSS5 CS4|video
+HSS5 ECON2|india
+HSS5 ECON3|indian
+HSS5 ECON4|education
+HSS5 MATH2|constitut
+HSS5 ME2|particip sound
+HSS5 ME3|final within
+HSS5 MGTS2|emergence ocean professio social socio viz
+HSS5 MGTS3|blue
+HSS5 PHA2|right
+HSS5 PHY5|musical
+HSS6|bureaucra coloni discourse ethnic gandhi hindustan history journalis literatur phonet south
+HSS6 CE2|maritime
+HSS6 CHEM2|vocabular
+HSS6 CS2|grammar
+HSS6 CS3|question
+HSS6 CS4|crime
+HSS6 ECON2|meaning phrase
+HSS6 ME3|prepare
+HSS6 MGTS3|cultur word
+HSS6 MGTS4|conflict personal
+HSS6 PHA2|rise
+HSS6 PHY3|cooper ident
+HSS7|art contempor diaspora genre histor islam movement philosoph psycholog reading society sociology speak teach women
+HSS7 CS2|creative
+HSS7 ECON2|revolutio
+HSS7 MGTS2|listen
+HSS7 MGTS3|story
+HSS7 PHA2|debate
+HSS7 PHY2|audio war
+HSS8|asia century criticism democracy family gender popular renaissan theme western writing
+HSS8 BIO2|appreci
+HSS8 ECON2|nationali
+HSS8 ME2|aesthet
+HSS9|academ english music polit
+MATH5|backward calculus conjugate inference jacobi kernel lax number optimal permut polar quotient
+MATH5 CE2|ellipt
+MATH5 CE3|interpol
+MATH5 CHE2|newton ode
+MATH5 CHE3|root
+MATH5 CS2|digraph fitting partially
+MATH5 CS3|markov
+MATH5 CS4|branch conquer recurrenc
+MATH5 ECON2|exact flat
+MATH5 ECON3|least maximum
+MATH5 EEE3|boolean
+MATH5 ME2|fdm laplace
+MATH5 ME3|compact
+MATH5 PHY2|count estimator inverse topology
+MATH6|bundle cauchy continu convergen countabil elementar euler factoriz lemma math ordinary polynomi riemann svd
+MATH6 CE2|princip
+MATH6 CHE2|decomposi gradient
+MATH6 CS2|compactne generat iterative proof
+MATH6 ECON2|square
+MATH6 MGTS2|binomi
+MATH6 PHY2|manifold
+MATH6 PHY4|canon
+MATH7|algebra connected existence residu singular uniform
+MATH7 ME2|pde
+MATH7 MGTS2|uniquenes
+MATH8|gauss poisson quadrat
+ME10|aerospace bear boiler machin rocket spring
+ME5|biomechan clutche explod factory fastener fixture fluent gyroscope microflui mould orthograp
+ME5 CE2|accuracy friction
+ME5 CE3|forced plast viscous
+ME5 CE4|studio
+ME5 CE5|bending fem
+ME5 CHE2|discretiz
+ME5 CHE3|plc turbine
+ME5 CHE5|convectio
+ME5 CHEM3|tensile
+ME5 CS3|engine specializ
+ME5 ECON3|lean
+ME5 EEE2|twin wing
+ME5 EEE3|autom automotiv robot
+ME5 EEE4|mechatron
+ME5 HSS2|thrust
+ME5 MATH2|acceler
+ME5 MATH4|cylinder
+ME5 PHA3|wear
+ME5 PHA4|powder
+ME5 PHY3|acoust
+ME6|flywheel hvac incompres inviscid nozzle
+ME6 CE2|kinemat shaft
+ME6 CE4|reciproca torsion
+ME6 CHE2|heating turbulenc
+ME6 CHE3|cryogen
+ME6 EEE3|cad precision
+ME6 EEE4|pneumat
+ME6 MGTS2|prototyp
+ME6 PHA3|manufactu screw
+ME6 PHY3|cooling
+ME7|brake brazing forming lubric proficien propulsio solder vibr
+ME7 CE2|welded
+ME7 CE3|aircraft machinery
+ME7 ECON2|cutting
+ME7 HSS2|rapid
+ME8|aerodynam cam casting cnc combustio drawing gear refriger workshop
+ME8 CHE2|compresso
+ME9|flight welding
+MGTS10|brand mba necessari
+MGTS5|analyt awareness buying campaign explorato fintech organis
+MGTS5 BIO2|competenc
+MGTS5 CHE2|opportun
+MGTS5 CS2|blockchai enterpris leader segment
+MGTS5 CS3|equvalent
+MGTS5 ECON2|decision
+MGTS5 ECON3|acquisiti budget business creat statement team
+MGTS5 ECON4|corporate leading market maximiz
+MGTS5 ECON5|company
+MGTS5 HSS2|legal
+MGTS5 HSS3|distincti ethical situation
+MGTS5 HSS4|people think
+MGTS5 ME2|innovativ metr
+MGTS5 ME3|involve
+MGTS6|responsib
+MGTS6 CHE2|predictiv selling
+MGTS6 ECON2|consumer manag strateg
+MGTS6 ECON3|liabil manager
+MGTS6 ECON4|merger
+MGTS6 HSS2|loyalty negoti perceptio
+MGTS6 HSS3|advertis workplace
+MGTS6 HSS4|engagemen interview
+MGTS6 MATH2|logistic
+MGTS6 ME2|complianc
+MGTS6 PHA2|retention
+MGTS7|pay
+MGTS7 CHE2|promotion
+MGTS7 ECON2|prescript
+MGTS7 HSS2|employee leadershi organizat
+MGTS7 HSS3|emotion
+MGTS7 PHY2|attitude
+MGTS8|customer manageri sale satisfact talent
+MGTS8 ECON2|organisat
+MGTS8 ME2|spreadshe
+MGTS9|retail
+PHA10|cosmet medicin pharmacok pharmacy
+PHA5|cosmeceut dispens herbal hospit neurophar pathophys pharmacov regulator renal
+PHA5 BIO2|alcohol blood patient
+PHA5 BIO3|biochem cellular delivery macromole
+PHA5 BIO4|disease metabol nutrition
+PHA5 BIO5|immun
+PHA5 CE3|route
+PHA5 CHEM3|receptor
+PHA5 EEE2|care medical
+PHA5 ME2|packag
+PHA6 BIO2|biomateri disorder phytochem steriliz
+PHA6 BIO3|metabolis tech therapy vitro
+PHA6 CHEM2|vivo
+PHA6 EEE2|cardiovas
+PHA6 MATH2|commonly
+PHA7|elucid
+PHA7 BIO3|clinical therapeut toxicolog
+PHA7 HSS3|affair
+PHA8|biopharma dosage drug parenter
+PHA9|pharmaceu pharmacol
+PHY5|bell matter
+PHY5 BIO3|fusion
+PHY5 CHE2|bohr condens entangl
+PHY5 CHE3|simulat simulator
+PHY5 CHEM2|angular astronomy hermitian nanoscien
+PHY5 CHEM3|laser
+PHY5 CHEM4|magnetism symmetry
+PHY5 CS3|cryptogra
+PHY5 EEE2|oscillato scalar
+PHY5 EEE3|assist coherent conductor depositio dipole electric harmon
+PHY5 HSS2|universal
+PHY5 MATH2|liouville
+PHY5 MATH4|cosmology
+PHY5 MATH5|hilbert
+PHY5 ME3|spacecraf
+PHY5 ME5|metrology
+PHY5 MGTS3|break
+PHY6|astrophys gauge heisenber landau nanophoto spontaneo
+PHY6 BIO2|nanotechn
+PHY6 CE2|thin
+PHY6 CHE2|entropy ising
+PHY6 CHEM2|bose diffracti schroding spin
+PHY6 CHEM3|nanomater
+PHY6 CHEM4|atom fermi
+PHY6 CS2|hamiltoni
+PHY6 CS3|formalism
+PHY6 EEE2|lithograp symmetr
+PHY6 EEE3|electroma maxwell resonator semicondu
+PHY6 ME2|charg
+PHY6 MGTS3|perform
+PHY7|nanofabri particle photon plasma scatter tensor vacuum
+PHY7 CHEM2|postulate quantiz
+PHY7 EEE2|dirac optic
+PHY7 EEE3|detector
+PHY7 MATH2|oscill
+PHY8|entanglem lagrangia phys quantum supercond
+PHY8 CHEM2|einstein
+PHY8 EEE2|lorentz
+PHY8 ME2|nanoscale
+PHY9|electrody relativ

@@ -75,7 +75,7 @@ const past = new Map(readFileSync(new URL('curve.txt', here), 'utf8').split('\n'
 const projects = { rules: 'http://arcd.bits-pilani.ac.in/faq/faq.htm', guide: 'https://sacbitspilani.wordpress.com/wp-content/uploads/2023/11/project-type-courses-sac.pdf', faculty: 'https://www.bits-pilani.ac.in/wp-content/uploads/Mechanical_Pilani.pdf', depts: {}, areas: [] };
 for (const l of readFileSync(new URL('projects.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#')) {
   const f = l.split('|');
-  if (l[0] === '@') projects.depts[f[0].slice(1)] = { name: f[1], hours: f[2], url: `https://www.bits-pilani.ac.in/pilani/${f[3]}/` };
+  if (l[0] === '@') projects.depts[f[0].slice(1)] = { name: f[1], hours: f[2] || undefined, url: `https://www.bits-pilani.ac.in/pilani/${f[3]}/` };
   else { if (!projects.depts[f[0]] || f.length !== 6) throw new Error('Bad project line: ' + l); projects.areas.push({ dept: f[0], id: f[1], title: f[2], topics: f[3].split(' '), skills: f[4].split(' '), profs: f[5] ? f[5].split('; ') : [] }); }
 }
 // How a course was marked, from its handout: [[[part, weight], ...], midsem and compre book rule]. The parts must add up to 100.
@@ -95,8 +95,6 @@ const kinds = (styles, how) => {
   return Object.keys(is).filter(k => is[k]);
 };
 const evenNo = new Set(courses.map(c => c.no)), oddNo = new Set(odd.map(c => c.no));
-// No project areas are listed for Pharmacy in the guide, but its students can still bring their own topic.
-projects.depts.PHA = { name: 'Pharmacy' };
 // Courses of another department that the official lists count as a discipline elective.
 const dels = {};
 for (const l of readFileSync(new URL('del.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#')) {
@@ -165,4 +163,8 @@ for (const l of readFileSync(new URL('about.txt', here), 'utf8').split('\n')) {
 }
 for (const n in marks) if (notHere(n)) delete marks[n]; else if (!haveAll.has(n)) throw new Error('curve-marks.txt: unknown course ' + n);
 for (const n of haveAll) if (!about[n]) throw new Error('about.txt: nothing for ' + n);
-writeFileSync(new URL('../data/about.json', here), JSON.stringify({ source: { title: 'Academic Bulletin 2025-26', url: 'https://www.bits-pilani.ac.in/wp-content/uploads/uploadsnew/Academic-Bulletin-2025-26.pdf' }, marks, courses: about }) + '\n');
+// Which department a project topic belongs to: words counted in the Bulletin, then our own list, which counts for more.
+const lines = f => readFileSync(new URL(f, here), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => l.split('|'));
+const words = [...lines('topic-words.txt').map(([d, l]) => [d, l.replaceAll(' ', ',')]), ...lines('topic-phrases.txt').map(([d, l]) => [d.split(' ').map(x => x + 12).join(' '), l.replaceAll(', ', ',')])];
+for (const [d] of words) for (const x of d.split(' ')) if (!projects.depts[x.replace(/\d+$/, '')]) throw new Error('Topic words: unknown department ' + x);
+writeFileSync(new URL('../data/about.json', here), JSON.stringify({ words, source: { title: 'Academic Bulletin 2025-26', url: 'https://www.bits-pilani.ac.in/wp-content/uploads/uploadsnew/Academic-Bulletin-2025-26.pdf' }, marks, courses: about }) + '\n');

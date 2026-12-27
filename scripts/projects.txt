@@ -1,7 +1,8 @@
 # Study projects with a professor (course number F266).
 # Areas: Students' Academic Cell guide to project type courses, Nov 2023. Mechanical professors: the department's own PDF.
 # Topic tags and wording are ours. Lines starting with @ describe a department:
-# @DEPT|name|hours a week (guide)|page
+# @DEPT|name|hours a week (guide)|page. The guide has no areas or hours for the last four, but a student can bring a topic to them.
+# General Studies courses are taught by the Humanities and Social Sciences department. Management has no F266 course in the Academic Bulletin 2025-26.
 @ME|Mechanical Engineering|8 to 9|mechanical-engineering
 @CS|Computer Science|4 to 5|computer-science-information-systems
 @EEE|Electrical and Electronics|about 12|electrical-and-electronics-engineering
@@ -12,6 +13,10 @@
 @ECON|Economics and Finance|3 to 4|economics-and-finance
 @MATH|Mathematics|6 to 7|mathematics
 @PHY|Physics|6 to 9|physics
+@PHA|Pharmacy||pharmacy
+@HSS|Humanities and Social Sciences||humanities-and-social-sciences
+@GS|General Studies||humanities-and-social-sciences
+@MGTS|Management||management
 # DEPT|id|area|topics|skills|professors
 ME|fatigue|Fatigue, fracture and composites|materials solids research|quant handson|Faizan M. Rashid; Sharad Shrivastava; Murali Palla
 ME|fem|Computational solid mechanics|simulation solids math|quant coding|Gaurav Watts; Amit R. Singh; Venkatesh K. P. Rao

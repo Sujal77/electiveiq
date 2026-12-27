@@ -154,7 +154,7 @@ export function gradingOf(reports) {
 
 /* ---------- scoring one course ---------- */
 const overlap = (want, topics, also = []) => {
-  if (!want.length && !also.length) return null;
+  if ((!want.length && !also.length) || !topics.length) return null; // a project topic of the student's own may have no subject we know
   const hits = topics.map((t, i) => (want.includes(t) || also.includes(t) ? (want.includes(t) ? 1 : .7) * (i === 0 ? 1 : i === 1 ? .8 : .6) : 0));
   const best = Math.max(...hits), rest = hits.reduce((a, b) => a + b, 0) - best;
   return clamp(.08 + .72 * best + .25 * rest);
@@ -230,7 +230,7 @@ export function scoreCourse(c, p, reports) {
 
 /* ---------- projects with a professor ---------- */
 const HOME = { MF: 'ME', INSTR: 'EEE', ECE: 'EEE', MAC: 'MATH', ENVS: 'CHE', SNS: 'PHY' };
-const STOP = new Set(['and', 'the', 'for', 'with', 'using', 'based', 'study', 'project', 'design', 'analysis', 'system', 'systems', 'engineering', 'development', 'about', 'something', 'related']);
+const STOP = new Set(['and', 'the', 'for', 'with', 'using', 'based', 'study', 'project', 'design', 'analysis', 'system', 'systems', 'engineering', 'development', 'about', 'something', 'related', 'theory', 'theories']);
 const stems = t => String(t || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.slice(0, 5));
 /** How close a project area is to what a student typed, 0 to 1: words shared with its title, then shared topics. */
 export function areaMatch(text, area) {
@@ -240,19 +240,31 @@ export function areaMatch(text, area) {
 }
 /** Home department for projects: branches without project areas of their own use the closest one. */
 export const projectHome = b => HOME[b.depts[0]] || b.depts[0];
-/** The department a student's own topic most likely belongs to. Their own wins a close call. */
-export function topicDept(text, code, db) {
-  const home = projectHome(db.branches[code]), best = db.projects.areas.map(a => [areaMatch(text, a) + (a.dept === home ? .1 : 0), a.dept]).sort((x, y) => y[0] - x[0])[0];
-  return best?.[0] > .25 ? best[1] : home;
+/** A word without its ending, so "relativity" and "relativistic" meet. */
+export const root = w => w === 'news' ? w : w.replace(/ies$/, 'y').replace(/([^su])s$/, '$1').replace(/(ation|ity|ic|ical|istic|ing|ed|al)$/, m => (w.length - m.length > 4 ? '' : m)).slice(0, 9);
+const roots = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean).map(root);
+/** The words of scripts/topic-words.txt and topic-phrases.txt ({ "PHY9": "relativ ..." }) as a map from each word or phrase to its departments. */
+export const topicIndex = words => new Map(words.flatMap(([depts, list]) => { const d = depts.split(' ').map(x => /^([A-Z]+)(\d+)$/.exec(x)).map(m => [m[1], +m[2]]); return list.split(',').map(w => [roots(w).join(' '), d]); }));
+/** The department a topic belongs to, or null when its words don't settle it. Then the student chooses: we never guess. Their own department wins a close call. */
+export function topicDept(text, index, home) {
+  const w = roots(text), got = {}, used = new Set();
+  for (let n = 4; n; n--) for (let i = 0; i + n <= w.length; i++) { // the longest phrase first, and each word once
+    const at = Array.from({ length: n }, (_, k) => i + k), d = at.some(k => used.has(k)) ? null : index.get(at.map(k => w[k]).join(' ')); if (!d) continue;
+    for (const k of at) used.add(k); for (const [x, v] of d) got[x] = (got[x] || 0) + v;
+  }
+  const [a, b] = Object.entries(got).sort((x, y) => y[1] - x[1]); if (!a || a[1] < 5) return null;
+  if (got[home] >= .7 * a[1]) return home;
+  return !b || a[1] >= 1.5 * b[1] ? a[0] : null;
 }
 /** Study projects as course-like objects, best first. In the student's own department they count as a DEL, elsewhere as an OPEL.
- *  p.explore: what they want a project in. p.topic: {title, dept, prof} when they have already decided, which is then the only project. */
+ *  A humanities one (HSS F266) is in the official list of humanities electives. p.explore: what they want a project in.
+ *  p.topic: {title, dept, prof} when they have already decided, which is then the only project. */
 export function projectsFor(code, db, p) {
   const b = db.branches[code]; if (!b || !db.projects) return [];
   const homes = (b.dual ? b.dual.map(k => db.branches[k]) : [b]).map(x => [projectHome(x), x.depts[0]]), marks = ['cgpa', 'light'].includes(p.priority);
-  const make = a => { const own = homes.find(x => x[0] === a.dept); return { no: `${own ? own[1] : a.dept} F266:${a.id}`, title: a.title, U: 3, L: 0, dept: a.dept, sections: [], midsem: '', compre: '', prereq: [], tags: { topics: a.topics, skills: a.skills, styles: ['projects', 'writing'] }, project: a, type: own ? 'DEL' : 'OPEL' }; };
+  const make = a => { const own = homes.find(x => x[0] === a.dept); return { no: `${own ? own[1] : a.dept} ${a.dept === 'MGTS' ? 'project' : 'F266'}:${a.id}`, title: a.title, U: 3, L: 0, dept: a.dept, sections: [], midsem: '', compre: '', prereq: [], tags: { topics: a.topics, skills: a.skills, styles: ['projects', 'writing'] }, project: a, type: own ? 'DEL' : a.dept === 'HSS' ? 'HUEL' : 'OPEL' }; };
   if (p.topic?.title) {
-    const title = p.topic.title.trim().replace(/^./, x => x.toUpperCase()), dept = p.topic.dept || topicDept(title, code, db), near = db.projects.areas.filter(a => a.dept === dept).map(a => [areaMatch(title, a), a]).sort((x, y) => y[0] - x[0])[0], close = near?.[0] > .25 ? near[1] : null;
+    const title = p.topic.title.trim().replace(/^./, x => x.toUpperCase()), dept = p.topic.dept, near = db.projects.areas.filter(a => a.dept === dept).map(a => [areaMatch(title, a), a]).sort((x, y) => y[0] - x[0])[0], close = near?.[0] >= .4 ? near[1] : null; // only an area that is plainly the same thing
     const c = make({ dept, id: 'own', title, chosen: true, area: close?.title, topics: careerTopics(title).main.slice(0, 3).concat(close?.topics || []).filter((x, i, a) => a.indexOf(x) === i).slice(0, 4), skills: close?.skills || ['analysis'], profs: p.topic.prof?.trim() ? [p.topic.prof.trim().replace(/^(prof|dr)\.?\s+/i, '')] : close?.profs || [], named: !!p.topic.prof?.trim() });
     const s = scoreCourse(c, p, []); return [{ c, s: { ...s, score: Math.max(s.score, 85) }, rank: 1 }]; // they have chosen it, so it suits them
   }
