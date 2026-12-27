@@ -147,10 +147,13 @@ test('credits left', () => {
   assert.deepEqual(p('A4', '3-1', { h: 5, d: 4, o: 0 }).electives, { h: 0, d: 0, o: 3 }, 'extra HUELs count as open electives');
 });
 test('what matters most changes which mix wins', () => { const w = x => E.mixes({ ...world('A4', '3-1', x), project: 'no' })[0]; const l = w({ priority: 'light', strengths: ['quant'] }), s = w({ priority: 'skills', career: 'Finance' }); console.log(l.key, l.units, s.key, s.units); assert.ok(l.units <= s.units); });
-test('odd semester: official DELs, own CDCs and unread prerequisites', () => {
+test('odd semester: official DELs, own CDCs and prerequisites', () => {
   const d = at('3-1'), t = (n, b) => E.electiveType(d.courses.find(c => c.no === n), b, d);
   assert.equal(t('MF F418', 'A4'), 'DEL'); assert.equal(t('CS F342', 'A3'), 'DEL'); assert.equal(t('BITS F464', 'A7'), 'DEL'); assert.equal(t('BITS F464', 'A4'), 'OPEL'); assert.equal(t('EEE F434', 'AA'), null, 'their own CDC under another code'); assert.equal(t('GS F232', 'A7'), 'HUEL');
-  assert.equal(E.prereqStatus(d.courses.find(c => c.no === 'CS F415'), 'A7', d).state, 'unread'); assert.equal(E.prereqStatus(d.courses.find(c => c.no === 'CS F213'), 'A3', d).state, 'met');
+  const st = (n, b, q = d) => E.prereqStatus(q.courses.find(c => c.no === n), b, q).state;
+  assert.equal(st('CS F415', 'A7'), 'none'); assert.equal(st('CS F317', 'A7'), 'unread'); assert.equal(st('ECON F413', 'A4'), 'missing'); assert.equal(st('MATH F432', 'A4'), 'met');
+  assert.equal(st('CE F312', 'A2'), 'met', 'a branch’s own CDC is never held back'); assert.equal(st('EEE F216', 'A4', at('2-2')), 'missing', 'needs Electronic Devices'); assert.equal(st('EEE F216', 'AA', at('2-2')), 'met'); assert.equal(st('CHE F424', 'A4', at('3-2')), 'met', 'any branch’s Fluid Mechanics');
+  assert.equal(E.prereqStatus(d.courses.find(c => c.no === 'CS F213'), 'A3', d).state, 'met');
 });
 test('projects: own topic and what a student wants to explore', () => {
   const p = x => ({ priority: 'balanced', cgpa: 7.5, career: 'Finance', strengths: [], ...x }), top = (t, b = 'A4') => E.projectsFor(b, db, p({ explore: t }))[0];

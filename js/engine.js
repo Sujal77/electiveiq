@@ -126,11 +126,12 @@ export function prereqStatus(c, code, db, now = db.branches[code]?.preset || [])
   // A CDC the student removed counts as finished, except when Economics was only swapped with Management.
   const swapped = n => ['ECON F211', 'MGTS F211'].includes(n) && ['ECON F211', 'MGTS F211'].some(x => now.includes(x));
   const before = widen([...db.first, ...(b?.before || []), ...(b?.preset || []).filter(n => !now.includes(n) && !swapped(n))]), current = widen(now);
+  const own = !!b?.preset?.includes(c.no); // the branch's own plan decides when its CDCs are taken
   const title = n => db.names[n] || db.courses.find(x => x.no === n)?.title;
   const needs = c.prereq.map(g => {
     const opts = g.map(n => ({ no: n.replace('~', ''), co: n[0] === '~' })), done = opts.find(o => before.has(o.no)), co = opts.find(o => o.co && current.has(o.no));
     const names = [...new Map(opts.map(o => [title(o.no), o.no]).filter(x => x[0]).reverse())].reverse().map(([t, no]) => ({ t, no }));
-    return { names, ok: !!(done || co), doing: !done && !co && opts.some(o => current.has(o.no)), co: opts.every(o => o.co) };
+    return { names, ok: !!(done || co || own), own: own && !done && !co, doing: !done && !co && opts.some(o => current.has(o.no)), co: opts.every(o => o.co) };
   });
   return { state: needs.every(n => n.ok) ? 'met' : 'missing', needs };
 }

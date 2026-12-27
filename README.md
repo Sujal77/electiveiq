@@ -32,14 +32,14 @@ Live: https://sujal77.github.io/electiveiq/
 - How each course is marked: the First Semester 2026-27 handouts on the AUGSD student site, facts only, in `scripts/handouts.txt` (read 27 December 2026). Courses whose parts could not be read to exactly 100% are left out.
 - Dates and the project deadline: Academic Calendar 2026-27 and the project notice of 16 October 2026, in `scripts/build-data.mjs`.
 - StudyDeck, Nalanda and the library's past papers need a BITS sign-in, so the site only links to them.
-- Prerequisites: official list of 22 November 2025. An elective is left out when it needs a course beyond first year and the branch's 2-1 CDCs. A course studied in 2-2 does not count, unless the list allows it alongside. Courses with no entry in the list say so.
+- Prerequisites: official list of 22 November 2025, with the list of 18 January 2025 for the courses it was not read for, mostly those of odd semesters. The two agree wherever both have a course. An elective is left out when it needs a course beyond first year and the branch's 2-1 CDCs. A course studied in 2-2 does not count, unless the list allows it alongside. Courses with no entry in the list say so.
 - Two exams at the same time rule an elective out. Two on the same day do not: the site shows them, and they lower a pick only if it is a weak match for the career.
 - A student can type their own project topic, or say what interests them and get the closest listed areas. The matching is by words (`areaMatch`).
 - Projects (F266): own department counts as a DEL, any other as an OPEL. Areas are from the Students' Academic Cell guide (Nov 2023); professors are loaded for Mechanical only.
 - Even or odd: compared from the same two timetables. `scripts/not-now.txt` lists courses that ran in Second Semester 2025-26 but are not in the new one; the site says so when someone searches for them.
 - Mixes: `mixes()` in `js/engine.js` fills every count of DEL, HUEL, OPEL and project under 25 units, then scores fit, load, exam days, past grading and degree progress. The weights are ours.
 - Credits left are added up from the semester charts with 3 credits an elective, so they are an estimate.
-- Not loaded: hours of first-year courses, and prerequisites of courses that only run in odd semesters.
+- Not loaded: hours of first-year courses. About 25 newer odd-semester electives are in neither prerequisites list, and their pages say so.
 - Dual degrees (`withDuals()`) are put together from the M.Sc. and B.E. charts, as in the 40 official charts of Details of Programmes. The differences are listed in `DUAL` in `scripts/build-data.mjs`. Minors are in `scripts/minors.txt`, from the Academic Bulletin 2025-26. Parallel tutorials at the same hour are one row. For Microprocessors, CS uses the sections marked C and electronics branches those marked E.
 - Career links, workload and assessment are our judgement. Past grading is from The Curve (curve.thepilani.online), latest semester per course. Missing grade data is left out of a score, never guessed.
 
