@@ -260,3 +260,5 @@ footer #me:empty{display:none}footer #me{margin-right:22px}footer #me button,[da
 .mk{list-style:none;padding:0;margin:10px 0 12px;display:grid;gap:10px}.mk li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 52px;gap:12px;align-items:center;line-height:1.25}.mk small{display:block;font-size:13px}.mk .bar2{width:100%}.mk b{text-align:right;font-variant-numeric:tabular-nums lining-nums}
 @media(max-width:620px){.mk li{grid-template-columns:minmax(0,138px) minmax(0,1fr) 46px;gap:10px}}
 .shut{margin:0}.shut button{margin-left:6px}
+#toast.on{pointer-events:auto}#toast button{margin:-6px -8px -6px 12px;min-height:36px;padding:4px 14px;background:#d6ad61;border:0;color:#132620;font-weight:700}#toast{box-shadow:0 0 0 2px #132620,0 12px 32px rgb(0 0 0/.45)}
+.tk{display:flex;justify-content:space-between;align-items:center;gap:16px}.tk small{display:block}.tk button{flex:none}
