@@ -115,7 +115,7 @@ export function electiveType(c, code, db) {
 /** "A4", "b4a7" or a full ID such as 2025A7PS0001P. A dual code gives the dual degree where its chart is loaded, else the first degree. */
 export function branchOf(text, db) {
   const m = /^(?:20\d\d)?([AB][0-9A-Z])([AB][0-9A-Z])?(?=PS|TS|\d|$)/.exec(String(text || '').toUpperCase().replace(/[^0-9A-Z]/g, ''));
-  return m && db.branches[m[1]] ? (m[2] && db.branches[m[1] + m[2]] ? m[1] + m[2] : m[1]) : null;
+  return m && db.branches[m[1]] ? (m[2] ? [m[1] + m[2], m[2] + m[1]].find(k => db.branches[k]) || m[1] : m[1]) /* A4B1 means B1A4 */ : null;
 }
 /** Prerequisites judged for one student. state: 'unlisted' | 'none' | 'met' | 'missing'.
  *  before = finished before this semester; now = taken this semester, which only satisfies a "~" (co-requisite). */

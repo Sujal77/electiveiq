@@ -219,3 +219,4 @@ test('4-2 is there for single degrees that do Practice School in 4-1', () => {
   assert.ok(E.semsOf(db.branches.A4).includes('4-2')); const b = E.atSem(db, '4-2').branches.A4, one = E.creditPlan(b, db, '4-1', E.expected(b, '4-1')), two = E.creditPlan(b, db, '4-2', E.expected(b, '4-2'));
   assert.deepEqual(b.preset, []); assert.equal(one.total, two.total); assert.equal(one.left - two.left, 20); assert.equal(two.sems, 1); assert.equal(two.courses, one.courses); assert.equal(two.ps, 0); assert.equal(E.laterLoad(two, []), null);
 });
+test('two codes in the other order still mean the dual degree', () => { const d = E.withDuals(db); assert.equal(E.branchOf('A4B1', d), 'B1A4'); assert.equal(E.branchOf('2023B1A40001P', d), 'B1A4'); assert.equal(E.branchOf('A4', d), 'A4'); });

@@ -11,7 +11,7 @@ const FRESH = { code: '', cgpa: '', career: '', careers: [], goal: 'balanced', s
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 let S = { ...FRESH, ...read() }, all, odd, db, M, openNo;
 if (CAREERS.some(c => c.name === S.career)) { S.careers = [...new Set([...S.careers, S.career])]; S.career = ''; } // saved before several could be picked
-const UI = { cell: null, why: [], adding: false, aq: '', amsg: '', more: false, moref: false, edit: false, q: '', n: 5, sug: {}, clash: 0 };
+const UI = { cell: null, why: [], adding: false, aq: '', amsg: '', deg: null, pair: ['', ''], more: false, moref: false, edit: false, q: '', n: 5, sug: {}, clash: 0 };
 /** Every career path as one text: the ones picked, then the one typed. */
 const paths = () => [...S.careers, S.career.trim()].filter(Boolean).join(', ');
 /** What the comment at the end asks for. Wishes in it count like the ones in the blanks. */
@@ -181,9 +181,22 @@ ${M.added.length ? `<p>You added:</p><ul class="cdcs">${M.added.map(c => x(c, 'u
 ${UI.adding ? `<label class="add">Repeat or add a course<input id="f-add" data-add value="${h(UI.aq)}" type="search" placeholder="Course ID or name" autocomplete="off"></label><div id="addlist" class="stackv">${addList()}</div>` : `<div><button type="button" class="tag" data-a="adding">+ Repeat or add a course</button></div>`}${UI.amsg ? `<small class="warn" role="status">${h(UI.amsg)}</small>` : ''}</div>`;
 }
 /** Some of a batch finish EVS in 2-1 and the rest take it in 2-2. The chart's answer is picked until the student says otherwise. */
-/** A dual-degree student who types one code gets the wrong CDCs and electives, so say how to enter both. */
-const dualHint = () => (M.b && !M.dual ? `<small class="dualhint">Doing a dual degree? Enter both codes together, such as ${h(M.code[0] === 'B' ? M.code + 'A4' : 'B1' + M.code)}. Your CDCs and electives are different.</small>` : '');
-const cdcBox = () => dualHint() + evsBlock() + cdcList();
+/** Whether the student said dual degree, or typed a code that is one. */
+const isDual = () => (UI.deg ? UI.deg === 'dual' : M.dual);
+const degChips = () => `${chip('deg', 'single', 'Single degree', !isDual())}${chip('deg', 'dual', 'Dual degree', isDual())}`;
+/** One box for a single degree, two lists for a dual one, so that nobody has to know how the two codes are written together. */
+function branchBlock() {
+  const deg = `<div class="stackv" role="group" aria-labelledby="dg"><span class="lab" id="dg">Single or dual degree?</span><div class="chips" id="deg">${degChips()}</div></div>`;
+  if (!isDual()) return deg + `<div class="stackv"><label>Your branch<input id="f-code" data-f="code" value="${h(S.code)}" placeholder="A4, A7 or your BITS ID" autocomplete="off" autocapitalize="characters" spellcheck="false"></label></div>`;
+  const pair = M.dual ? M.b.dual : UI.pair, duals = Object.values(all.branches).filter(b => b.dual), pick = (i, t) => `<label class="blank"><span>${t}</span><select data-pair="${i}" id="pair${i}"><option value="">Choose</option>${[...new Set(duals.map(b => b.dual[i]))].map(k => `<option value="${k}" ${pair[i] === k ? 'selected' : ''}>${h(all.branches[k].name.replace(/^(M\.Sc\.|B\.E\.) /, ''))} (${k})</option>`).join('')}</select></label>`;
+  return deg + `<div class="stackv"><span class="lab">Your two degrees</span><div class="blanks pairs">${pick(0, 'M.Sc.')}${pick(1, 'B.E.')}</div></div>`;
+}
+/** A new branch starts the semester's courses afresh. */
+function newBranch(code) {
+  S.code = code; const b = all.branches[E.branchOf(code, all)]; if (b && !b.sem[S.sem]) { S.sem = '3-2'; S.did = null; }
+  S.base = null; S.added = []; UI.edit = false; UI.adding = false; UI.amsg = '';
+}
+const cdcBox = () => evsBlock() + cdcList();
 function evsBlock() {
   if (!M.b || !['2-1', '2-2'].includes(S.sem)) return '';
   const now = M.base.some(c => c.no === E.EVS), q = S.sem === '2-2' ? 'Have you finished EVS in 2-1?' : 'Are you doing EVS in 2-1?', yes = S.sem === '2-2' ? !now : now;
@@ -447,7 +460,7 @@ const V = {
 /* ---------- the questions, one small step at a time ---------- */
 const STEPS = ['You', 'Progress', 'Priorities', 'Future', 'Project'], last = () => (S.sem === '2-1' ? 4 : 5);
 const BODY = {
-  1: () => `<div id="sem">${semBlock()}</div><div class="stackv"><label>Your branch<input id="f-code" data-f="code" value="${h(S.code)}" placeholder="A4, B4A7 or your BITS ID" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div id="cdc" class="stackv">${cdcBox()}</div></div>`,
+  1: () => `<div id="sem">${semBlock()}</div>${branchBlock()}<div id="cdc" class="stackv">${cdcBox()}</div>`,
   2: () => `<label>Your CGPA<input id="f-cgpa" data-f="cgpa" value="${h(S.cgpa)}" inputmode="decimal" placeholder="Out of 10" autocomplete="off"></label><div id="credits">${creditBox()}</div>`,
   3: () => `<div class="stackv" role="group" aria-labelledby="gl"><span class="lab" id="gl">What matters most?</span><div class="chips" id="goals">${goalChips()}</div></div><div class="stackv"><span class="lab">Fill these in if you want to</span><div class="blanks">${blank('want', 'I want to learn', 'coding, finance')}${blank('avoid', 'I want to avoid', 'essays, exams')}${blank('strong', 'I am good at', 'maths, writing')}</div><div id="want" aria-live="polite">${wantNote()}</div></div><div id="fit">${marks() ? fitBlock() : ''}</div>`,
   4: () => `${marks() ? '' : `<div id="fit">${fitBlock()}</div>`}<div id="study" class="ask">${studyBlock()}</div>`,
@@ -462,7 +475,7 @@ function noteNote() {
 }
 /** What is missing in one step, in plain words, or ''. */
 const missing = n => ({
-  1: () => (!M.b ? 'Enter your branch code, such as A4 or A7.' : ''),
+  1: () => (isDual() && !M.dual ? 'Choose both of your degrees.' : !M.b ? 'Enter your branch code, such as A4 or A7.' : ''),
   2: () => (+S.cgpa > 0 && +S.cgpa <= 10 ? '' : 'Enter your CGPA, up to 10.'),
   3: () => (marks() && !S.good.length ? 'Pick at least one thing you score well in.' : ''),
   4: () => (!marks() && !E.careerTopics(paths()).main.length ? 'Pick at least one career path, or name a field such as finance or robotics.' : !marks() && S.career.trim() && !E.careerTopics(S.career).main.length ? `We couldn’t match “${h(S.career.trim())}”. Try a field such as finance or robotics, or clear it.` : S.plan && (S.plan !== 'maybe' || S.field.trim()) && !E.studyTopics(S.plan, S.field).main.length ? 'Pick the field you want to study further, or type a subject such as robotics.' : ''),
@@ -600,6 +613,7 @@ const A = {
   put: v => { const { k, i } = UI.cell; UI.cell = null; if (k === 'r') return A.review(v); setCell(k, i, v); board(); $(`#c-${k}${column(k).indexOf(byNo(v))} .ct`)?.focus({ preventScroll: true }); }, swapMore: () => { UI.cell.n += 20; drawSwaps(); },
   review: v => { S.rev = [v, ...S.rev.filter(x => x !== v)].slice(0, 5); save(); if (route() !== 'review') return go('review'); drawCell('r', 0); put('#revs', reviews()); document.activeElement?.blur(); $('.rev')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); loadAbout(); },
   unreview: v => { S.rev = S.rev.filter(x => x !== v); save(); put('#revs', reviews()); },
+  deg: v => { if ((v === 'dual') === !!isDual()) return; const c = M.code; UI.deg = v; UI.pair = [c?.[0] === 'B' ? c : '', c?.[0] === 'A' && c !== 'A5' ? c : '']; redo(() => newBranch('')); },
   applied: v => redo(() => { S.applied = v === 'yes'; if (S.applied) S.proj = 'yes'; }),
   clearCell: (v, el) => { const { k, t } = el.dataset; setCell(k, +t, null); board(); }, clearAll: () => { S.cmp = { a: [], b: [] }; UI.why = []; save(); board(); },
   signOut: () => { signOut(); if (sheet.open) sheet.close(); location.hash === '' || location.hash === '#home' ? render() : go('home'); },
@@ -635,14 +649,15 @@ document.addEventListener('keydown', e => {
 document.addEventListener('input', e => {
   if (!db) return;
   const el = e.target, d = el.dataset; if (d.f) put('#msg', '');
-  if (d.f) { S[d.f] = el.value; const words = ['want', 'avoid', 'strong'].includes(d.f); if (d.f === 'explore') S.pin = ''; if (words && d.f !== 'strong') S.goal = E.readBlanks(d.f === 'want' ? S.want : '', d.f === 'avoid' ? S.avoid : '').goal || S.goal; if (d.f === 'code') { const b = all.branches[E.branchOf(S.code, all)]; if (b && !b.sem[S.sem]) { S.sem = '3-2'; S.did = null; } S.base = null; S.added = []; UI.edit = false; UI.adding = false; UI.amsg = ''; } model(); save(); 
-    if (d.f === 'code') { put('#sem', semBlock()); put('#project', projectBlock()); put('#cdc', cdcBox()); put('#credits', creditBox()); }
+  if (d.f) { S[d.f] = el.value; const words = ['want', 'avoid', 'strong'].includes(d.f); if (d.f === 'explore') S.pin = ''; if (words && d.f !== 'strong') S.goal = E.readBlanks(d.f === 'want' ? S.want : '', d.f === 'avoid' ? S.avoid : '').goal || S.goal; if (d.f === 'code') { newBranch(el.value); UI.deg = null; } model(); save(); 
+    if (d.f === 'code') { put('#deg', degChips()); put('#sem', semBlock()); put('#project', projectBlock()); put('#cdc', cdcBox()); put('#credits', creditBox()); }
     if (d.f === 'note') put('#note', noteNote());
     if (d.f === 'topic') put('#f-topicDept', deptPick());
     if (['topic', 'topicDept', 'topicProf', 'explore'].includes(d.f)) put('#topic', topicNote());
     if (words) { put('#goals', goalChips()); put('#want', wantNote()); put('#fit', marks() ? fitBlock() : ''); }
     if (d.f === 'field') for (const b of document.querySelectorAll(`[data-a=${d.f}]`)) b.setAttribute('aria-pressed', b.dataset.v === el.value.trim());
   }
+  else if ('pair' in d) { UI.pair = [0, 1].map(i => $('#pair' + i).value); UI.deg = 'dual'; redo(() => newBranch(UI.pair.every(Boolean) ? UI.pair.join('') : '')); }
   else if ('add' in d) { UI.aq = el.value; put('#addlist', addList()); }
   else if ('cell' in d) { UI.cell = { k: d.k, i: +d.t, q: el.value, at: 0, n: 8 }; drawSwaps(); $(`#sw-${d.k}${d.t}`).scrollTop = 0; }
   else if ('q' in d) { UI.q = el.value; UI.n = 5; $('#list').innerHTML = found(); }
