@@ -224,7 +224,7 @@ export function scoreCourse(c, p, reports) {
 }
 
 /* ---------- projects with a professor ---------- */
-const HOME = { MF: 'ME', INSTR: 'EEE', ECE: 'EEE' };
+const HOME = { MF: 'ME', INSTR: 'EEE', ECE: 'EEE', MAC: 'MATH', ENVS: 'CHE', SNS: 'PHY' };
 const STOP = new Set(['and', 'the', 'for', 'with', 'using', 'based', 'study', 'project', 'design', 'analysis', 'system', 'systems', 'engineering', 'development', 'about', 'something', 'related']);
 const stems = t => String(t || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.slice(0, 5));
 /** How close a project area is to what a student typed, 0 to 1: words shared with its title, then shared topics. */
@@ -282,7 +282,7 @@ export function atSem(db, sem) {
 export function withDuals(db) {
   const D = db.dual, once = ['MATH F211', 'BITS F225', 'ECON F211', 'MGTS F211'], out = { ...db.branches };
   for (const [m, a] of Object.entries(db.branches).filter(([k]) => k[0] === 'B')) for (const [e, b] of Object.entries(db.branches).filter(([k, x]) => k[0] === 'A' && /^B\.E\./.test(x.name))) {
-    const code = m + e, seen = new Set(Object.values(a.sem).flat().flatMap(n => [n, ...(db.equal.find(g => g.includes(n)) || [])]));
+    const code = m + e, seen = new Set(Object.values(a.sem).flat().flatMap(n => [n, ...(db.equal.find(g => g.includes(n)) || [])])); for (const n of D.keep?.[m] || []) seen.delete(n); // on the official chart even though the M.Sc. has the same subject
     const own = s => b.sem[s].filter(n => !once.includes(n) && !seen.has(n) && !D.skip[code]?.includes(n)), late = D.late[code] || [];
     const sem = { '2-1': a.sem['2-1'], '2-2': a.sem['2-2'], '3-1': [...a.sem['3-1'], ...own('2-1')], '3-2': [...a.sem['3-2'].filter(n => !late.includes(n)), ...own('2-2')], '4-1': own('3-1'), '4-2': [...late, ...own('3-2')] };
     out[code] = { name: `${a.name} with ${b.name}`, dual: [m, e], ...(D.held[code] && { held: D.held[code] }), home: [a.depts[0], b.depts[0]], depts: [...a.depts, ...b.depts], sem, preset: sem['2-2'].filter(n => a.preset.includes(n)), before: sem['2-1'], need: { h: a.need.h, d: a.need.d + b.need.d, o: 0 } };

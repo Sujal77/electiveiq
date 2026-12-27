@@ -108,7 +108,7 @@ const world = (code, sem, x = {}) => {
 };
 test('every branch in every semester: CDCs fit, and there is a mix within 25 units', () => {
   for (const code in db.branches) for (const sem of E.semsOf(db.branches[code])) {
-    const w = world(code, sem); assert.ok(w.base.every(Boolean)); assert.ok(E.solve(w.base).ok, code + sem); const printed = E.examClashes(w.base).map(e => e.a + ' ' + e.b); assert.ok(printed.every(x => code + sem === 'A43-2' && x === 'ME F318 ME F341'), code + sem + printed); /* printed that way in the tentative timetable of 23 December 2026 */
+    const w = world(code, sem); assert.ok(w.base.every(Boolean)); assert.ok(E.solve(w.base).ok, code + sem); const printed = E.examClashes(w.base).map(e => e.a + ' ' + e.b); assert.ok(printed.every(x => (code + sem === 'A43-2' && x === 'ME F318 ME F341') || (code + sem === 'AJ2-1' && x === 'BITS F240 BITS F225')), code + sem + printed); /* printed that way in the tentative timetable of 23 December 2026 */
     const l = E.mixes({ ...w, project: 'maybe' }); assert.ok(l.length, code + ' ' + sem);
     for (const m of l) { assert.ok(m.units <= w.cap, code + sem + m.key); assert.ok(E.solve([...w.base, ...m.courses]).ok); assert.equal(E.examClashes([...w.base, ...m.courses]).length, printed.length); assert.ok(m.courses.filter(c => c.project).length <= 1); assert.equal(m.project, m.courses.some(c => c.project)); }
     if (sem === '2-1') assert.ok(l.every(m => !m.project), 'no projects in 2-1');
@@ -118,14 +118,14 @@ test('every branch in every semester: CDCs fit, and there is a mix within 25 uni
   }
 });
 const dualDb = E.withDuals(db), dualOdd = { ...oddDb, branches: dualDb.branches }, dat = sem => E.atSem(E.isOdd(sem) ? dualOdd : dualDb, sem), DUALS = Object.keys(dualDb.branches).filter(k => dualDb.branches[k].dual);
-test('dual degrees: 40 charts, CDCs that fit in both timetables, and the credits of the official charts', () => {
-  assert.equal(DUALS.length, 40); assert.equal(E.branchOf('2025B4A7PS0001P', dualDb), 'B4A7'); assert.equal(E.branchOf('b3a3', dualDb), 'B3A3'); assert.equal(E.branchOf('2025B4PS0001P', dualDb), 'B4');
+test('dual degrees: 60 charts, CDCs that fit in both timetables, and the credits of the official charts', () => {
+  assert.equal(DUALS.length, 60); assert.equal(E.branchOf('2025B4A7PS0001P', dualDb), 'B4A7'); assert.equal(E.branchOf('b3a3', dualDb), 'B3A3'); assert.equal(E.branchOf('2025B4PS0001P', dualDb), 'B4');
   // Read off pages 59, 62 and 36 of Details of Programmes.
   const S = (k, s) => [...dualDb.branches[k].sem[s]].sort().join();
   assert.equal(S('B4A4', '3-1'), 'MATH F311,MATH F312,MATH F313,ME F211,ME F212,ME F216,ME F217'); assert.equal(S('B4A4', '4-2'), 'ME F318,ME F319,ME F320,ME F341'); assert.equal(S('B4A7', '3-1'), 'CS F213,CS F214,CS F215,MATH F311,MATH F312,MATH F313'); assert.equal(S('B2A1', '3-1'), 'CHE F211,CHE F212,CHE F213,CHEM F311,CHEM F312,CHEM F313'); assert.ok(S('B5A3', '4-2').includes('PHY F344'));
   for (const k of DUALS) {
     const b = dualDb.branches[k], all = Object.values(b.sem).flat(); assert.equal(new Set(all).size, all.length, k + ' lists a course twice');
-    const a = E.creditPlan(b, dualDb, '2-1', {}); assert.ok(a.total >= 194 && a.total <= 206, k + a.total); assert.equal(a.done + a.left, a.total); assert.equal(a.sems, 7);
+    const a = E.creditPlan(b, dualDb, '2-1', {}); assert.ok(a.total >= (k === 'B4AD' ? 189 : 194) && a.total <= 206, k + a.total); assert.equal(a.done + a.left, a.total); assert.equal(a.sems, 7);
     for (const sem of E.SEMS) {
       const d = dat(sem), x = d.branches[k], base = x.preset.map(n => d.courses.find(c => c.no === n)); assert.ok(E.solve(base).ok, k + sem); assert.ok([...x.preset, ...x.untimed].reduce((n, y) => n + d.units[y], 0) <= 25, k + sem);
       assert.ok(E.examClashes(base).every(e => k.endsWith('A4') && sem === '4-2' && e.a === 'ME F318'), k + sem);
@@ -220,3 +220,9 @@ test('4-2 is there for single degrees that do Practice School in 4-1', () => {
   assert.deepEqual(b.preset, []); assert.equal(one.total, two.total); assert.equal(one.left - two.left, 20); assert.equal(two.sems, 1); assert.equal(two.courses, one.courses); assert.equal(two.ps, 0); assert.equal(E.laterLoad(two, []), null);
 });
 test('two codes in the other order still mean the dual degree', () => { const d = E.withDuals(db); assert.equal(E.branchOf('A4B1', d), 'B1A4'); assert.equal(E.branchOf('2023B1A40001P', d), 'B1A4'); assert.equal(E.branchOf('A4', d), 'A4'); });
+test('the degrees that started recently', () => {
+  for (const [k, n, h] of [['AD', 6, 0], ['AJ', 5, 0], ['B7', 5, 0]]) { const b = E.atSem(db, '2-2').branches[k]; assert.equal(b.preset.length, n, k); assert.equal(b.untimed.length, h, k); }
+  assert.equal(E.atSem(db, '3-2').branches.B7.untimed.length, 3); const d = E.withDuals(db);
+  assert.ok(!d.branches.B5AD.sem['3-2'].includes('MAC F241')); assert.ok(d.branches.B7A3.sem['3-1'].includes('EEE F214')); assert.ok(!d.branches.B4AD.sem['3-1'].includes('MAC F214'), 'same subject once');
+  assert.equal(E.branchOf('2024ADPS0001P', d), 'AD'); assert.equal(E.branchOf('2025B7AD0001P', d), 'B7AD'); assert.equal(E.electiveType(db.courses.find(c => c.no === 'MAC F411'), 'AD', E.atSem(db, '3-2')), 'DEL');
+});

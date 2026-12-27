@@ -268,4 +268,3 @@ footer #me:empty{display:none}footer #me{margin-right:22px}footer #me button,[da
 #project>.stackv+.stackv{margin-top:28px}
 .general{margin-top:26px;padding-top:34px;border-top:2px solid var(--ink)}
 footer{gap:0 24px}footer a{padding:0}
-.blank:has([data-pair]) span{width:52px}

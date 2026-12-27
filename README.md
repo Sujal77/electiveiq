@@ -28,6 +28,7 @@ Live: https://sujal77.github.io/electiveiq/
 
 ## Data
 - Slots, faculty and exams: official Pilani timetables: the tentative one for Second Semester 2026-27 (23 December 2026) and First Semester 2026-27 (26 November 2026). CDC lists: Details of Programmes.
+- Mathematics and Computing (AD), Environmental and Sustainability (AJ) and Semiconductor and Nanoscience (B7), with their dual degrees: charts in the Academic Bulletin 2025-26, Part IV. Not covered: M.Sc. General Studies, and Pharmaceutical Engineering, which has no chart in that Bulletin.
 - How each course is marked: the First Semester 2026-27 handouts on the AUGSD student site, facts only, in `scripts/handouts.txt` (read 27 December 2026). Courses whose parts could not be read to exactly 100% are left out.
 - Dates and the project deadline: Academic Calendar 2026-27 and the project notice of 16 October 2026, in `scripts/build-data.mjs`.
 - StudyDeck, Nalanda and the library's past papers need a BITS sign-in, so the site only links to them.

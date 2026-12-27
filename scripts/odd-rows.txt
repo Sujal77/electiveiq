@@ -433,3 +433,41 @@ FIN F212|Fundamentals of Finance and Accounting|- - 3|L1|Krishna M|1201|M W 4 T 
 FIN F212|Fundamentals of Finance and Accounting|- - 3|L2|Krishna M|6160|M W F 7||
 FIN F313|Security Analysis and Portfolio Management|3 - 3|L1|Arya Kumar|6109|M W F 7|05/10 FN1|11/12 FN
 FIN F315|Financial Management|3 - 3|L1|Rajan Pandey|6163|T Th F 3|10/10 AN1|16/12 FN
+# As in even-rows.txt: the three newer degrees, with credits from the Academic Bulletin 2025-26.
+MAC F211|Linear Algebra and Its Applications|3 - 3|L1|Jitender Kumar|6155|T Th F 2|08/10 AN1|12/12 FN
+MAC F211|Linear Algebra and Its Applications|3 - 3|T1|Jitender Kumar|6155|M 9||
+MAC F212|Object Oriented Programming|3 1 4|L1|Pratik Narang|6109|T Th F 3|10/10 AN1|16/12 FN
+MAC F212|Object Oriented Programming|3 1 4|L2|Pranjal Vyas|6164|T Th F 3||
+MAC F212|Object Oriented Programming|3 1 4|P1|P1, P2 and P3, same hours||M 1 2||
+MAC F212|Object Oriented Programming|3 1 4|P4|Pratik Narang|6117|T 7 8||
+MAC F213|Discrete Mathematics|3 - 3|L1|Divyum Sharma|1223|M W 3 Th 9|05/10 AN2|03/12 AN
+MAC F213|Discrete Mathematics|3 - 3|L2|Trilok Mathur|6109|M W 4 T 10||
+MAC F213|Discrete Mathematics|3 - 3|T1|Divyum Sharma|6163|F 1||
+MAC F213|Discrete Mathematics|3 - 3|T2|Trilok Mathur|6163|T 7||
+MAC F214|Elementary Real Analysis|3 - 3|L1|Sangita Yadav|6156|M W 5 Th 10|07/10 FN1|08/12 FN
+MAC F214|Elementary Real Analysis|3 - 3|L2|Gaurav Dwivedi|6163|M W 5 Th 10||
+MAC F214|Elementary Real Analysis|3 - 3|T1|T1 and T2, same hour||F 9||
+MAC F311|Algebra I|3 - 3|L1|Rahul Kumar|6158|M W 2 T 9|10/10 AN2|16/12 AN
+MAC F311|Algebra I|3 - 3|L2|Rijubrata Kundu|6159|T Th F 3||
+MAC F311|Algebra I|3 - 3|T1|Rahul Kumar|6105|F 1||
+MAC F311|Algebra I|3 - 3|T2|Rahul Kumar|6158|W 9||
+MAC F312|Foundations of Data Science|3 - 3|L1|Niladri Chatterjee|6103|T Th F 4|10/10 FN1|15/12 FN
+MAC F312|Foundations of Data Science|3 - 3|P1|Niladri Chatterjee|6117|T 1 2||
+MAC F313|Statistical Data Analysis|3 1 4|L1|Anirudh Singh Rana|6154|M W 3 Th 9|07/10 AN1|10/12 FN
+MAC F313|Statistical Data Analysis|3 1 4|T1|Anirudh Singh Rana|6156|T 8||
+MAC F314|Mathematical Modelling|3 1 4|L1|Dhiraj Kumar Das|6103|M W F 10|06/10 FN2|05/12 AN
+MAC F314|Mathematical Modelling|3 1 4|T1|Dhiraj Kumar Das|6160|W 1||
+ENVS F211|Hydraulics and Fluid Mechanics|3 - 3|L1|Shibani Khanra Jha|1219|T Th F 2|08/10 AN1|12/12 FN
+ENVS F211|Hydraulics and Fluid Mechanics|3 - 3|T1|Shibani Khanra Jha|1226|F 9||
+ENVS F212|Environmental Chemistry and Environmental Biotechnology|3 - 3|L1|Bibhas Ranjan Sarkar|6159|M W 5 Th 10|07/10 FN1|08/12 FN
+ENVS F212|Environmental Chemistry and Environmental Biotechnology|3 - 3|T1|Bibhas Ranjan Sarkar|6153|F 1||
+BITS F240|Introduction to Environmental and Sustainable Systems Engineering|3 - 3|L1|Smita Raghuvanshi|1220|T Th F 3|04/10 FN1|09/12 FN
+SNS F211|Fundamentals of Nanoscience and Nanotechnology|3 - 3|L1|Sarbani Ghosh|1223|M W 5 Th 10|07/10 FN1|08/12 FN
+SNS F211|Fundamentals of Nanoscience and Nanotechnology|3 - 3|T1|Amrita Bhattacharjee|1204|F 9||
+SNS F214|Fundamentals of Solid State Physics|3 - 3|L1|Jayendra Nath Bandyopadhyay|6160|T Th 2 W 9|10/10 AN1|16/12 FN
+SNS F214|Fundamentals of Solid State Physics|3 - 3|T1|Jayendra Nath Bandyopadhyay|6101|M 11||
+SNS F241|Chemistry at Nanoscale|3 - 3|L1|Mrinmoyee Basu|6158|T Th F 3|08/10 AN1|12/12 FN
+SNS F241|Chemistry at Nanoscale|3 - 3|T1|Mrinmoyee Basu|6158|M 9||
+SNS F242|Electronic Devices|3 - 3|L1|Navneet Gupta|5101|M W 4 T 10|05/10 AN1|03/12 FN
+SNS F242|Electronic Devices|3 - 3|L2|Arnab Hazra|5106|M W 4 T 10||
+SNS F242|Electronic Devices|3 - 3|T1|T1 to T5, same hour||F 1||

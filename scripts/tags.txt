@@ -173,3 +173,4 @@ PHA F416|chemistry health|reading analysis|exams
 PHA F422|chemistry health manufacturing|reading handson|exams labs
 PHY F379|physics materials electronics|reading quant|exams labs
 PHY F412|physics math research|quant|exams
+MAC F411|finance math data|quant coding|exams labs

@@ -410,3 +410,34 @@ PHY F412|This is where particle physics begins. It is one of the hardest physics
 BITS F111|Engines, fridges and power plants all come down to this course. Take the time to get the second law right, because later courses lean on it.
 MATH F113|Data science, finance and quality control are all built on it. Practise many small problems, since the ideas are simple but easy to mix up.
 ME F112|You learn what a drawing turns into on a real machine. Careful, steady work matters more here than theory.
+MAC F211|Search engines, image compression and machine learning all rest on these ideas. It goes further than the linear algebra of first year.
+MAC F212|You move from writing one long program to designing one in parts that can be changed safely.
+MAC F213|Most of computer science is written in this language. Expect to write proofs, not only answers.
+MAC F214|You go back to calculus and prove what you used to assume. It is a big step in learning to think like a mathematician.
+MAC F241|Every engineering and finance program uses these methods inside. You learn when they can be trusted and when they fail.
+MAC F242|This is the course most coding interviews are built on. The main skill is choosing the right structure for the problem.
+MAC F243|Training a machine learning model is an optimization problem, so this is directly useful there.
+MAC F244|It is the theory behind quantitative finance. You need to be comfortable with probability first.
+MAC F245|It goes with Numerical Analysis and Numerical Optimization, so what you prove in class you run here.
+MAC F311|It is abstract and built on proofs. Cryptography and coding theory use it later.
+MAC F312|It is about knowing what your data can and can’t tell you, before you use a machine learning tool on it.
+MAC F313|You work on data every week and learn to say how sure you are of a result.
+MAC F314|The examples come from biology, medicine and populations, and the lab part is a group project on a case study.
+MAC F341|You learn to recognise a familiar pattern in a new problem, and to prove that your answer is right and fast enough.
+MAC F342|These equations describe heat, waves and also option prices. You write the solvers yourself.
+MAC F411|It joins finance, differential equations and coding. It suits students who want a quantitative finance job.
+ENVS F211|Pipes, channels and treatment plants all start from here.
+ENVS F212|It covers both what goes wrong in nature and the biological tools used to repair it.
+ENVS F221|You follow water from the source to the tap and back. It is the core of the profession.
+ENVS F222|It gives you the equations for how far a spill or a leak will spread, and how fast.
+ENVS F223|You learn to choose a material that does the job and doesn’t corrode or harm the surroundings.
+ENVS F224|A result is only as good as the sample. You learn the official methods that reports have to follow.
+BITS F240|It introduces the branch before the detailed courses begin.
+SNS F211|It is the starting point of the degree. The later courses go deeper into each part.
+SNS F212|It is where physics stops matching common sense. You learn the rules and solve the standard problems.
+SNS F213|It is the base for the courses on characterisation and thin films that follow.
+SNS F214|Semiconductors make sense only after this course, so it comes early in the degree.
+SNS F241|It connects the chemistry you know to materials used in batteries, sensors and catalysts.
+SNS F242|Every chip is made of these parts. You see why they behave as they do, before using them in circuits.
+SNS F243|It has a lab, so you learn which instrument answers which question.
+SNS F244|It is fully practical, with no separate theory exam in the timetable.

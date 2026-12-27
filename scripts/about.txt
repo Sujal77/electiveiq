@@ -411,3 +411,34 @@ PHY F426 | ~The physics of how semiconductor devices work.
 BITS F111 | Heat, work and energy, and the laws they always follow. | Properties of pure substances; First law; Second law; Entropy; Power and refrigeration cycles
 MATH F113 | Chance, and how to draw conclusions from data. | Probability; Random variables; Common distributions; Estimation; Testing hypotheses; Regression
 ME F112 | Making things by hand and by machine in the workshop. | Machining; Casting; Welding; Fitting; Sheet metal; Basic measurement
+MAC F211 | The linear algebra behind data and computing, not only solving equations. | Vector spaces; Orthogonality and QR; Least squares; Eigenvalues; Singular value decomposition; Principal component analysis
+MAC F212 | Building programs out of objects that work together. | Classes and objects; Inheritance and interfaces; Object-oriented analysis; Design patterns; Case studies
+MAC F213 | The mathematics of separate things: logic, counting and networks. | Sets and relations; Logic and proof; Counting; Recurrence relations; Graph theory; Graph colouring
+MAC F214 | Calculus made rigorous. | Countability; Limits and continuity; Compactness; Riemann integration; Uniform convergence
+MAC F241 | Getting reliable numbers when an exact answer is out of reach. | Rounding errors; Linear systems; Eigenvalue problems; Root finding; Interpolation; Numerical integration; Differential equations
+MAC F242 | How to store data and solve problems on it efficiently. | Analysing algorithms; Recursion; Sorting; Hash tables; Trees; Graph algorithms
+MAC F243 | Finding the best value of a function, with or without limits on it. | Gradients and Hessians; Line search and Newton methods; Lagrange multipliers; KKT conditions; Linear programming; Duality
+MAC F244 | The mathematics of random prices, and how options are priced from it. | Derivative securities; Binomial model; Martingales; Brownian motion; Ito calculus; Black-Scholes-Merton
+MAC F245 | Coding the methods of numerical analysis and optimization in MATLAB. | Linear systems; Root finding; Interpolation; Numerical integration; Simplex; Gradient methods
+MAC F311 | The study of structures such as groups and rings. | Groups and subgroups; Homomorphisms; Permutation groups; Sylow theorems; Rings and ideals; Polynomial rings
+MAC F312 | The statistics behind learning from data. | Probability distributions; Bayesian inference; Mixtures of Gaussians; Dimensionality reduction; Data visualisation; Big data
+MAC F313 | Fitting and testing statistical models on real data, in R. | Simulation; Goodness of fit; Linear regression; Logistic regression; Monte Carlo methods; Bayesian learning
+MAC F314 | Turning a real situation into equations and studying how it behaves. | Dimensional analysis; Difference equations; Growth and decay; Predator and prey; Epidemic models; Diffusion
+MAC F341 | Standard strategies for designing fast algorithms, and proving limits. | Divide and conquer; Greedy methods; Dynamic programming; Network flow; NP-completeness; Approximation
+MAC F342 | Solving heat, wave and transport equations on a computer. | Classifying PDEs; Finite differences; Stability analysis; Transport equation; Heat equation; Wave equation
+MAC F411 | Computing what an option is worth when there is no formula for it. | Options and arbitrage; Ito lemma; Black-Scholes equation; American options; Hedging; Finite difference methods
+ENVS F211 | How water and other fluids behave, for environmental systems. | Hydraulics; Fluid mechanics
+ENVS F212 | The chemistry of pollution, and how living things can clean it up. | Air, water and soil chemistry; Pollution; Remediation; Microbes in waste treatment; Bioenergy
+ENVS F221 | Making water safe to drink, and wastewater safe to return. | Water demand; Water quality; Water treatment; Sewers; Sludge treatment; Reuse of wastewater
+ENVS F222 | How momentum, heat and pollutants move through air, water and soil. | Fluid properties; Momentum transfer; Heat transfer; Mass transfer; Pollutant transport; Groundwater
+ENVS F223 | What materials are made of, and which ones last. | Crystal structures; Ceramics and glass; Polymers; Mechanical and electrical properties; Corrosion; Surfaces and membranes
+ENVS F224 | Collecting water, air and soil samples and measuring what is in them. | Sampling plans; Standards; Sample handling; Water, air and soil tests; Spectroscopy; Microscopy
+BITS F240 | ~A first look at environmental and sustainable systems engineering.
+SNS F211 | Why very small things behave differently, and what that is good for. | Nanoscience in nature; Properties of nanomaterials; Making nanomaterials; Uses in engineering and medicine
+SNS F212 | A first full course in quantum mechanics. | Black body radiation; Bohr model; Wave function; Schrödinger equation; One-dimensional problems; Hilbert space
+SNS F213 | ~What materials are made of and how that decides their properties.
+SNS F214 | ~The physics of crystals and of electrons inside solids.
+SNS F241 | The chemistry of making and using nanomaterials. | Core-shell nanomaterials; Catalysis; Energy storage; Nanosensors; Uses in biology
+SNS F242 | How diodes and transistors work inside. | Energy bands; p-n junctions; Bipolar transistors; Field effect transistors; Solar cells and LEDs; Dielectrics
+SNS F243 | The instruments that tell you what a material is and how strong it is. | Electrical characterisation; Mechanical testing; Hardness and fatigue; Electron microscopy; X-ray diffraction; Rheology
+SNS F244 | A lab where you make nanomaterials and then test them. | Top-down methods; Bottom-up methods; Characterisation

@@ -639,3 +639,40 @@ PHY F344|Advanced Physics Laboratory|- 3 3|P1|V Manjuladevi|2247-B|M W 10 11||
 PHY F379|Thin Film Technology|3 - 3|L1|V Manjuladevi||M W 5 Th 10|14/03 FN2|06/05 FN
 PHY F412|Introduction to Quantum Field Theory|3 1 4|L1|Arpan Das||T Th F 3|07/03 FN1|13/05 FN
 PHY F415|General Theory of Relativity and Cosmology|3 1 4|L1|Tapomoy Guha Sarkar||M W 4 F 10|15/03 FN1|03/05 FN
+# Mathematics and Computing, Environmental and Sustainability Engineering, Semiconductor and Nanoscience. Credits as in the Academic Bulletin 2025-26, since the timetable prints only the total. Parallel labs at the same hours are one row.
+MAC F241|Numerical Analysis|3 - 3|L1|B K Sharma||M W 5 Th 10|14/03 FN2|06/05 FN
+MAC F241|Numerical Analysis|3 - 3|T1|B K Sharma||F 1||
+MAC F242|Data Structures and Algorithms|3 1 4|L1|Vishal Gupta||T Th F 3|07/03 FN1|13/05 FN
+MAC F242|Data Structures and Algorithms|3 1 4|L2|Dhruv Kumar||T Th F 3||
+MAC F242|Data Structures and Algorithms|3 1 4|P1|P1 and P2, same hours||T 7 8 9||
+MAC F242|Data Structures and Algorithms|3 1 4|P3|P3 and P4, same hours||S 1 2 3||
+MAC F242|Data Structures and Algorithms|3 1 4|P5|Abhinand P|6119|T 6 7 8||
+MAC F242|Data Structures and Algorithms|3 1 4|P6|P6, P7 and P8, same hours||Th 6 7 8||
+MAC F242|Data Structures and Algorithms|3 1 4|P9|Anukriti Pandey|6019|F 6 7 8||
+MAC F243|Numerical Optimization|3 - 3|L1|Rajesh Kumar||T Th F 2|12/03 FN2|10/05 FN
+MAC F243|Numerical Optimization|3 - 3|T1|Rajesh Kumar||T 9||
+MAC F244|Stochastic Calculus and Application to Finance|3 - 3|L1|Ankan Pal||M W 4 F 10|15/03 FN1|03/05 FN
+MAC F244|Stochastic Calculus and Application to Finance|3 - 3|T1|Ankan Pal||T 1||
+MAC F245|Scientific Computing Laboratory|- 1 1|P1|Rajesh Kumar|6018|T 7 8||
+MAC F341|Design and Analysis of Algorithms|3 - 3|L1|Niladri Chatterjee||M W 3 Th 9|08/03 FN1|08/05 FN
+MAC F341|Design and Analysis of Algorithms|3 - 3|T1|Niladri Chatterjee||Th 1||
+MAC F342|Computational Partial Differential Equations|3 1 4|L1|Devendra Kumar||T Th F 4|09/03 AN1|14/05 FN
+MAC F342|Computational Partial Differential Equations|3 1 4|T1|Devendra Kumar||M 1||
+MAC F411|Computation of Option Pricing Models|3 1 4|L1|Ankan Pal||T Th F 3|07/03 FN1|13/05 FN
+MAC F411|Computation of Option Pricing Models|3 1 4|P1|Ankan Pal|6117|S 1 2||
+ENVS F221|Water and Wastewater Treatment Systems|3 - 3|L1|To be announced||T Th F 2|12/03 FN2|10/05 FN
+ENVS F221|Water and Wastewater Treatment Systems|3 - 3|T1|To be announced||M 9||
+ENVS F222|Transport Phenomena for Environmental Systems|3 - 3|L1|Bhanu Vardhan Reddy K||M W 4 F 10|15/03 FN1|03/05 FN
+ENVS F222|Transport Phenomena for Environmental Systems|3 - 3|T1|Ankit Pal||F 1||
+ENVS F223|Material Science and Engineering for Sustainability|3 - 3|L1|Banasri Roy||M W 5 Th 10|14/03 FN2|06/05 FN
+ENVS F223|Material Science and Engineering for Sustainability|3 - 3|T1|Sudikshya Sarmah||T 1||
+ENVS F224|Sampling and Analytical Techniques for Pollutants|3 - 3|L1|Smita Raghuvanshi||T Th F 3|07/03 FN1|13/05 FN
+ENVS F224|Sampling and Analytical Techniques for Pollutants|3 - 3|T1|Smita Raghuvanshi||W 9||
+SNS F212|Quantum Mechanics|3 - 3|L1|Debi Datt Pant||T Th F 3|07/03 FN1|13/05 FN
+SNS F212|Quantum Mechanics|3 - 3|T1|Debi Datt Pant||W 9||
+SNS F213|Material Science and Engineering|3 - 3|L1|Etika Krishna Chaitanya||M W 5 Th 10|14/03 FN2|06/05 FN
+SNS F213|Material Science and Engineering|3 - 3|T1|Mohit Garg||F 1||
+SNS F243|Materials and Nanoscale Characterization|3 1 4|L1|Etika Krishna Chaitanya||T Th F 2|12/03 FN2|10/05 FN
+SNS F243|Materials and Nanoscale Characterization|3 1 4|T1|Nisha Nath||M 9||
+SNS F243|Materials and Nanoscale Characterization|3 1 4|P1|Priya Christina S||Th 7 8||
+SNS F244|Nanomaterials Synthesis and Characterization Laboratory|- 3 3|P1|Surojit Pande, Mrinmoyee Basu, Pradeep K R||F 9 10||
