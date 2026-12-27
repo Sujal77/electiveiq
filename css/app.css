@@ -267,3 +267,4 @@ footer #me:empty{display:none}footer #me{margin-right:22px}footer #me button,[da
 @media(max-width:560px){#sem .chips{flex-wrap:nowrap;gap:0;justify-content:space-between}#sem .chips button{padding-inline:clamp(6px,2.4vw,12px)}}
 #project>.stackv+.stackv{margin-top:28px}
 .general{margin-top:26px;padding-top:34px;border-top:2px solid var(--ink)}
+footer{gap:0 24px}footer a{padding:0}
