@@ -76,3 +76,7 @@ Under Grades, the lowest marks for each grade come from `scripts/curve-marks.txt
 ## Look
 
 Every page is a green table with cream paper on it, like the marked-up timetable on the start page. One solid colour for each type: HUEL salmon, DEL blue, OPEL gold. Compulsory courses stay plain. The questions are a paper slip: answers in pen (Kalam), choices ringed by hand. Text is written the way students talk, without boxes inside boxes. Colours are from @semeedesign's "Premium color palette" post on Instagram. Fonts are Zilla Slab, Hind and Kalam, served from `fonts/` under the SIL Open Font License (`fonts/LICENSES.txt`).
+
+## Design
+
+The site follows the method of [medium-first-design](https://github.com/augustya09/medium-first-design) (MIT; no code copied): start from how a page is met, then what only a website can do, then the subject. Here the idea is the student's own week. After the questions, the start page shows their real CDCs and suggestions that fit beside them (`myWeek()` in `js/app.js`, drawn by `js/motion.js`), and each course page shows that week with the course in it. Keep everything else quiet, buttons at least 40px tall, and grades without a record without colour.

@@ -12,16 +12,18 @@ export const SCENES = [
   { goal: 'product', career: 'Product management', picks: [['HUEL', 'GS F334', 'Global Business', 3, [0, 2, 4], 8], ['OPEL', 'BITS F364', 'Human Computer Interaction', 3, [0, 2, 4], 7]] },
   { goal: 'civil services', career: 'Civil services', picks: [['HUEL', 'GS F231', 'Social Change', 3, [1, 3, 4], 5], ['OPEL', 'CE F323', 'Environmental Engineering', 3, [0, 2, 4], 8]] }
 ];
-const letters = t => `<span class="roll">${[...`for ${t}?`].map((c, i) => `<i style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</i>`).join('')}</span>`;
+const letters = t => `<span class="roll">${[...`${t}?`].map((c, i) => `<i style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</i>`).join('')}</span>`;
 const notes = s => s.picks.map(([t, , name], k) => `<span class="${t}" style="--i:${k}"><b>${t}</b> ${name}</span>`).join('');
 
 /* ---------- the 3D week: a few boxes on a sheet, drawn on a canvas ---------- */
-const CW = 1.34, RD = .86, HEAD = .82, SIDE = .5, W = SIDE + 5 * CW, D = HEAD + 8 * RD, TALL = .25; // a cell, the sheet, and height for each credit
+const CW = 1.34, RD = .86, HEAD = .82, SIDE = .5, TALL = .25; // a cell, and height for each credit
+let DAYS, HOURS, W, D; const sheet = (d, h) => { DAYS = d; HOURS = h; W = SIDE + d * CW; D = HEAD + h * RD; }; sheet(5, 8);
 const PAINT = { CORE: ['#fffdf7', '#e2d8c5', '#cfc3ac'], HUEL: ['#e88270', '#c9604f', '#ad4c3d'], OPEL: ['#d6ad61', '#b58c40', '#997431'], DEL: ['#88a9c4', '#6687a4', '#506f8b'] };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t;
 const soft = t => 1 - (1 - clamp(t)) ** 3, both = t => (t = clamp(t), t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2), spring = t => (t = clamp(t), t === 0 || t === 1 ? t : 1 + 2 ** (-9 * t) * Math.sin((t * 8 - .75) * 2.094));
 const box = (type, no, credits, day, hour, len, born, drop) => ({ type, no, h: credits * TALL, x: SIDE + day * CW + .07, z: HEAD + (hour - 1) * RD + .06, w: CW - .14, d: len * RD - .12, day, born, drop, dies: Infinity });
-const picks = (s, t0, gap) => s.picks.flatMap(([type, no, , cr, days, hr], k) => days.map((d, i) => box(type, no, cr, d, hr, 1, t0 + (k * 3 + i) * gap, true)));
+const own = (s, t0, gap) => { let i = 0; return s.picks.flatMap(p => p.runs.map(r => box(p.t, p.c.no, p.c.U, r.d, r.h, r.n, t0 + i++ * gap, true))); }; // the student's own suggestions
+const picks = (s, t0, gap) => s.picks[0].runs ? own(s, t0, gap) : s.picks.flatMap(([type, no, , cr, days, hr], k) => days.map((d, i) => box(type, no, cr, d, hr, 1, t0 + (k * 3 + i) * gap, true)));
 
 function hull(p) {
   p.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const half = l => { const o = []; for (const q of l) { while (o.length > 1 && (o.at(-1)[0] - o.at(-2)[0]) * (q[1] - o.at(-2)[1]) - (o.at(-1)[1] - o.at(-2)[1]) * (q[0] - o.at(-2)[0]) <= 0) o.pop(); o.push(q); } o.pop(); return o; };
@@ -46,9 +48,9 @@ function draw(g, boxes, now, cam, dpr) {
   if (open < 1) return;
   // The grid, one line after another, then the names of the days and the hours.
   g.strokeStyle = '#cdbfa5'; g.beginPath();
-  for (let r = 0; r <= 8; r++) { const t = lines(r); if (t) { g.moveTo(...P(0, 0, HEAD + r * RD)); g.lineTo(...P(W * t, 0, HEAD + r * RD)); } }
-  for (let c = 0; c < 5; c++) { const t = lines(c + 3); if (t) { g.moveTo(...P(SIDE + c * CW, 0, 0)); g.lineTo(...P(SIDE + c * CW, 0, D * t)); } } g.stroke();
-  g.globalAlpha = clamp((now - .9) / .5); ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach((t, i) => lay([t], SIDE + i * CW, 0, CW, HEAD, 0, 31, '#4b564e', 500)); for (let r = 0; r < 8; r++) lay([r + 1], 0, HEAD + r * RD, SIDE, RD, 0, 29, '#5a6259', 500); g.globalAlpha = 1;
+  for (let r = 0; r <= HOURS; r++) { const t = lines(r); if (t) { g.moveTo(...P(0, 0, HEAD + r * RD)); g.lineTo(...P(W * t, 0, HEAD + r * RD)); } }
+  for (let c = 0; c < DAYS; c++) { const t = lines(c + 3); if (t) { g.moveTo(...P(SIDE + c * CW, 0, 0)); g.lineTo(...P(SIDE + c * CW, 0, D * t)); } } g.stroke();
+  g.globalAlpha = clamp((now - .9) / .5); ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].slice(0, DAYS).forEach((t, i) => lay([t], SIDE + i * CW, 0, CW, HEAD, 0, 31, '#4b564e', 500)); for (let r = 0; r < HOURS; r++) lay([r + 1], 0, HEAD + r * RD, SIDE, RD, 0, 29, '#5a6259', 500); g.globalAlpha = 1;
 
   // Where each box is now: rising, dropping in or sinking away.
   const live = []; for (const b of boxes) {
@@ -68,14 +70,16 @@ function draw(g, boxes, now, cam, dpr) {
 }
 
 let stop = () => {};
-/** Runs the start page. The week builds itself, moves aside for the headline, and then shows electives for one goal after another. */
-export function scene(root) {
+/** Runs the start page. The week builds itself, moves aside for the headline, and then shows electives for one goal after another.
+ *  `mine` is the student's own week once we know it: { days, hours, week, shows, goal, notes }, in the shapes of WEEK and SCENES. */
+export function scene(root, mine) {
   stop(); const home = root.querySelector('.start'), goal = root.querySelector('.goal'), pens = root.querySelector('.pens'), stage = root.querySelector('.stage'), cv = root.querySelector('.sky'), g = cv?.getContext('2d'); if (!g || !goal) return;
+  const shows = mine?.shows || SCENES, first = mine?.week || WEEK; sheet(mine?.days || 5, mine?.hours || 8);
   const html = document.documentElement, full = 'intro' in html.dataset, END = 4.2, YAW = -.4, PITCH = .9;
   let live = true, raf = 0, dpr = 1, at = 0, timer, began = 0, shift = 0, box0, size, drag = null, back = 0, yaw = 0, pitch = 0, ty = 0, tp = 0, last = 0;
   const speed = full ? 1 : 2.1; // seen already in this visit: the same opening, but quick
-  let boxes = [...WEEK.map(([no, cr, d, hr, len = 1]) => box('CORE', no, cr, d, hr, len, .75 + (d * .55 + (8 - hr) * .1) * .42, false)), ...picks(SCENES[0], 2.75, .1)];
-  const fit = () => { const a = cv.getBoundingClientRect(), b = stage.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); size = [a.width, a.height]; if (cv.width !== Math.round(a.width * dpr) || cv.height !== Math.round(a.height * dpr)) { cv.width = Math.round(a.width * dpr); cv.height = Math.round(a.height * dpr); } box0 = [b.left - a.left + b.width / 2, b.top - a.top + b.height * .47, Math.min(b.width / 8.9, b.height / 7.6)]; };
+  let boxes = [...first.map(([no, cr, d, hr, len = 1]) => box('CORE', no, cr, d, hr, len, .75 + (d * .55 + (HOURS - hr) * .1) * .42, false)), ...picks(shows[0], 2.75, .1)];
+  const fit = () => { const a = cv.getBoundingClientRect(), b = stage.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); size = [a.width, a.height]; if (cv.width !== Math.round(a.width * dpr) || cv.height !== Math.round(a.height * dpr)) { cv.width = Math.round(a.width * dpr); cv.height = Math.round(a.height * dpr); } const room = b.height - (mine ? pens.offsetHeight + 14 : 0); box0 = [b.left - a.left + b.width / 2, b.top - a.top + room * (mine ? .5 : .47), mine ? Math.min(b.width / (W + 2.5), room / (D * .8 + 2)) : Math.min(b.width / 8.9, b.height / 7.6)]; };
   const clock = () => (began ? (performance.now() - began) / 1000 * speed + shift : 0);
   const frame = () => {
     raf = 0; if (!live) return; if (!began) began = performance.now(); const now = calm.matches ? 99 : clock();
@@ -86,8 +90,8 @@ export function scene(root) {
   };
   const ask = () => { raf ||= requestAnimationFrame(frame); };
   const next = () => {
-    at = (at + 1) % SCENES.length; const s = SCENES[at], old = goal.lastElementChild, now = clock(); home.classList.add('on');
-    old.classList.add('off'); goal.insertAdjacentHTML('beforeend', letters(s.goal)); setTimeout(() => old.remove(), 620); pens.innerHTML = notes(s);
+    if (shows.length < 2) return; at = (at + 1) % shows.length; const s = shows[at], old = goal.lastElementChild, now = clock(); home.classList.add('on');
+    if (!mine) { old.classList.add('off'); goal.insertAdjacentHTML('beforeend', letters('for ' + s.goal)); setTimeout(() => old.remove(), 620); } pens.innerHTML = (mine?.notes || notes)(s);
     boxes = boxes.filter(b => b.dies === Infinity); for (const b of boxes) if (b.type !== 'CORE') b.dies = now; boxes.push(...picks(s, now + .3, .09)); last = now + 1.9; ask();
   };
   const run = wait => { clearTimeout(timer); if (live && !calm.matches) timer = setTimeout(() => { if (!document.hidden && !drag) next(); run(3900); }, wait); };
@@ -99,13 +103,15 @@ export function scene(root) {
     if (e.pointerType === 'mouse' && !calm.matches && !back && began && clock() > END) { ty = (.5 - e.clientX / innerWidth) * .2; tp = (e.clientY / innerHeight - .5) * .12; ask(); }
   };
   const up = () => { if (!drag) return; drag = null; stage.classList.remove('held'); back = performance.now() + 1600; ty %= Math.PI * 2; yaw = ty + (yaw - ty) % (Math.PI * 2); ask(); };
-  stage.onpointerdown = e => { if (e.button) return; drag = { cx: e.clientX, cy: e.clientY, y: ty, p: tp }; back = 0; stage.classList.add('held'); };
+  stage.onpointerdown = e => { if (e.button || e.target.closest('button')) return; drag = { cx: e.clientX, cy: e.clientY, y: ty, p: tp }; back = 0; stage.classList.add('held'); };
   const seen = new ResizeObserver(() => { fit(); ask(); }); seen.observe(home); fit(); ask(); document.fonts?.ready.then(ask);
   const L = [['pointermove', move], ['pointerup', up], ['pointercancel', up], ['pointerdown', skip], ['keydown', skip], ['wheel', skip]]; L.forEach(([n, f]) => addEventListener(n, f, { passive: true }));
   run(full ? 7000 : 4600); const done = setTimeout(() => { delete html.dataset.intro; try { sessionStorage.setItem('electiveiq.seen', 1); } catch { /* storage may be blocked */ } }, full ? 4300 : 0);
   stop = () => { live = false; clearTimeout(timer); clearTimeout(done); delete html.dataset.intro; cancelAnimationFrame(raf); seen.disconnect(); L.forEach(([n, f]) => removeEventListener(n, f)); stop = () => {}; };
 }
 export const leave = () => stop();
+/** The third line of the headline. */
+export const line = t => letters(t);
 
 let busy = 0;
 /** The short stop between two tabs: three strips cross the page, and `swap` changes it while it is covered. */

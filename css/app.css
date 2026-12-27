@@ -230,5 +230,15 @@ input:not([type=checkbox]),select,textarea{border-color:var(--line);background:l
 #home.ask{min-height:0}textarea#f-note{background:repeating-linear-gradient(transparent 0 35px,#b9b6a8 35px 36px) 0 4px;color:var(--pen)}
 @media(max-width:560px){.ask .steps5{justify-content:space-between;gap:0;flex-wrap:nowrap}.ask .steps5>*{font-size:13.5px}.steps5 .past::before{width:10px;height:9px;margin-right:3px}}@media(max-width:374px){.ask .steps5>*{font-size:12px}.steps5 .past::before{display:none}}
 /* minors */
-.minor summary{padding-block:12px;gap:14px}.minor summary b{flex:1 1 auto}.minor summary small{flex:0 1 46%;text-align:right;font-weight:400;color:var(--mute)}.minor h3{margin-top:10px;font-size:15px}.flat{pointer-events:none}.flat.off{opacity:.6}
+.minor summary{padding-block:12px;gap:14px}.minor summary b{flex:1 1 auto}.minor summary small{font-size:15px;flex:0 1 46%;text-align:right;font-weight:400;color:var(--mute)}.minor h3{margin-top:10px;font-size:15px}.flat{pointer-events:none}.flat.off{opacity:.6}
 @media(max-width:560px){.minor summary{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:3px}.minor summary small{grid-column:1;text-align:left}}
+/* reading and pressing: comfortable targets, one left edge, a visible place for the keyboard */
+.brand{min-height:44px}.skip{padding:12px 16px}.ask .steps5>*{min-height:44px;min-width:28px;padding-top:15px}.you a{min-height:44px}
+.cempty{text-align:left}.cempty input{text-align:left;padding-inline:14px}.cset h2{text-align:left}.cempty input:focus-visible{outline:3px solid #d6ad61;outline-offset:2px}
+.sheet .x{height:44px;min-height:44px;align-self:start;position:relative;z-index:3;margin-bottom:-78px}.sheet .x+.stackv>p:first-child{padding:10px 56px 0 0}
+.addto{display:grid;grid-template-columns:1fr 1fr}.addto span{grid-column:1/-1}.addto button{padding-inline:8px}
+.sgroup .sug em.none{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute)}
+.sheet .week .t{height:30px;font-size:11.5px}.starters{max-width:560px}.starters .hit{width:100%}.starters>p{margin-bottom:4px}
+/* the student's own week on the start page */
+.mine .pens{flex-direction:column;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:0;bottom:0;height:88px}.mine .stage{height:min(72vh,640px)}.pens button{min-height:40px;padding:6px 10px;background:none;color:var(--ink);font:400 16px/1.3 Hind,sans-serif;text-decoration:underline;text-decoration-color:#5f7a6d;text-underline-offset:5px;animation:write .55s calc(.35s + var(--i)*.22s) ease-out both}.pens button:hover{background:none;text-decoration-color:currentColor}.pens button b{font-weight:600}[data-intro] .pens button{animation-delay:calc(3.2s + var(--i)*.22s)}
+@media(max-width:860px){.mine .stage{height:calc(88vw + 110px);max-height:560px}.mine .pens{height:104px}.pens button{font-size:15px}.start.mine{gap:14px}}

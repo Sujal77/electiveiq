@@ -2,7 +2,7 @@
 import * as E from './engine.js';
 import { TOPICS, STYLES, SKILLS, GOALS, CAREERS, COMMON, PLANS, PLAN_AS, FIELDS, MBA_FIELDS, DAY, GRADES, FACTORS } from './taxonomy.js';
 import { parseAny } from './importer.js';
-import { scene, leave, between, mark } from './motion.js';
+import { scene, leave, between, mark, line } from './motion.js';
 
 const $ = s => document.querySelector(s), h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const view = $('#view'), sheet = $('#sheet'), T = ['DEL', 'HUEL', 'OPEL'], KEY = 'electiveiq.v2';
@@ -122,6 +122,23 @@ function week(sol) {
   let o = '<span></span>' + DAY.map(d => `<span class="d">${d}</span>`).join('');
   for (let r = 1; r <= max; r++) { o += `<span class="n">${r}</span>`; for (let d = 0; d < 6; d++) { const k = at[r + '-' + d], c = k && byNo(k.no); o += c ? `<span class="t on ${M.type(c) || 'CORE'}" title="${h(c.title)} ${h(k.section.id)}">${h(c.no).replace(' ', '<br>')}</span>` : '<span class="t"></span>'; } }
   return `<div class="week" role="group" aria-label="Weekly timetable">${o}</div>`;
+}
+const WHOLE = new Map();
+/** The student's own week for the start page: their CDCs where the timetable puts them, and up to five pairs of suggestions that really fit beside them. */
+function myWeek() {
+  if (!S.done || !M.b) return null; if (WHOLE.get('for') === M) return WHOLE.get('week');
+  const sol = E.solve(M.base), rm = room(), out = []; WHOLE.set('for', M).set('week', null); if (!sol.ok) return null;
+  const pins = Object.fromEntries(sol.picks.map(k => [k.no + ':' + k.kind, k.section.id])), own = new Set(M.base.map(c => c.no));
+  const good = t => M.by[t].filter(c => c.U <= rm && !blocked(c, [])).slice(0, 6), H = good('HUEL'), O = [...good('DEL'), ...good('OPEL')].sort((a, b) => M.scored.get(b.no).score - M.scored.get(a.no).score);
+  const at = (cs, list) => { const w = E.solve([...M.base, ...cs], pins); if (w.ok && !E.examClashes([...M.base, ...cs]).some(e => cs.some(c => c.no === e.a || c.no === e.b))) list.push({ cs, w }); return w.ok; };
+  const used = new Set(); for (const o of [...O, null]) { if (out.length > 4) break; const h1 = H.find(x => !used.has(x) && (!o || x.U + o.U <= rm)), cs = [h1, o].filter(Boolean); if (cs.length && at(cs, out)) used.add(h1); else if (o) at([o], out); }
+  if (!out.length) return null;
+  /** One box for each run of hours of a course on a day. */
+  const runs = ks => { const l = []; for (const k of ks) for (const x of [...k.section.slots].sort((a, b) => a.d - b.d || a.h - b.h)) { const e = l.at(-1); if (e && e.k === k && e.d === x.d && e.h + e.n === x.h) e.n++; else l.push({ k, d: x.d, h: x.h, n: 1 }); } return l; };
+  const core = runs(sol.picks), shows = out.map(({ cs, w }) => ({ picks: cs.map(c => ({ c, t: M.type(c), runs: runs(w.picks.filter(k => k.no === c.no && !own.has(k.no))) })) })), all = [...core, ...shows.flatMap(s => s.picks.flatMap(p => p.runs))];
+  const week = { days: Math.max(5, ...all.map(x => x.d + 1)), hours: Math.max(8, ...all.map(x => x.h + x.n - 1)), week: core.map(x => [x.k.no, byNo(x.k.no).U, x.d, x.h, x.n]), shows,
+    notes: s => s.picks.map(({ c, t }, i) => `<button class="${t}" style="--i:${i}" data-a="open" data-v="${h(c.no)}"><b>${t}</b> ${h(c.title)}</button>`).join('') };
+  WHOLE.set('week', week); return week;
 }
 /** Courses the student can add: repeats first, then anything else that runs this semester. */
 function addable(q) {
@@ -286,7 +303,7 @@ function closeCell() { if (!UI.cell) return; const { k, i } = UI.cell; UI.cell =
 /** The verdict and the table, once both columns have something in them. */
 function result() {
   const a = filled('a'), b = filled('b'), say = k => { const p = problems(filled(k)); return p.length ? `<p class="note no"><b>${SIDE[k]} doesn’t work yet.</b> ${p.map(h).join('. ')}.</p>` : ''; }, bad = ['a', 'b'].map(say).join('');
-  if (!a.length || !b.length) return `${bad}<p class="verdict">${!a.length && !b.length ? 'Tap a box to see your suggestions, or type any course you like. Fill both sides and the comparison comes up here.' : `Now add a course to ${a.length ? SIDE.b : SIDE.a}.`}</p>`;
+  if (!a.length || !b.length) return `${bad}<p class="verdict">${!a.length && !b.length ? 'Tap a box to see your suggestions, or type any course you like. Fill both sides and the comparison comes up here.' : `Now add a course to ${a.length ? SIDE.b : SIDE.a}.`}</p>${!a.length && !b.length && (myWeek()?.shows.length || 0) > 1 ? '<div class="row mid"><button data-a="tryTwo">Fill in our top two picks</button></div>' : ''}`;
   const key = l => l.map(c => c.no).sort().join(); if (key(a) === key(b)) return `${bad}<p class="verdict">Both columns have the same course${a.length > 1 ? 's' : ''}. Change one to compare.</p>`;
   return bad + table(stats(a), stats(b));
 }
@@ -313,7 +330,7 @@ function reviewPage() {
   if (!S.done || !M.b) return '<section class="page"><h1>Review a course</h1><p class="verdict">Tell us about yourself first. The review compares a course with your answers.</p><div class="row mid"><a class="btn pri" href="#find-1">Answer a few questions</a></div></section>';
   return `<section class="page"><div class="intro"><h1>Should you take it?</h1><p>Heard about a course from a senior? Type it here and see if it suits you.</p></div><div id="c-r0" class="ctop rin">${cell('r', 0)}</div><div id="revs" class="revs" aria-live="polite">${reviews()}</div></section>`;
 }
-const reviews = () => S.rev.map(byNo).filter(c => c && M.type(c)).map(review).join('') || '<p class="verdict">Nothing here yet. Type a course above.</p>';
+const reviews = () => S.rev.map(byNo).filter(c => c && M.type(c)).map(review).join('') || `<div class="stackv starters"><p>Or start with one we would suggest.</p>${['HUEL', 'OPEL', 'DEL'].flatMap(t => M.by[t].slice(0, 1)).map(c => `<button class="hit ${M.type(c)}" data-a="review" data-v="${h(c.no)}"><b>${h(c.title)}</b><small>${M.type(c)} ${h(c.no)}, ${cr(c.U)}</small></button>`).join('')}</div>`;
 function review(c) {
   const t = M.type(c), s = M.scored.get(c.no), fit = E.fits(M.base, c), pre = M.pre(c), k = {}; for (const x of c.sections) k[x.kind] ??= x.slots.length;
   const hrs = Object.values(k).reduce((a, b) => a + b, 0), stop = !fit.ok ? named(fit.reason) : pre.state === 'missing' ? `Needs ${pre.needs.filter(n => !n.ok).map(needText).join(' and ')} first` : '', word = s.score >= 75 ? 'Yes, this one suits you' : s.score >= 60 ? 'A decent pick for you' : s.score >= 45 ? 'Could work, nothing special' : 'Probably not for you';
@@ -368,7 +385,7 @@ const PAPER = document.querySelector('.stage')?.outerHTML || '', HERO = document
 /** The two buttons on the start page. They change once a student has answered the questions. */
 const doors = () => { const on = S.done && M.b; return `<div class="doors"><a class="door main" href="${on ? '#find' : '#find-1'}"><b>${on ? 'See my electives' : 'Find my electives'}</b><span>${on ? h(`${M.code} in ${S.sem}`) : 'Takes a minute'}</span></a><a class="door" href="#courses"><b>Look up a course</b><span>Grades, slots, exams</span></a></div>${on ? '<a class="quiet" href="#compare">Compare two options</a>' : ''}`; };
 const V = {
-  home: () => `<section class="start"><canvas class="sky" aria-hidden="true"></canvas><div class="say">${HERO}${doors()}</div>${PAPER}</section>`,
+  home: () => { const w = myWeek(); return `<section class="start${w ? ' mine' : ''}"><canvas class="sky" aria-hidden="true"></canvas><div class="say">${w ? `<h1 class="hero" aria-label="Which electives should I take in ${S.sem}?"><span class="ln" aria-hidden="true"><span>Which electives</span></span><span class="ln" aria-hidden="true"><span>should I take</span></span><span class="goal" aria-hidden="true">${line('in ' + S.sem)}</span></h1>` : HERO}${doors()}</div>${w ? `<div class="stage"><div class="pens">${w.notes(w.shows[0])}</div></div>` : PAPER}</section>`; },
   find() {
     const at = +location.hash.split('-')[1] || (S.done && M.b ? 0 : 1);
     return at ? form(Math.min(at, last())) : results();
@@ -435,7 +452,7 @@ function found() {
     const group = (t, l, more) => `<section class="sgroup ${t}"><h2 class="ty ${t}">${t === 'PROJ' ? 'Projects (SOP)' : t + 's'}</h2>${t === 'OPEL' && M.dual ? '<p>Your dual degree doesn’t need OPELs, so these would be extra.</p>' : ''}${l || `<p>No ${t} fits this semester.</p>`}${more}</section>`;
     return `<div class="sugs">${['HUEL', 'OPEL', 'DEL'].map(t => {
       const l = M.by[t].slice(0, Math.max(10, UI.sug[t] || 0)).sort(by), n = UI.sug[t] || 5;
-      return group(t, l.slice(0, n).map(c => `<button class="hit sug ${t}" data-a="open" data-v="${h(c.no)}"><b>${h(c.title)}</b><small>${h(c.no)}, ${cr(c.U)}, suits you ${M.scored.get(c.no).score}/100</small><em>${h(c.past?.g || '–')}<small>${c.past?.g ? 'average' : 'no record'}</small></em></button>`).join(''), l.length > n || M.by[t].length > l.length || n > 5 ? `<div class="row">${l.length > n || M.by[t].length > l.length ? `<button data-a="moreSug" data-v="${t}">Show more ${t}s</button>` : ''}${n > 5 ? `<button data-a="lessSug" data-v="${t}">Show less</button>` : ''}</div>` : '');
+      return group(t, l.slice(0, n).map(c => `<button class="hit sug ${t}" data-a="open" data-v="${h(c.no)}"><b>${h(c.title)}</b><small>${h(c.no)}, ${cr(c.U)}, suits you ${M.scored.get(c.no).score}/100</small><em${c.past?.g ? '' : ' class="none"'}>${h(c.past?.g || '–')}<small>${c.past?.g ? 'average' : 'no record'}</small></em></button>`).join(''), l.length > n || M.by[t].length > l.length || n > 5 ? `<div class="row">${l.length > n || M.by[t].length > l.length ? `<button data-a="moreSug" data-v="${t}">Show more ${t}s</button>` : ''}${n > 5 ? `<button data-a="lessSug" data-v="${t}">Show less</button>` : ''}</div>` : '');
     }).join('')}</div>${canProject() && S.proj !== 'no' && M.best.length ? group('PROJ', `<p>3 credits with a professor, and no midsem or compre.</p><div class="sugs">${M.best.map(({ c }) => `<button class="hit PROJ" data-a="open" data-v="${h(c.no)}" aria-pressed="false"><b>${h(c.title)}</b><small>${h(id(c))}, ${cr(c.U)}, counts as ${c.type === 'DEL' ? 'a DEL' : 'an OPEL'}</small></button>`).join('')}</div>`, '') : ''}<small>Grades are from <a href="${h(db.curve.url)}" target="_blank" rel="noopener">${h(db.curve.title)}</a>, the latest semester on record. Uses the <a href="#info">${h(db.semester.replace(' Semester', ' semester').toLowerCase())} timetable</a>.</small>`;
   }
   const f = search(db.courses.filter(c => !(c.same && !c.no.toLowerCase().startsWith(q))), q), a = f.hits, note = searchNote(f), off = (f.text ? absent().filter(x => E.nameLevel(x, f.text) > 1) : []).slice(0, UI.n).map(x => `<div class="hit CORE"><b>${h(x.title)}</b><small>${h(x.no)}. Not running in ${S.sem}. ${x.at === db.last.semester ? 'Last ran' : 'Listed'} in the ${h(x.at.replace(' Semester', ' semester').toLowerCase())}</small></div>`).join(''); // courses of that name in another timetable: first when nothing by that name runs now, else last
@@ -487,7 +504,7 @@ function openCourse(no) {
 ${t && S.done && s.why.length ? `<section><h2>Why it suits you</h2><ul class="why">${s.why.map(w => `<li>${h(w.t)}</li>`).join('')}${s.watch.map(w => `<li class="w">${h(w)}</li>`).join('')}</ul></section>` : ''}
 ${preBlock(c)}
 ${minorBlock(c)}<section><h2>Grades</h2>${c.past ? pastBlock(c) : ''}<div id="marks">${curveLink(c)}</div></section>
-<section><h2>Classes and exams</h2><ul class="secs">${c.sections.map(x => `<li><b>${h(x.id)}</b> ${h(hours(x))}<small>${h(x.instructor)}${x.room ? ', room ' + h(x.room) : ''}</small></li>`).join('')}</ul><p>${c.both ? (nextSem(1) ? `Runs in both semesters, so you can also take it in ${nextSem(1)}.` : 'Runs in both semesters.') : c.was ? `It also ran in the ${h(db.last.semester.replace(' Semester', ' semester').toLowerCase())}, but it isn’t in the timetable for the one after this.` : !nextSem(2) ? `Runs in ${E.isOdd(S.sem) ? 'odd' : 'even'} semesters only, so this is likely your last chance before Practice School or a thesis.` : `Runs in ${E.isOdd(S.sem) ? 'odd' : 'even'} semesters only. After ${S.sem}, the next chance is ${nextSem(2)}.`}</p><p><b>Midsem:</b> ${h(E.when(c.midsem, true))}<br><b>Compre:</b> ${h(E.when(c.compre, true))}</p>${c.midsem || c.compre ? `<small>Dates from the ${h(db.semester.replace(' Semester', ' semester').toLowerCase())} timetable. ${E.isOdd(S.sem) || !all.tentative ? 'They can change in a new one.' : 'It is still tentative, so check the final one before you register.'}</small>` : ''}${t && S.done ? `<div><button data-a="tookit" data-v="${h(no)}">I have already taken this</button></div>` : ''}${M.b ? dayLines(c).map(l => `<p>${h(l)}.</p>`).join('') : ''}${c.tags.styles.length ? `<small>Likely assessment, judged from the title: ${c.tags.styles.map(x => STYLES[x].toLowerCase()).join(', ')}.</small>` : ''}</section></div>`;
+<section><h2>Classes and exams</h2>${fit?.ok ? `<p>Your week with this course in it.</p>${week(E.solve([...M.base, c]).picks)}` : ''}<ul class="secs">${c.sections.map(x => `<li><b>${h(x.id)}</b> ${h(hours(x))}<small>${h(x.instructor)}${x.room ? ', room ' + h(x.room) : ''}</small></li>`).join('')}</ul><p>${c.both ? (nextSem(1) ? `Runs in both semesters, so you can also take it in ${nextSem(1)}.` : 'Runs in both semesters.') : c.was ? `It also ran in the ${h(db.last.semester.replace(' Semester', ' semester').toLowerCase())}, but it isn’t in the timetable for the one after this.` : !nextSem(2) ? `Runs in ${E.isOdd(S.sem) ? 'odd' : 'even'} semesters only, so this is likely your last chance before Practice School or a thesis.` : `Runs in ${E.isOdd(S.sem) ? 'odd' : 'even'} semesters only. After ${S.sem}, the next chance is ${nextSem(2)}.`}</p><p><b>Midsem:</b> ${h(E.when(c.midsem, true))}<br><b>Compre:</b> ${h(E.when(c.compre, true))}</p>${c.midsem || c.compre ? `<small>Dates from the ${h(db.semester.replace(' Semester', ' semester').toLowerCase())} timetable. ${E.isOdd(S.sem) || !all.tentative ? 'They can change in a new one.' : 'It is still tentative, so check the final one before you register.'}</small>` : ''}${t && S.done ? `<div><button data-a="tookit" data-v="${h(no)}">I have already taken this</button></div>` : ''}${M.b ? dayLines(c).map(l => `<p>${h(l)}.</p>`).join('') : ''}${c.tags.styles.length ? `<small>Likely assessment, judged from the title: ${c.tags.styles.map(x => STYLES[x].toLowerCase()).join(', ')}.</small>` : ''}</section></div>`;
   if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; loadAbout();
 }
 
@@ -496,10 +513,10 @@ let shown = '';
 function render() {
   const r = route(), f = document.activeElement?.id; UI.cell = null;
   document.body.dataset.page = r; for (const a of $('#nav').children) { if (a.hash === '#' + (['courses', 'minors'].includes(r) ? 'find' : r)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } mark($('#nav'));
-  if (r === 'home' && !shown && $('.start .doors')) { shown = r; $('.start .doors').outerHTML = doors(); return; } // already on screen: keep the opening going
+  if (r === 'home' && !shown && $('.start .doors') && !myWeek()) { shown = r; $('.start .doors').outerHTML = doors(); return; } // already on screen: keep the opening going
   leave(); shown = location.hash;
   view.innerHTML = V[r](); if (r === 'review' && S.rev.length) loadAbout(); const el = f && document.getElementById(f); if (el) { el.focus({ preventScroll: true }); if (el.matches('input') && el.type !== 'search') el.setSelectionRange(el.value.length, el.value.length); }
-  if (r === 'home') scene(view);
+  if (r === 'home') scene(view, myWeek());
 }
 const redo = fn => { fn(); model(); save(); render(); };
 let tt; const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 3000); };
@@ -528,6 +545,7 @@ const A = {
   review: v => { S.rev = [v, ...S.rev.filter(x => x !== v)].slice(0, 5); save(); if (route() !== 'review') return go('review'); drawCell('r', 0); put('#revs', reviews()); document.activeElement?.blur(); $('.rev')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); loadAbout(); },
   unreview: v => { S.rev = S.rev.filter(x => x !== v); save(); put('#revs', reviews()); },
   clearCell: (v, el) => { const { k, t } = el.dataset; setCell(k, +t, null); board(); }, clearAll: () => { S.cmp = { a: [], b: [] }; UI.why = []; save(); board(); },
+  tryTwo: () => { const s = myWeek().shows; S.cmp = { a: s[0].picks.map(p => p.c.no), b: s[1].picks.map(p => p.c.no) }; save(); board(); },
   toSide: (v, el) => { const k = el.dataset.k, cs = column(k), c = byNo(v), at = cs.indexOf(c), free = cs.indexOf(null); if (at < 0 && free < 0) return toast(`${SIDE[k]} has no credits left. Remove a course there first`); setCell(k, at < 0 ? free : at, at < 0 ? v : null); put('#addto', addTo(c)); if (route() === 'compare') board(); if (route() === 'review') put('#revs', reviews()); toast(at < 0 ? `Added to ${SIDE[k]}` : `Removed from ${SIDE[k]}`); },
   goal: v => redo(() => { S.goal = v; }), good: v => redo(() => { S.good = S.good.includes(v) ? S.good.filter(x => x !== v) : [...S.good, v]; }),
   career: v => redo(() => { S.careers = S.careers.includes(v) ? S.careers.filter(x => x !== v) : [...S.careers, v]; }), more: () => { UI.more = true; put('#fit', fitBlock()); },
