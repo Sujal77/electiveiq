@@ -42,7 +42,7 @@ function model() {
   const b = db.branches[code], courses = db.courses, dual = !!b?.dual;
   const map = new Map(courses.map(c => [c.no, c])), put = n => { if (!map.has(n) && all.first.includes(n)) map.set(n, bare(n)); return map.get(n); };
   const cdc = b ? (S.base || b.preset).map(n => map.get(n)).filter(Boolean) : [], added = b ? S.added.map(put).filter(c => c && !cdc.includes(c)) : [], base = [...cdc, ...added];
-  const p = { cgpa: S.cgpa, year: +S.sem[0], career: marks() ? '' : paths(), priority: S.goal, strengths: marks() ? S.good : said().good, want: wishes(), times: S.note.trim() ? noted().times : null, workload: noted().goal === 'light' ? 'light' : null, study: S.plan && S.field.trim() ? { plan: S.plan, field: S.field } : null, explore: S.topicBy === 'find' ? S.explore : '', topic: hasTopic() ? { title: S.topic, dept: S.topicDept, prof: S.topicProf } : null }, inBase = new Set(base.map(c => c.no));
+  const p = { cgpa: S.cgpa, year: +S.sem[0], career: marks() ? '' : paths(), priority: S.goal, strengths: marks() ? S.good : said().good, want: wishes(), times: S.note.trim() ? noted().times : null, workload: noted().goal === 'light' ? 'light' : null, study: S.plan && S.field.trim() ? { plan: S.plan, field: S.field } : null, explore: howTopic() === 'find' ? S.explore : '', topic: hasTopic() ? { title: S.topic, dept: S.topicDept, prof: S.topicProf } : null }, inBase = new Set(base.map(c => c.no));
   const scored = new Map(courses.map(c => [c.no, E.scoreCourse(c, p, [])]));
   const now = base.map(c => c.no), pre = c => E.prereqStatus(c, code, db, now);
   const type = c => c.project ? (canProject() ? c.type : null) : (inBase.has(c.no) ? null : E.electiveType(c, code, db)), by = { DEL: [], HUEL: [], OPEL: [] };
@@ -53,7 +53,9 @@ function model() {
   M = { best, proj: proj.map(x => x.c), code, b, map, base, cdc, added, repeats, untimed, p, scored, type, by, pre, dual, plan: b && E.creditPlan(b, db, S.sem, { ...E.expected(b, S.sem), ...S.did }), cap: E.LIMIT - untimed.reduce((n, x) => n + all.units[x], 0) };
 }
 /** The student has already decided what their project is about. */
-const hasTopic = () => S.topicBy === 'own' && (S.proj !== 'no' || ideas()) && !!S.topic.trim();
+/** Whether the project is the student's own topic or one we find. Once applications close there is nothing to choose: whoever applied has a topic, and the rest are looking. */
+const howTopic = () => (projectsShut() ? (S.applied ? 'own' : 'find') : S.topicBy);
+const hasTopic = () => howTopic() === 'own' && (S.proj !== 'no' || ideas()) && !!S.topic.trim();
 /** Projects start in 2-2. */
 const today = () => new Date().toLocaleDateString('en-CA'), day = (iso, wd = true) => new Date(iso + 'T12:00').toLocaleDateString('en-IN', { ...(wd && { weekday: 'long' }), day: 'numeric', month: 'long' });
 /** Projects for the coming even semester had to be applied for by a date that has passed, so only a student who did that can count on one. */
@@ -226,18 +228,18 @@ const semBlock = () => `<div class="stackv" role="group" aria-labelledby="sm"><s
 function topicNote() {
   if (!M.b || !M.proj.length) return '';
   const type = c => (c.type === 'DEL' ? 'a DEL' : 'an OPEL');
-  if (S.topicBy === 'own') {
+  if (howTopic() === 'own') {
     if (!hasTopic()) return '';
     const c = M.proj[0], a = c.project;
-    return `<small>${h(id(c))}, which counts as ${type(c)}.${a.area ? ` Closest listed area: ${h(a.area)}.` : ''}${!a.named && a.profs.length ? ` Professors in it: ${h(a.profs.join(', '))}.` : ''}</small>${ideas() ? `<div><button type="button" data-a="open" data-v="${h(c.no)}">See who to ask and what to write</button></div>` : ''}`;
+    return `<small>${h(id(c))}, which counts as ${type(c)}.${a.area ? ` Closest listed area: ${h(a.area)}.` : ''}${!a.named && a.profs.length ? ` Professors in it: ${h(a.profs.join(', '))}.` : ''}</small>`;
   }
   const lost = S.explore.trim().length > 2 && !(M.best[0].wish > .15);
-  return `${lost ? '<small>No listed area matches that. Try another word, or choose “I have a topic” to use your own.</small>' : ''}<small class="grp">${S.explore.trim() && !lost ? 'Closest projects' : 'Best for you so far'}</small>${M.best.map(({ c }) => `<button type="button" class="hit PROJ" data-a="${ideas() ? 'open' : 'pin'}" data-v="${h(c.no)}" ${ideas() ? '' : `aria-pressed="${c === M.proj[0]}"`}><b>${h(c.title)}</b><small>${h(id(c))}, ${cr(c.U)}, counts as ${type(c)}</small></button>`).join('')}`;
+  return `${lost ? `<small>No listed area matches that. Try another word${ideas() ? '' : ', or choose “I have a topic” to use your own'}.</small>` : ''}<small class="grp">${S.explore.trim() && !lost ? 'Closest projects' : 'Best for you so far'}</small>${M.best.map(({ c }) => `<button type="button" class="hit PROJ" data-a="${ideas() ? 'open' : 'pin'}" data-v="${h(c.no)}" ${ideas() ? '' : `aria-pressed="${c === M.proj[0]}"`}><b>${h(c.title)}</b><small>${h(id(c))}, ${cr(c.U)}, counts as ${type(c)}</small></button>`).join('')}`;
 }
 const deptPick = () => { const at = hasTopic() && M.b ? M.proj[0]?.dept : M.b && E.projectHome(M.b); return Object.entries(db.projects.depts).map(([k, d]) => `<option value="${k}" ${k === (S.topicDept || at) ? 'selected' : ''}>${h(d.name)}</option>`).join(''); };
 /** Choosing what the project is about: one we find, or the student's own topic. */
-const aboutProject = () => `<div class="chips">${chip('topicBy', 'find', 'Find one for me', S.topicBy === 'find')}${chip('topicBy', 'own', 'I have a topic', S.topicBy === 'own')}</div>
-<div class="blanks">${S.topicBy === 'own' ? blank('topic', 'My topic is', 'fatigue of 3D-printed parts') + `<label class="blank"><span>Department</span><select id="f-topicDept" data-f="topicDept">${deptPick()}</select></label>` + blank('topicProf', 'Professor', 'if you know who') : blank('explore', 'Interested in', 'drones, batteries')}</div><div id="topic" class="stackv" aria-live="polite">${topicNote()}</div>`;
+const aboutProject = () => `${projectsShut() ? '' : `<div class="chips">${chip('topicBy', 'find', 'Find one for me', howTopic() === 'find')}${chip('topicBy', 'own', 'I have a topic', howTopic() === 'own')}</div>`}
+<div class="blanks">${howTopic() === 'own' ? blank('topic', 'My topic is', 'fatigue of 3D-printed parts') + `<label class="blank"><span>Department</span><select id="f-topicDept" data-f="topicDept">${deptPick()}</select></label>` + blank('topicProf', 'Professor', 'if you know who') : blank('explore', 'Interested in', 'drones, batteries')}</div><div id="topic" class="stackv" aria-live="polite">${topicNote()}</div>`;
 function projectBlock() {
   const part = (id, t, body) => `<div class="stackv" role="group" aria-labelledby="${id}"><span class="lab" id="${id}">${t}</span>${body}</div>`;
   if (S.sem === '2-1') return part('pj', 'Taking a project (SOP)?', '<small>Projects start from 2-2, so there are none this semester.</small>');
@@ -462,7 +464,7 @@ const missing = n => ({
   2: () => (+S.cgpa > 0 && +S.cgpa <= 10 ? '' : 'Enter your CGPA, up to 10.'),
   3: () => (marks() && !S.good.length ? 'Pick at least one thing you score well in.' : ''),
   4: () => (!marks() && !E.careerTopics(paths()).main.length ? 'Pick at least one career path, or name a field such as finance or robotics.' : !marks() && S.career.trim() && !E.careerTopics(S.career).main.length ? `We couldn’t match “${h(S.career.trim())}”. Try a field such as finance or robotics, or clear it.` : S.plan && (S.plan !== 'maybe' || S.field.trim()) && !E.studyTopics(S.plan, S.field).main.length ? 'Pick the field you want to study further, or type a subject such as robotics.' : ''),
-  5: () => (canProject() && S.proj !== 'no' && S.topicBy === 'own' && !S.topic.trim() ? 'Type your project topic, or choose “Find one for me”.' : '')
+  5: () => (canProject() && S.proj !== 'no' && howTopic() === 'own' && !S.topic.trim() ? `Type your project topic, or choose “${projectsShut() ? 'No' : 'Find one for me'}”.` : '')
 }[n]());
 const firstGap = () => [1, 2, 3, 4, 5].slice(0, last()).find(missing);
 function form(n) {
