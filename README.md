@@ -80,3 +80,7 @@ Every page is a green table with cream paper on it, like the marked-up timetable
 ## Design
 
 The site follows the method of [medium-first-design](https://github.com/augustya09/medium-first-design) (MIT; no code copied): start from how a page is met, then what only a website can do, then the subject. Here the idea is the student's own week. After the questions, the start page shows their real CDCs and suggestions that fit beside them (`myWeek()` in `js/app.js`, drawn by `js/motion.js`), and each course page shows that week with the course in it. Keep everything else quiet, buttons at least 40px tall, and grades without a record without colour.
+
+## Signing in
+
+`js/signin.js` lets only BITS Google accounts in (any campus). It is on when `CLIENT_ID` is filled in with a web client ID from Google Cloud whose authorised JavaScript origin is `https://sujal77.github.io`. There is no server, so it keeps casual visitors out but doesn't protect the data: this repository is public. Run `npm run stamp` after changing it.

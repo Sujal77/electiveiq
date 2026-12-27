@@ -246,3 +246,6 @@ input:not([type=checkbox]),select,textarea{border-color:var(--line);background:l
 /* room between the week and the names under it */
 .stage{height:min(70vh,610px);min-height:470px}.mine .stage{height:min(78vh,700px);min-height:540px}
 @media(max-width:860px){.stage{height:calc(92vw + 40px);min-height:370px;max-height:480px}.mine .stage{height:calc(88vw + 150px);min-height:430px;max-height:600px}}
+/* signing in */
+.gate{gap:14px}.gate>p:first-child{font-size:19px}#gbtn{min-height:44px;color-scheme:light}#gmsg:empty{display:none}#gmsg{font-weight:600;color:#f0988a}.gate small{color:var(--mute)}
+footer #me:empty{display:none}footer #me{margin-right:22px}footer #me button,[data-page=home] footer #me button{display:inline;min-height:44px;padding:0 0 0 8px;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:4px}
