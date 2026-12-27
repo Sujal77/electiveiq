@@ -7,7 +7,7 @@ import { course, scene, leave, between, mark, line } from './motion.js';
 
 const $ = s => document.querySelector(s), h = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const view = $('#view'), sheet = $('#sheet'), T = ['DEL', 'HUEL', 'OPEL'], KEY = 'electiveiq.v2';
-const FRESH = { code: '', cgpa: '', career: '', careers: [], goal: 'balanced', sem: '2-2', did: null, added: [], taken: [], proj: 'maybe', applied: false, topicBy: 'find', topic: '', topicDept: '', topicProf: '', explore: '', pin: '', cmp: { a: [], b: [] }, want: '', avoid: '', strong: '', note: '', rev: [], plan: '', field: '', good: [], done: false, base: null, imported: null };
+const FRESH = { code: '', cgpa: '', career: '', careers: [], goal: 'balanced', sem: '2-2', did: null, added: [], evs: null, taken: [], proj: 'maybe', applied: false, topicBy: 'find', topic: '', topicDept: '', topicProf: '', explore: '', pin: '', cmp: { a: [], b: [] }, want: '', avoid: '', strong: '', note: '', rev: [], plan: '', field: '', good: [], done: false, base: null, imported: null };
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 let S = { ...FRESH, ...read() }, all, odd, db, M, openNo;
 if (CAREERS.some(c => c.name === S.career)) { S.careers = [...new Set([...S.careers, S.career])]; S.career = ''; } // saved before several could be picked
@@ -38,8 +38,8 @@ function wishes() {
   return { ...a, ...sum };
 }
 function model() {
-  db = E.atSem(E.isOdd(S.sem) ? odd : all, S.sem);
-  const code = E.branchOf(S.code, db), b = db.branches[code], courses = db.courses, dual = !!b?.dual;
+  const from = E.isOdd(S.sem) ? odd : all, code = E.branchOf(S.code, from); db = E.atSem(E.moveEvs(from, code, S.evs), S.sem);
+  const b = db.branches[code], courses = db.courses, dual = !!b?.dual;
   const map = new Map(courses.map(c => [c.no, c])), put = n => { if (!map.has(n) && all.first.includes(n)) map.set(n, bare(n)); return map.get(n); };
   const cdc = b ? (S.base || b.preset).map(n => map.get(n)).filter(Boolean) : [], added = b ? S.added.map(put).filter(c => c && !cdc.includes(c)) : [], base = [...cdc, ...added];
   const p = { cgpa: S.cgpa, year: +S.sem[0], career: marks() ? '' : paths(), priority: S.goal, strengths: marks() ? S.good : said().good, want: wishes(), times: S.note.trim() ? noted().times : null, workload: noted().goal === 'light' ? 'light' : null, study: S.plan && S.field.trim() ? { plan: S.plan, field: S.field } : null, explore: S.topicBy === 'find' ? S.explore : '', topic: hasTopic() ? { title: S.topic, dept: S.topicDept, prof: S.topicProf } : null }, inBase = new Set(base.map(c => c.no));
@@ -168,13 +168,20 @@ function addable(q) {
 const absent = () => [...db.other.only.map(([no, title]) => ({ no, title, at: db.other.semester })), ...db.last.only.map(([no, title]) => ({ no, title, at: db.last.semester }))].filter(x => !db.courses.some(c => c.no === x.no));
 const absentNote = x => `${x.title} isn’t in the ${S.sem} timetable. ${x.at === db.last.semester ? 'It last ran in' : 'It is in the one for'} ${x.at.replace(' Semester', ' semester').toLowerCase()}.`;
 const addList = () => (UI.aq.trim().length < 2 ? '' : addable(UI.aq).map(x => `<button type="button" class="hit ${x.past ? 'OPEL' : 'CORE'}" data-a="add" data-v="${h(x.n)}"><b>${h(x.t)}</b><small>${h(x.n)}${db.units[x.n] ? ', ' + cr(db.units[x.n]) : ''}${x.past ? ', repeat' : ''}</small></button>`).join('') || `<small>${h((x => (x ? absentNote(x) : `No course like that runs in ${S.sem}.`))(absent().find(x => (x.no + ' ' + x.title).toLowerCase().includes(UI.aq.trim().toLowerCase()))))}</small>`);
-function cdcBox() {
+function cdcList() {
   if (!S.code.trim()) return '';
   if (!M.b) return S.code.trim().length < 2 ? '' : '<p class="note">No CDC list for that code yet. Codes that work: ' + Object.keys(all.branches).filter(k => !all.branches[k].dual).join(', ') + ', and dual codes such as B4A7.</p>';
   const x = (c, on) => `<li><span>${h(c.title)}<small>${h(c.no)}${M.repeats.includes(c) ? ', repeat' : ''}</small></span><button type="button" data-a="${on}" data-v="${h(c.no)}" aria-label="Remove ${h(c.title)}">×</button></li>`, named = n => `${all.names[n] || db.names[n] || n} (${n})`, none = !M.cdc.length && !M.untimed.length, swap = (M.b.sem[S.sem] || []).some(n => ['ECON F211', 'MGTS F211'].includes(n));
   return `<div class="note stackv"><div class="row between"><b>${h(M.b.name)}</b><button type="button" class="inl" data-a="edit">${UI.edit ? 'Done' : 'See or edit'}</button></div>${UI.edit && !none ? `<ul class="cdcs">${M.cdc.map(c => x(c, 'drop')).join('')}${M.untimed.map(n => `<li><span>${h(all.names[n] || db.names[n] || n)}<small>${h(n)}</small></span></li>`).join('')}</ul>` : `<p>${none ? `No CDCs left in ${S.sem}, only electives.` : `Your ${M.cdc.length + M.untimed.length} CDCs for ${S.sem} are already in.`}</p>`}${M.untimed.length ? `<small>${h(M.untimed.join(', '))}: hours aren’t in the timetable we have, so clashes with ${M.untimed.length > 1 ? 'them' : 'it'} aren’t checked.</small>` : ''}${UI.edit ? `<small>Remove any you have already finished.${swap ? ` ${h(named('ECON F211'))} can be swapped with ${h(named('MGTS F211'))}.` : ''}</small><div class="row">${S.base ? '<button type="button" data-a="reset">Reset</button>' : ''}${swap ? ['ECON F211', 'MGTS F211'].filter(n => byNo(n) && !M.base.some(c => c.no === n)).map(n => `<button type="button" data-a="swap" data-v="${n}">Add ${h(named(n))}</button>`).join('') : ''}</div>` : ''}${M.b.note ? `<small>${h(M.b.note)}</small>` : ''}${M.dual ? `<small>${{ 2: `In second year you take only ${M.b.dual[0]} CDCs. ${M.b.dual[1]} CDCs start in 3-1.`, 3: `These are ${M.b.dual[0]} and ${M.b.dual[1]} CDCs together, as on the official dual degree chart.`, 4: `These are your ${M.b.dual[1]} CDCs. The ${M.b.dual[0]} ones are done by now.` }[S.sem[0]]}</small>` : ''}
 ${M.added.length ? `<p>You added:</p><ul class="cdcs">${M.added.map(c => x(c, 'unadd')).join('')}</ul>${M.added.some(c => c.bare) ? '<small>We don’t have class hours for first-year courses, so check those against your timetable.</small>' : ''}` : ''}
 ${UI.adding ? `<label class="add">Repeat or add a course<input id="f-add" data-add value="${h(UI.aq)}" type="search" placeholder="Course ID or name" autocomplete="off"></label><div id="addlist" class="stackv">${addList()}</div>` : `<div><button type="button" class="tag" data-a="adding">+ Repeat or add a course</button></div>`}${UI.amsg ? `<small class="warn" role="status">${h(UI.amsg)}</small>` : ''}</div>`;
+}
+/** Some of a batch finish EVS in 2-1 and the rest take it in 2-2. The chart's answer is picked until the student says otherwise. */
+const cdcBox = () => evsBlock() + cdcList();
+function evsBlock() {
+  if (!M.b || !['2-1', '2-2'].includes(S.sem)) return '';
+  const now = M.base.some(c => c.no === E.EVS), q = S.sem === '2-2' ? 'Have you finished EVS in 2-1?' : 'Are you doing EVS in 2-1?', yes = S.sem === '2-2' ? !now : now;
+  return `<div class="stackv" role="group" aria-labelledby="ev"><span class="lab" id="ev">${q}</span><div class="chips">${chip('evs', '2-1', 'Yes', yes)}${chip('evs', '2-2', S.sem === '2-2' ? 'No, I have it now' : 'No, in 2-2', !yes)}</div><small>Environmental Studies (${E.EVS}). Some do it in 2-1, others in 2-2.</small></div>`;
 }
 /** Elective courses finished so far, and what that leaves in the degree. */
 function creditBox() {
@@ -426,7 +433,7 @@ const V = {
 /* ---------- the questions, one small step at a time ---------- */
 const STEPS = ['You', 'Progress', 'Priorities', 'Future', 'Project'], last = () => (canProject() ? 5 : 4);
 const BODY = {
-  1: () => `<div id="sem">${semBlock()}</div><div class="stackv"><label>Your branch<input id="f-code" data-f="code" value="${h(S.code)}" placeholder="A4, B4A7 or your BITS ID" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div id="cdc">${cdcBox()}</div></div>`,
+  1: () => `<div id="sem">${semBlock()}</div><div class="stackv"><label>Your branch<input id="f-code" data-f="code" value="${h(S.code)}" placeholder="A4, B4A7 or your BITS ID" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div id="cdc" class="stackv">${cdcBox()}</div></div>`,
   2: () => `<label>Your CGPA<input id="f-cgpa" data-f="cgpa" value="${h(S.cgpa)}" inputmode="decimal" placeholder="Out of 10" autocomplete="off"></label><div id="credits">${creditBox()}</div>`,
   3: () => `<div class="stackv" role="group" aria-labelledby="gl"><span class="lab" id="gl">What matters most?</span><div class="chips" id="goals">${goalChips()}</div></div><div class="stackv"><span class="lab">Fill these in if you want to</span><div class="blanks">${blank('want', 'I want to learn', 'coding, finance')}${blank('avoid', 'I want to avoid', 'essays, exams')}${blank('strong', 'I am good at', 'maths, writing')}</div><div id="want" aria-live="polite">${wantNote()}</div></div><div id="fit">${marks() ? fitBlock() : ''}</div>`,
   4: () => `${marks() ? '' : `<div id="fit">${fitBlock()}</div>`}<div id="study" class="ask">${studyBlock()}</div>`,
@@ -565,7 +572,8 @@ async function needOdd() { if (odd) return true; try { const r = await fetch($('
 const A = {
   open: openCourse, close: () => sheet.close(), edit: () => { UI.edit = !UI.edit; $('#cdc').innerHTML = cdcBox(); },
   sem: async v => { if (E.isOdd(v) && !(await needOdd())) return; redo(() => { S.sem = v; S.base = null; S.added = []; S.did = null; UI.amsg = ''; UI.adding = false;  }); },
-  drop: v => setBase(a => a.filter(x => x !== v)), swap: v => setBase(a => [...a, v]), reset: () => redo(() => { S.base = null; }),
+  evs: v => redo(() => { S.evs = v; S.added = S.added.filter(x => x !== E.EVS); if (S.base) S.base = [...S.base.filter(x => x !== E.EVS), ...(v === S.sem ? [E.EVS] : [])]; }),
+  drop: v => (v === E.EVS && ['2-1', '2-2'].includes(S.sem) ? A.evs(S.sem === '2-1' ? '2-2' : '2-1') : setBase(a => a.filter(x => x !== v))), swap: v => setBase(a => [...a, v]), reset: () => redo(() => { S.base = null; S.evs = null; }),
   adding: () => { UI.adding = true; UI.amsg = ''; put('#cdc', cdcBox()); $('#f-add').focus(); }, add: addCourse, unadd: v => redo(() => { S.added = S.added.filter(x => x !== v);  }),
   did: (v, el) => redo(() => { const k = el.dataset.k, d = did(); S.did = { ...d, [k]: Math.max(0, d[k] + +v) };  }),
   tookit: v => { sheet.close(); redo(() => { S.taken = [...new Set([...S.taken, v])]; }); toast('Marked as taken and hidden', ['Undo', 'back', v]); },

@@ -208,3 +208,10 @@ test('lunch: another section is used when it frees hour 4, 5 or 6, and a day wit
   assert.deepEqual(E.withLunch([day, one]).days, [0]); assert.equal(E.withLunch([one, two, mk('D', sec('L1', 'M 6'))]).ok, false);
 });
 test('the dates students act on are in order', () => { const d = db.dates; assert.ok(d.projects < d.register && d.register < d.classes && d.classes < d.swap && d.swap < d.withdraw && d.withdraw < d.midsems[0] && d.midsems[1] < d.compres[0]); });
+test('EVS moves between 2-1 and 2-2 with the student, and the degree total stays the same', () => {
+  const at = (code, when, sem) => E.atSem(E.moveEvs(E.withDuals(db), code, when), sem).branches[code], sum = (b, sem) => E.creditPlan(b, db, sem);
+  assert.ok(at('A4', null, '2-2').preset.includes(E.EVS)); const done = at('A4', '2-1', '2-2'); assert.ok(!done.preset.includes(E.EVS) && done.before.includes(E.EVS));
+  const left = at('A1', '2-2', '2-2'); assert.ok(left.preset.includes(E.EVS) && !left.before.includes(E.EVS)); assert.ok(!at('A1', null, '2-2').preset.includes(E.EVS));
+  assert.ok(at('B4A7', '2-2', '2-2').preset.includes(E.EVS));
+  const a = sum(at('A4', null, '2-2'), '2-2'), b = sum(done, '2-2'); assert.equal(a.total, b.total); assert.equal(a.left - b.left, 3);
+});

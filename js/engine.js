@@ -265,6 +265,13 @@ export const SEMS = ['2-1', '2-2', '3-1', '3-2', '4-1', '4-2'];
 export const semsOf = b => SEMS.filter(s => (b ? b.sem[s] : s !== '4-2'));
 export const isOdd = sem => sem.endsWith('1');
 /** The same data seen from one semester: that semester's CDCs, and everything before it as finished. */
+/** Environmental Studies is a CDC that part of a batch does in 2-1 and the rest in 2-2, whatever the chart says. `when` is the student's own semester for it. */
+export const EVS = 'BITS F225';
+export function moveEvs(db, code, when) {
+  const b = db.branches[code]; if (!b || !['2-1', '2-2'].includes(when) || b.sem[when].includes(EVS) || !['2-1', '2-2'].some(s => b.sem[s].includes(EVS))) return db;
+  const sem = { ...b.sem }; for (const s of ['2-1', '2-2']) sem[s] = s === when ? [...sem[s], EVS] : sem[s].filter(n => n !== EVS);
+  return { ...db, branches: { ...db.branches, [code]: { ...b, sem } } };
+}
 export function atSem(db, sem) {
   const held = b => (sem === '3-2' && b.held) || [], of = b => (b.sem[sem] || []).filter(n => !held(b).includes(n));
   const have = new Set(db.courses.map(c => c.no)), i = SEMS.indexOf(sem);
