@@ -51,7 +51,7 @@ Not affiliated with BITS Pilani.
 
 The Compare tab has two columns that start empty. Tapping a box lists the best suggestions of each type (`firstPicks()`), and the student can instead type any DEL, HUEL, OPEL or project of the semester (`matches()` in `js/app.js`). Each column has as many rows as the credits left can hold (`moreRows()`): with 8 credits, a 2-credit course and two 3-credit ones make three rows. Rows appear and go as credits are used. Clashes and missing prerequisites are shown, not blocked. Each row of the table has a "Why?" with the working.
 
-The Suggested tab lists the student's own HUELs, DELs and OPELs, in that order, highest past grade first, and nothing is picked for them. A course page (`openCourse()`) puts what decides it on the first screen: whether it fits, how well it suits, the average grade, hours, exams and marking. The rest opens with a tap.
+The Suggested tab lists the student's own HUELs, DELs and OPELs, in that order, highest past grade first, and nothing is picked for them. Below them are the electives that clash and the ones that need another course first (`held()`). A student who did that course as an elective can say so on the page, and it counts from then on. Where a course fits only beside certain sections of a CDC, `sectionsFor()` finds them and the page names them. A course page (`openCourse()`) puts what decides it on the first screen: whether it fits, how well it suits, the average grade, hours, exams and marking. The rest opens with a tap.
 
 ## Search
 

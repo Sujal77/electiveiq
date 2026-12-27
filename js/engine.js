@@ -104,6 +104,7 @@ export function electiveType(c, code, db) {
   if (!c.tags.topics.length) return null;
   if (c.humanities) return 'HUEL';
   if (b.depts.some(d => db.dels?.[d]?.includes(c.no))) return 'DEL'; // another department's course on this branch's official list
+  if (c.bar?.some(d => b.depts.includes(d))) return null; // meant for other branches
   if (c.own && !b.depts.includes(c.dept)) return null; // written for one department's students
   if (c.core && !(OPEN_CORE.includes(c.dept) && !b.depts.includes(c.dept))) return null;
   // One class can be listed under several codes: keep the student's own, or the main one.
@@ -112,20 +113,23 @@ export function electiveType(c, code, db) {
   if (db.courses.some(x => x.same === c.no && (home.includes(x.dept) || b.depts.some(d => db.dels?.[d]?.includes(x.no))))) return null;
   return b.depts.includes(c.dept) ? 'DEL' : 'OPEL';
 }
+/** What students call their branch, for those who type its name instead of its code. "Chem" is left out: it can mean two branches. */
+const CALLED = { A1: 'chemical che', A2: 'civil ce', A3: 'eee ee electrical electricalandelectronics electricalelectronics', A4: 'mech mechanical me', A5: 'pharma pharmacy bpharm bpharma', A7: 'cs cse csis computer computers', A8: 'eni instrumentation electronicsandinstrumentation electronicsinstrumentation instru', AA: 'ece communication electronicsandcommunication electronicscommunication', AB: 'manu manufacturing', AD: 'mnc mac mathematicsandcomputing mathsandcomputing mathscomputing', AJ: 'environmental envs environmentalandsustainability', B1: 'bio biology biological', B2: 'chemistry', B3: 'eco econ economics', B4: 'math maths mathematics', B5: 'phy physics', B7: 'nano semiconductor semiconductorandnano' };
 /** "A4", "b4a7" or a full ID such as 2025A7PS0001P. A dual code gives the dual degree where its chart is loaded, else the first degree. */
 export function branchOf(text, db) {
+  const plain = String(text || '').toLowerCase().replace(/[^a-z]/g, '').replace(/(engineering|engg|sciences?)$/, ''), named = Object.keys(CALLED).find(k => CALLED[k].split(' ').includes(plain)); if (named && db.branches[named]) return named;
   const m = /^(?:20\d\d)?([AB][0-9A-Z])([AB][0-9A-Z])?(?=PS|TS|\d|$)/.exec(String(text || '').toUpperCase().replace(/[^0-9A-Z]/g, ''));
   return m && db.branches[m[1]] ? (m[2] ? [m[1] + m[2], m[2] + m[1]].find(k => db.branches[k]) || m[1] : m[1]) /* A4B1 means B1A4 */ : null;
 }
 /** Prerequisites judged for one student. state: 'unlisted' | 'none' | 'met' | 'missing'.
- *  before = finished before this semester; now = taken this semester, which only satisfies a "~" (co-requisite). */
-export function prereqStatus(c, code, db, now = db.branches[code]?.preset || []) {
+ *  done = electives the student says are finished; before = finished before this semester; now = taken this semester, which only satisfies a "~" (co-requisite). */
+export function prereqStatus(c, code, db, now = db.branches[code]?.preset || [], done = []) {
   if (!c.prereq) return { state: c.unread ? 'unread' : 'unlisted', needs: [] };
   if (!c.prereq.length) return { state: 'none', needs: [] };
   const b = db.branches[code], widen = a => new Set(a.flatMap(n => [n, ...(db.equal.find(g => g.includes(n)) || [])]));
   // A CDC the student removed counts as finished, except when Economics was only swapped with Management.
   const swapped = n => ['ECON F211', 'MGTS F211'].includes(n) && ['ECON F211', 'MGTS F211'].some(x => now.includes(x));
-  const before = widen([...db.first, ...(b?.before || []), ...(b?.preset || []).filter(n => !now.includes(n) && !swapped(n))]), current = widen(now);
+  const before = widen([...done, ...db.first, ...(b?.before || []), ...(b?.preset || []).filter(n => !now.includes(n) && !swapped(n))]), current = widen(now);
   const own = !!b?.preset?.includes(c.no); // the branch's own plan decides when its CDCs are taken
   const title = n => db.names[n] || db.courses.find(x => x.no === n)?.title;
   const needs = c.prereq.map(g => {
@@ -416,6 +420,16 @@ export function solve(courses, pins = {}, lunch = false) {
   };
   if (!go(0, [0, 0, 0, 0, 0, 0])) return { ok: false };
   return { ok: true, picks: groups.map((g, i) => ({ no: g.c.no, kind: g.kind, section: picked[i].secs.find(s => s.id === g.pin) || picked[i].secs[0], same: picked[i].secs.length - 1 })) };
+}
+/** The sections of `base` that leave room for `course`, for each course and kind where some of them don't. */
+export function sectionsFor(base, course) {
+  const out = [];
+  for (const c of base) for (const kind of ['L', 'T', 'P']) {
+    const l = c.sections.filter(x => x.kind === kind); if (l.length < 2) continue;
+    const can = cs => l.filter(x => solve(cs, { [`${c.no}:${kind}`]: x.id }).ok).map(x => x.id), yes = can([...base, course]);
+    if (yes.length < l.length && yes.length < can(base).length) out.push({ no: c.no, title: c.title, kind, yes, not: l.map(x => x.id).filter(x => !yes.includes(x)) });
+  }
+  return out;
 }
 /** The same, trying first for sections that leave a lunch hour every day. `days` are the ones where nothing could. */
 export function withLunch(courses) {

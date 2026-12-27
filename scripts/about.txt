@@ -186,7 +186,8 @@ ECON F212, FIN F212 | Reading a company's accounts and understanding financial m
 ECON F213 | Statistics for economics. | Describing data; Sampling; Estimation; Hypothesis tests; Index numbers; Regression
 ECON F214 | How government policy and the world economy affect business. | Government and market failure; Fiscal and monetary policy; Balance of payments; Trade; Multinationals and foreign investment
 ECON F215 | Using Python, R and MATLAB on economic problems. | Python for economics; Econometrics; Machine learning; Numerical methods; R and MATLAB
-ECON F241 | ~Using statistics to test economic ideas on real data. The Bulletin prints a different course's text under this title, so we left its topics out.
+# The Bulletin prints a different course's text under the titles of ECON F241 and MATH F242, so their topics are left out.
+ECON F241 | ~Using statistics to test economic ideas on real data.
 ECON F242 | A deeper look at how consumers, firms and prices behave. | Choice under risk; Production and cost; Pricing in markets; Pricing of labour and capital; Game theory
 ECON F243 | How whole economies grow, slow down and inflate. | National accounts; Income; IS-LM model; Inflation and unemployment; Consumption; Money supply
 ECON F244 | Why some countries grow rich and others don’t. | Growth models; Harrod-Domar and Solow; Theories of development; Human development; Big push
@@ -294,7 +295,7 @@ MATH F214 | Calculus made rigorous. | Countability; Limits and continuity; Compa
 MATH F215 | Groups and rings: the structure behind number systems. | Sylow theorems; Normal subgroups; Quotient groups; Euclidean rings; Polynomial rings
 MATH F231 | Properties of whole numbers and primes. | Primes and factorization; Congruences; Chinese remainder theorem; Primitive roots; Quadratic reciprocity
 MATH F241 | Transforms and equations used in physics and engineering. | Fourier transforms; Fast Fourier transform; Calculus of variations; Integral equations; Green's functions
-MATH F242 | ~Using mathematics to plan and decide, as in scheduling and transport. The Bulletin prints a different course's text under this title, so we left its topics out.
+MATH F242 | ~Using mathematics to plan and decide, as in scheduling and transport.
 MATH F243 | Networks of points and links, and algorithms on them. | Connectivity; Trees; Planar graphs; Routing and matching; Network algorithms
 MATH F244 | A stronger theory of integration than the one in calculus. | Lebesgue measure; Convergence theorems; Square integrable functions; Abstract spaces
 MATH F311 | Shapes and spaces studied without distance or angle. | Metric and topological spaces; Separation axioms; Urysohn's lemma; Compactness; Fundamental group

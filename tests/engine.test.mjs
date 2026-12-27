@@ -229,3 +229,11 @@ test('the degrees that started recently', () => {
   assert.ok(!d.branches.B5AD.sem['3-2'].includes('MAC F241')); assert.ok(d.branches.B7A3.sem['3-1'].includes('EEE F214')); assert.ok(!d.branches.B4AD.sem['3-1'].includes('MAC F214'), 'same subject once');
   assert.equal(E.branchOf('2024ADPS0001P', d), 'AD'); assert.equal(E.branchOf('2025B7AD0001P', d), 'B7AD'); assert.equal(E.electiveType(db.courses.find(c => c.no === 'MAC F411'), 'AD', E.atSem(db, '3-2')), 'DEL');
 });
+test('branches can be typed by name', () => { for (const [t, k] of [['Mechanical', 'A4'], ['mech', 'A4'], ['CSE', 'A7'], ['Computer Science', 'A7'], ['EEE', 'A3'], ['Electronics and Instrumentation Engineering', 'A8'], ['chemistry', 'B2'], ['Chemical Engg', 'A1'], ['chem', null], ['a4', 'A4'], ['2025A4PS0123P', 'A4'], ['A9', null]]) assert.equal(E.branchOf(t, db), k, t); });
+test('an elective finished earlier counts for prerequisites', () => { const s = d => E.prereqStatus(C('ECON F355') && { no: 'X F1', prereq: [['ECON F354']] }, 'A4', db, db.branches.A4.preset, d).state; assert.equal(s([]), 'missing'); assert.equal(s(['ECON F354']), 'met'); assert.equal(s(['FIN F311']), 'met', 'the same course under another code'); });
+test('sections that must be picked really are the ones that work', () => {
+  const base = db.branches.A4.preset.map(C); let n = 0;
+  for (const c of db.courses) { if (!E.electiveType(c, 'A4', db) || !E.fits(base, c).ok) continue; for (const x of E.sectionsFor(base, c)) { n++; assert.ok(x.yes.length, c.no); for (const id of x.not) assert.ok(!E.solve([...base, c], { [x.no + ':' + x.kind]: id }).ok); } }
+  assert.ok(n > 20); assert.deepEqual(E.sectionsFor(base, C('ME F485')).map(x => [x.no, x.yes]), E.sectionsFor(base, C('AN F312')).map(x => [x.no, x.yes]));
+});
+test('the course for students outside computer science is not offered to them', () => { const d = at('3-1'), c = d.courses.find(x => x.no === 'BITS F232'); assert.equal(E.electiveType(c, 'A7', d), null); assert.equal(E.electiveType(c, 'AD', d), null); assert.equal(E.electiveType(c, 'A4', d), 'OPEL'); });
