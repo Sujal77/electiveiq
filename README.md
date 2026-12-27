@@ -27,7 +27,10 @@ Live: https://sujal77.github.io/electiveiq/
 | `scripts/build-data.mjs` | Branch codes, CDC lists, and the data build |
 
 ## Data
-- Slots, faculty and exams: official Pilani timetables: the tentative one for Second Semester 2026-27 (23 December 2026) and First Semester 2026-27 (17 August 2026). CDC lists: Details of Programmes.
+- Slots, faculty and exams: official Pilani timetables: the tentative one for Second Semester 2026-27 (23 December 2026) and First Semester 2026-27 (26 November 2026). CDC lists: Details of Programmes.
+- How each course is marked: the First Semester 2026-27 handouts on the AUGSD student site, facts only, in `scripts/handouts.txt` (read 27 December 2026). Courses whose parts could not be read to exactly 100% are left out.
+- Dates and the project deadline: Academic Calendar 2026-27 and the project notice of 16 October 2026, in `scripts/build-data.mjs`.
+- StudyDeck, Nalanda and the library's past papers need a BITS sign-in, so the site only links to them.
 - Prerequisites: official list of 22 November 2025. An elective is left out when it needs a course beyond first year and the branch's 2-1 CDCs. A course studied in 2-2 does not count, unless the list allows it alongside. Courses with no entry in the list say so.
 - Two exams at the same time rule an elective out. Two on the same day do not: the site shows them, and they lower a pick only if it is a weak match for the career.
 - A student can type their own project topic, or say what interests them and get the closest listed areas. The matching is by words (`areaMatch`).

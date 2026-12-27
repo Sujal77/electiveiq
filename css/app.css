@@ -257,3 +257,6 @@ footer #me:empty{display:none}footer #me{margin-right:22px}footer #me button,[da
 .tip{position:absolute;z-index:3;max-width:230px;padding:7px 13px 6px;background:#fffdf7;color:#132620;font-weight:600;font-size:15px;line-height:1.25;border-radius:2px;pointer-events:none;opacity:0;transform:translateY(6px) rotate(-1.5deg);transition:opacity .14s,transform .18s}.tip.up{opacity:1;transform:rotate(-1.5deg)}.stage.over{cursor:pointer}.held .tip{opacity:0}.jot{transition:opacity .2s}.held .jot{opacity:0}
 @media(max-width:860px){.jot{position:static;width:auto;font-size:18px;text-align:center;transform:rotate(-2deg)}.jot svg{display:none}}
 @media(prefers-reduced-motion:reduce){.steam path,.jot path{animation:none}.steam path{stroke-dasharray:none}}
+.mk{list-style:none;padding:0;margin:10px 0 12px;display:grid;gap:10px}.mk li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 52px;gap:12px;align-items:center;line-height:1.25}.mk small{display:block;font-size:13px}.mk .bar2{width:100%}.mk b{text-align:right;font-variant-numeric:tabular-nums lining-nums}
+@media(max-width:620px){.mk li{grid-template-columns:minmax(0,138px) minmax(0,1fr) 46px;gap:10px}}
+.shut{margin:0}.shut button{margin-left:6px}

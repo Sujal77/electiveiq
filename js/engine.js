@@ -368,6 +368,8 @@ export const mixWeights = p => MIXW[p.priority] || MIXW.balanced;
 const masks = slots => { const m = [0, 0, 0, 0, 0, 0]; for (const s of slots) m[s.d] |= 1 << s.h; return m; };
 const hit = (a, b) => { for (let i = 0; i < 6; i++) if (a[i] & b[i]) return true; return false; };
 const add = (a, b) => a.map((x, i) => x | b[i]);
+/** Days with hours 4, 5 and 6 all taken. The timetable asks students to keep one of them free for lunch. */
+const LUNCH = 1 << 4 | 1 << 5 | 1 << 6, hungry = m => m.flatMap((x, d) => ((x & LUNCH) === LUNCH ? [d] : []));
 const cache = new WeakMap();
 /** Sections that meet at identical times are one choice for clash purposes. */
 function choices(c) {
@@ -392,7 +394,7 @@ export function sameDay(course, others) {
   });
 }
 /** Finds one section of each kind for every course with no overlap. pins: {"ME F219:L":"L1"} */
-export function solve(courses, pins = {}) {
+export function solve(courses, pins = {}, lunch = false) {
   const groups = courses.flatMap(choices).map(g => {
     const pin = pins[g.c.no + ':' + g.kind];
     return pin && g.opts.some(o => o.secs.some(s => s.id === pin)) ? { ...g, pin, opts: g.opts.filter(o => o.secs.some(s => s.id === pin)) } : g;
@@ -401,11 +403,16 @@ export function solve(courses, pins = {}) {
   const go = (i, busy) => {
     if (i === groups.length) return true;
     if (++steps > 20000) return false;
-    for (const o of groups[i].opts) if (!hit(busy, o.m)) { picked[i] = o; if (go(i + 1, add(busy, o.m))) return true; }
+    for (const o of groups[i].opts) if (!hit(busy, o.m) && !(lunch && hungry(add(busy, o.m)).length)) { picked[i] = o; if (go(i + 1, add(busy, o.m))) return true; }
     return false;
   };
   if (!go(0, [0, 0, 0, 0, 0, 0])) return { ok: false };
   return { ok: true, picks: groups.map((g, i) => ({ no: g.c.no, kind: g.kind, section: picked[i].secs.find(s => s.id === g.pin) || picked[i].secs[0], same: picked[i].secs.length - 1 })) };
+}
+/** The same, trying first for sections that leave a lunch hour every day. `days` are the ones where nothing could. */
+export function withLunch(courses) {
+  const a = solve(courses, {}, true); if (a.ok) return { ...a, days: [] };
+  const b = solve(courses); return b.ok ? { ...b, days: hungry(b.picks.reduce((m, p) => add(m, masks(p.section.slots)), [0, 0, 0, 0, 0, 0])) } : b;
 }
 /** Explains a failure: which pairs of courses can never sit together. */
 export function pairClashes(courses, pins = {}) {

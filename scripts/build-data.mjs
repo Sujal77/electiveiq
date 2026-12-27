@@ -6,7 +6,9 @@ const load = (...files) => { const { courses, errors } = parseRows(files.map(f =
 const courses = load('even-rows.txt'), odd = load('odd-rows.txt');
 const tags = new Map(['tags.txt', 'tags-odd.txt'].flatMap(f => readFileSync(new URL(f, here), 'utf8').split('\n')).filter(l => l && l[0] !== '#').map(l => { const [n, t, s, y] = l.split('|'); return [n, { topics: t.split(' '), skills: s.split(' '), styles: y.split(' ') }]; }));
 // Ran last even semester, not in this one. Our notes on them stay in the text files, and the site says they are not running.
-const last = readFileSync(new URL('not-now.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => l.split('|')), gone = new Set(last.map(x => x[0]));
+const last = readFileSync(new URL('not-now.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => l.split('|')), gone = new Set([...last.map(x => x[0]),
+  // Cancelled during First Semester 2026-27: gone from its timetable of 26 November 2026.
+  'BITS F437', 'ECON F415', 'ME F423', 'ME F428']);
 // GS F342 runs in this timetable but is missing from the document's Pool of Humanities courses.
 const notInPool = new Set(['GS F342']);
 const required = new Set(['BITS F225', 'ECON F211', 'MGTS F211', 'MATH F211']);
@@ -16,7 +18,7 @@ const mark = (list, pairs) => { for (const [a, b] of pairs) list.find(c => c.no 
 const EEE8 = ['F241', 'F242', 'F243', 'F244', 'F341', 'F342', 'F424', 'F432', 'F216'];
 mark(courses, [...EEE8.map(n => [`INSTR ${n}`, `EEE ${n}`]), ...EEE8.slice(0, 5).map(n => [`ECE ${n}`, `EEE ${n}`]), ['CS F241', 'EEE F241'], ['MF F221', 'ME F221'], ['MF F320', 'ME F320'], ['MF F421', 'MF F319'], ['FIN F212', 'ECON F212'], ['FIN F311', 'ECON F354'], ['FIN F313', 'ECON F412'], ['FIN F315', 'ECON F315']]);
 alias(odd, 'ECE', 'EEE', ['F211', 'F212', 'F214', 'F215', 'F311', 'F434']); alias(odd, 'INSTR', 'EEE', ['F211', 'F212', 'F214', 'F215', 'F313']); alias(odd, 'CS', 'EEE', ['F215']); alias(odd, 'MF', 'ME', ['F211', 'F216', 'F314']);
-mark(odd, [['BITS F482', 'ECON F414'], ['BITS F468', 'ECON F415'], ['BITS F494', 'CE F434']]);
+mark(odd, [['BITS F482', 'ECON F414'], ['BITS F494', 'CE F434'], ['FIN F212', 'ECON F212'], ['FIN F313', 'ECON F412'], ['FIN F315', 'ECON F315']]);
 // Name, departments, then the CDCs of 2-1, 2-2, 3-1 and 3-2, from the semester charts in Details of Programmes. Last: DEL courses needed, and a note.
 const S21 = 'MATH F211', E = 'BITS F225';
 const PLAN = {
@@ -65,6 +67,22 @@ for (const l of readFileSync(new URL('projects.txt', here), 'utf8').split('\n').
   if (l[0] === '@') projects.depts[f[0].slice(1)] = { name: f[1], hours: f[2], url: `https://www.bits-pilani.ac.in/pilani/${f[3]}/` };
   else { if (!projects.depts[f[0]] || f.length !== 6) throw new Error('Bad project line: ' + l); projects.areas.push({ dept: f[0], id: f[1], title: f[2], topics: f[3].split(' '), skills: f[4].split(' '), profs: f[5] ? f[5].split('; ') : [] }); }
 }
+// How a course was marked, from its handout: [[[part, weight], ...], midsem and compre book rule]. The parts must add up to 100.
+const PARTS = new Set(['mid', 'comp', 'quiz', 'tut', 'lab', 'asg', 'proj', 'pres', 'part', 'cont']), handout = new Map();
+for (const l of readFileSync(new URL('handouts.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#')) {
+  const [no, list, book] = l.split('|'), v = list.split(', ').map(x => { const [k, n] = x.split(' '); return [k, +n]; });
+  if (handout.has(no) || !/^[cob-]{2}$/.test(book) || v.some(([k, n]) => !PARTS.has(k) || !(n > 0)) || Math.abs(v.reduce((a, x) => a + x[1], 0) - 100) > .01) throw new Error('Bad handout line: ' + l);
+  if (![...courses, ...odd].some(c => c.no === no) && !gone.has(no)) throw new Error('handouts.txt: unknown course ' + no);
+  handout.set(no, [v, book]);
+}
+const marking = c => handout.get(c.no) ?? handout.get(c.same) ?? EQUAL.find(g => g.includes(c.no))?.map(n => handout.get(n)).find(Boolean);
+// The kind of work in a course is judged from its title, and corrected by its handout where we have one.
+const kinds = (styles, how) => {
+  if (!how) return styles;
+  const w = Object.fromEntries(how[0]), sum = (...k) => k.reduce((a, x) => a + (w[x] || 0), 0), open = sum('asg', 'proj', 'pres', 'cont') > 0;
+  const is = { exams: sum('mid', 'comp') >= 65, quizzes: sum('quiz', 'tut') >= 20, labs: sum('lab') >= 10, projects: sum('proj') >= 10 || (!sum('proj') && open && styles.includes('projects')), presentations: sum('pres') >= 10 || (open && styles.includes('presentations')), writing: open && styles.includes('writing') };
+  return Object.keys(is).filter(k => is[k]);
+};
 const evenNo = new Set(courses.map(c => c.no)), oddNo = new Set(odd.map(c => c.no));
 // No project areas are listed for Pharmacy in the guide, but its students can still bring their own topic.
 projects.depts.PHA = { name: 'Pharmacy' };
@@ -81,7 +99,7 @@ const finish = (list, other) => list.map(c => {
   if (!own && !cdc && !FIRST.some(f => f[0] === c.no)) throw new Error('No tags for ' + c.no);
   const humanities = (['GS', 'HSS'].includes(dept) || ['BITS F214', 'BITS F226', 'BITS F385'].includes(c.no)) && !notInPool.has(c.no);
   const seen = evenNo.has(c.no) || evenNo.has(c.same); // the prerequisites list was read for the even-semester courses
-  return { ...c, dept, humanities, institute: required.has(c.no), core: second.has(c.no) || / F1/.test(c.no) || (third.has(c.no) && !own), own: ['CHE F315', 'CE F416', 'BITS F218', 'BITS F219', 'PHY F214', 'BIO F231'].includes(c.no) || undefined, both: other.has(c.no) || other.has(c.same) || undefined, was: (list === odd && gone.has(c.no)) || undefined, past: past.get(c.no) ?? (c.no === 'MF F421' ? undefined : past.get(c.same)), prereq: pre.get(c.no) ?? pre.get(c.same) ?? null, unread: (!seen && !cdc) || undefined, tags: own || { topics: [], skills: [], styles: [] } };
+  return { ...c, dept, humanities, institute: required.has(c.no), core: second.has(c.no) || / F1/.test(c.no) || (third.has(c.no) && !own), own: ['CHE F315', 'CE F416', 'BITS F218', 'BITS F219', 'PHY F214', 'BIO F231'].includes(c.no) || undefined, both: other.has(c.no) || other.has(c.same) || undefined, was: (list === odd && gone.has(c.no)) || undefined, past: past.get(c.no) ?? (c.no === 'MF F421' ? undefined : past.get(c.same)), prereq: pre.get(c.no) ?? pre.get(c.same) ?? null, unread: (!seen && !cdc) || undefined, how: marking(c), tags: own ? { ...own, styles: kinds(own.styles, marking(c)) } : { topics: [], skills: [], styles: [] } };
 });
 const out = finish(courses, oddNo), oddOut = finish(odd, evenNo);
 const known = new Map([...FIRST, ...NOHOURS].map(([n, t, u]) => [n, { t, u }])); for (const c of [...oddOut, ...out]) known.set(c.no, { t: c.title, u: c.U });
@@ -89,7 +107,7 @@ const units = {}, titles = {};
 for (const n of new Set([...FIRST.map(f => f[0]), ...Object.values(PLAN).flatMap(p => p[2].flatMap(x => x.split(',')))])) { const k = known.get(n); if (!k?.u) throw new Error('No units for ' + n); units[n] = k.u; titles[n] = k.t; }
 const only = (list, other) => list.filter(c => !other.has(c.no)).map(c => [c.no, c.title]);
 const EVEN = { title: 'Tentative timetable, Second Semester 2026-27 (23 December 2026)', url: 'https://academic.bits-pilani.ac.in/', semester: 'Second Semester 2026-27' };
-const ODD = { title: 'Timetable, First Semester 2026-27 (17 August 2026)', url: 'https://academic.bits-pilani.ac.in/Downloads/Time-Table/Timetable_17_Aug_2026_4fdfacd4-f4d2-4008-b8d7-5f9f8de95a1e.pdf', semester: 'First Semester 2026-27' };
+const ODD = { title: 'Timetable, First Semester 2026-27 (26 November 2026)', url: 'https://academic.bits-pilani.ac.in/Downloads/Time-Table/Timetable_26_Nov_2026_9ae328ea-d5de-481c-a47b-8b76b2f44cf4.pdf', semester: 'First Semester 2026-27' };
 // Minors: name|courses|units|core|electives|note, then titles of the courses that are in neither timetable.
 const minors = { title: 'Academic Bulletin 2025-26', url: 'https://www.bits-pilani.ac.in/wp-content/uploads/uploadsnew/Academic-Bulletin-2025-26.pdf', titles: {}, list: [] };
 for (const l of readFileSync(new URL('minors.txt', here), 'utf8').split('\n').filter(l => l && l[0] !== '#')) {
@@ -105,6 +123,9 @@ const db = {
  
   structure: { title: 'Details of Programmes', url: 'https://www.bits-pilani.ac.in/wp-content/uploads/DETAILS_OF_PROGRAMMES.pdf' },
   prereqs: { title: 'Prerequisites list (22 November 2025)', url: 'https://academic.bits-pilani.ac.in/Downloads/Pre-requisite_Website_22-11-2025.pdf' },
+  // Academic Calendar 2026-27 (15 September 2026) and the project notice of 16 October 2026, both on the AUGSD site.
+  dates: { url: 'https://academic.bits-pilani.ac.in/Downloads/Academic_Calendar_2026_27_15_Sep_2026.pdf', projects: '2026-12-20', projectsUrl: 'https://academic.bits-pilani.ac.in/Downloads/NOTICE_Project_Application_For_II_Sem_2026-2027.pdf', register: '2027-01-06', classes: '2027-01-07', swap: '2027-01-23', withdraw: '2027-02-25', midsems: ['2027-03-08', '2027-03-15'], compres: ['2027-05-03', '2027-05-18'] },
+  links: { handouts: 'https://academic.bits-pilani.ac.in/Student/All_Courses_Handouts/All_Courses_Handouts_Part_II.aspx', studydeck: 'https://studydeck.bits-sutechteam.org/resources', papers: 'https://library.bits-pilani.ac.in/me/pyq/Pilani', nalanda: 'https://nalanda.bits-pilani.ac.in', augsd: 'https://academic.bits-pilani.ac.in' },
   curve: { title: 'The Curve', url: 'https://curve.thepilani.online' },
   dels: { url: 'https://www.bits-pilani.ac.in/wp-content/uploads/DETAILS_OF_PROGRAMMES.pdf', ...dels },
   projects,

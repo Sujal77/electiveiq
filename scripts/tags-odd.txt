@@ -64,7 +64,6 @@ ECON F341|policy economics finance|analysis reading|exams
 ECON F342|data economics math|quant coding|exams projects
 ECON F343|policy economics society|analysis writing|exams writing
 ECON F413|finance math data|quant coding|exams projects
-ECON F415|entrepreneurship management marketing|creative speaking|projects presentations
 ECON F417|finance management|quant reading|exams
 EEE F314|electronics systems|coding handson|labs exams
 EEE F346|systems electronics|quant reading|exams

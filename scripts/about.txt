@@ -203,7 +203,6 @@ ECON F354, FIN F311 | Futures, options and swaps, and using them to control risk
 ECON F355 | Working out what a business is worth and why. | Maximizing value; Stakeholders; Competitive analysis; Value chain; Valuation; Strategic investment
 ECON F412 | Picking shares and building a portfolio. | Securities markets; Fundamental and technical analysis; Portfolio theory; CAPM; Options and futures
 ECON F413 | Building financial products out of simpler contracts. | Forward contracts; Interest rate products; Swaps; Options; Volatility trading; Monte Carlo simulation
-ECON F415 | Turning an idea into a startup, from market study to pitch. | Idea to opportunity; Market analysis; Pitch deck; Lean startups; Funding; Exit
 ECON F417 | ~How risk is measured, shared and insured.
 ECON F435 | ~Finding out what customers want, using surveys and data.
 EEE F216, INSTR F216 | Simulating diodes and transistors on a computer to see what happens inside them. | Sentaurus TCAD software; Diodes; Bipolar transistors; MOSFETs; MOS capacitors

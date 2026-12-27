@@ -1,0 +1,197 @@
+# How each course is marked, in %, from the course handouts of First Semester 2026-27 (AUGSD student site, read 27 December 2026). Facts only; the handouts themselves stay on AUGSD.
+# COURSE|part weight, ...|midsem and compre: c closed book, o open book, b partly or either, - not said or no such exam
+# mid comp; quiz = quizzes and class tests; tut = tutorial tests; lab; asg = assignments; proj; pres = presentations; part = class participation; cont = quizzes, assignments and other work through the semester
+# Left out: handouts where we could not read parts that add up to 100. A course's other codes share its line.
+AN F314|mid 30, comp 40, quiz 15, proj 15|oo
+BIO F211|mid 30, comp 35, quiz 25, asg 10|cb
+BIO F212|mid 20, comp 35, lab 30, quiz 10, asg 5|cb
+BIO F213|mid 25, comp 35, quiz 20, lab 10, asg 10|cb
+BIO F214|mid 30, comp 40, quiz 30|cb
+BIO F311|mid 35, comp 40, cont 25|cb
+BIO F312|mid 30, comp 45, quiz 15, lab 10|cb
+BIO F313|mid 25, comp 40, quiz 20, asg 15|cb
+BIO F417|comp 40, cont 25, proj 25, quiz 10|-b
+BIO F418|mid 10, comp 45, lab 30, cont 15|-b
+BIO F421|mid 30, comp 40, cont 30|cb
+BIOT F424|mid 25, comp 35, quiz 20, asg 20|cb
+BITS F214|mid 30, comp 35, asg 30, part 5|cc
+BITS F219|mid 30, comp 40, lab 20, quiz 10|bc
+BITS F225|mid 35, comp 45, quiz 20|cc
+BITS F232|mid 25, comp 35, lab 40|cb
+BITS F314|mid 30, comp 40, quiz 30|oc
+BITS F327|mid 20, comp 35, proj 45|cb
+BITS F343|mid 30, comp 40, quiz 20, pres 10|co
+BITS F364|mid 30, comp 40, asg 30|oc
+BITS F415|mid 25, comp 40, proj 25, quiz 10|cb
+BITS F416|mid 25, comp 40, asg 25, quiz 10|bb
+BITS F428|mid 25, comp 45, asg 20, quiz 10|cc
+BITS F429|mid 30, comp 40, proj 20, quiz 10|bb
+BITS F431|mid 30, comp 40, asg 30|oc
+BITS F446|mid 30, comp 40, tut 20, quiz 6, proj 2, asg 2|cb
+BITS F462|mid 25, comp 40, asg 25, quiz 10|cb
+BITS F463|mid 30, comp 40, quiz 20, asg 10|co
+BITS F464|mid 30, comp 40, quiz 20, lab 10|cb
+BITS F468|proj 80, part 20|--
+BITS F471|comp 35, proj 60, lab 5|-b
+BITS F482|mid 30, comp 30, asg 15, proj 15, quiz 10|cb
+BITS F494|mid 30, comp 40, cont 30|bb
+CE F211|mid 35, comp 45, tut 20|cc
+CE F213|mid 25, comp 35, tut 15, lab 15, quiz 10|cc
+CE F230|mid 25, comp 35, lab 20, tut 12, part 8|cb
+CE F231|mid 25, comp 35, tut 30, part 10|bb
+CE F312|mid 20, comp 30, lab 30, tut 10, part 10|cb
+CE F313|mid 25, comp 45, quiz 30|cc
+CE F320|mid 30, comp 45, tut 25|cc
+CE F331|comp 40, quiz 30, proj 30|-o
+CE F417|comp 35, proj 30, asg 20, pres 15|-o
+CE F434|mid 30, comp 40, cont 30|bb
+CHE F211|mid 30, comp 40, tut 20, asg 5, part 5|bc
+CHE F212|mid 30, comp 40, tut 20, asg 10|cb
+CHE F213|mid 30, comp 40, tut 20, quiz 10|bb
+CHE F214|mid 25, comp 35, quiz 30, proj 10|cb
+CHE F311|mid 30, comp 40, tut 15, quiz 10, asg 5|cb
+CHE F312|lab 70, comp 30|-c
+CHE F313|mid 30, comp 40, tut 15, quiz 10, asg 5|cb
+CHE F314|mid 30, comp 40, asg 20, quiz 10|cc
+CHE F411|comp 40, asg 35, quiz 15, pres 10|-c
+CHE F415|mid 30, comp 40, proj 20, quiz 10|co
+CHE F497|comp 40, asg 45, quiz 15|-b
+CHEM F212|mid 26, comp 40, quiz 24, part 10|cb
+CHEM F213|mid 30, comp 40, quiz 30|cb
+CHEM F214|mid 30, comp 40, tut 30|cb
+CHEM F311|mid 25, comp 40, quiz 25, part 10|cb
+CHEM F312|mid 30, comp 40, quiz 30|bb
+CHEM F313|mid 17, comp 33, lab 30, quiz 13, part 7|cb
+CHEM F320|mid 10, comp 15, lab 75|cc
+CHEM F330|mid 30, comp 40, quiz 25, lab 5|--
+CHEM F333|mid 30, comp 40, quiz 30|cb
+CHEM F335|mid 30, comp 40, cont 30|cb
+CHEM F337|mid 30, comp 40, quiz 30|bb
+CS F213|mid 25, comp 35, lab 32.5, quiz 7.5|c-
+CS F215|mid 25, comp 35, lab 22, quiz 10, part 8|bb
+CS F222|mid 25, comp 35, quiz 30, part 10|cb
+CS F301|mid 30, comp 45, quiz 25|oc
+CS F317|mid 20, comp 35, proj 35, quiz 10|cb
+CS F320|mid 30, comp 40, lab 20, quiz 10|cb
+CS F342|mid 30, comp 45, lab 25|cc
+CS F351|mid 30, comp 40, quiz 30|ob
+CS F372|mid 35, comp 40, tut 25|oc
+CS F407|mid 25, comp 35, proj 30, quiz 10|cc
+CS F415|mid 25, comp 40, cont 35|cb
+CS F425|mid 25, comp 35, proj 20, lab 10, quiz 10|cb
+CS F429|mid 25, comp 35, asg 35, quiz 5|cb
+CS F469|mid 30, comp 35, proj 25, quiz 10|cb
+ECE F211|mid 25, comp 35, lab 20, quiz 13, part 7|oc
+ECE F214|mid 30, comp 43, quiz 20, part 7|ob
+ECE F311|mid 25, comp 35, lab 25, quiz 15|co
+ECE F314|mid 30, comp 40, quiz 30|cb
+ECE F331|mid 30, comp 35, lab 20, quiz 15|cb
+ECE F434|mid 30, comp 40, lab 15, quiz 15|cb
+ECON F211|mid 30, comp 40, quiz 25, part 5|cb
+ECON F212|mid 30, comp 40, quiz 30|cb
+ECON F213|mid 25, comp 40, quiz 30, part 5|oc
+ECON F214|mid 30, comp 50, quiz 20|cb
+ECON F311|mid 25, comp 40, quiz 20, asg 10, part 5|cb
+ECON F312|mid 25, comp 40, tut 20, asg 10, part 5|cb
+ECON F313|mid 30, comp 40, tut 20, part 10|cb
+ECON F315|mid 30, comp 40, quiz 15, asg 15|cb
+ECON F354|mid 30, comp 40, cont 30|cb
+ECON F355|mid 30, comp 40, quiz 30|cb
+ECON F412|mid 35, comp 40, asg 15, quiz 10|cb
+ECON F413|mid 30, comp 40, cont 30|cb
+ECON F417|mid 30, comp 40, cont 20, proj 10|cb
+EEE F244|mid 30, comp 40, asg 30|bb
+EEE F313|mid 25, comp 35, tut 20, lab 20|bb
+EEE F314|mid 25, comp 25, lab 25, proj 25|cb
+EEE F346|mid 30, comp 40, quiz 20, asg 10|cb
+EEE F411|mid 30, comp 40, lab 15, proj 15|cc
+EEE F422|mid 25, comp 40, quiz 20, asg 15|bb
+EEE F426|mid 30, comp 40, quiz 20, asg 10|cb
+EEE F435|mid 30, comp 40, asg 15, proj 15|cc
+EEE F437|mid 30, comp 40, quiz 15, lab 15|cb
+EEE F472|mid 25, comp 40, quiz 15, asg 15, part 5|cb
+FIN F414|mid 25, comp 40, asg 20, quiz 15|bb
+GS F211|mid 30, comp 40, asg 20, pres 5, part 5|cc
+GS F212|mid 30, comp 40, quiz 20, part 10|cb
+GS F213|mid 30, comp 40, quiz 20, part 10|cb
+GS F221|mid 30, comp 35, pres 35|cc
+GS F222|lab 100|--
+GS F223|mid 30, comp 30, asg 30, part 10|cc
+GS F224|mid 25, comp 35, asg 40|cc
+GS F232|mid 30, comp 40, quiz 30|cc
+GS F233|mid 30, comp 35, asg 30, part 5|cc
+GS F241|mid 20, comp 30, asg 50|oo
+GS F243|mid 30, comp 40, asg 25, part 5|cc
+GS F245|mid 30, comp 30, asg 35, part 5|cb
+GS F311|mid 30, comp 40, asg 30|--
+GS F312|mid 30, comp 40, quiz 10, asg 10, part 10|cc
+GS F313|mid 30, comp 40, asg 20, quiz 10|co
+GS F321|mid 30, comp 40, asg 30|cc
+GS F322|mid 30, comp 35, asg 35|oo
+GS F342|mid 30, comp 40, asg 30|cc
+GS F344|mid 30, comp 35, asg 35|cc
+HSS F221|mid 30, comp 35, asg 35|oo
+HSS F222|mid 30, comp 40, asg 25, part 5|cc
+HSS F223|mid 25, comp 35, lab 20, quiz 10, asg 10|o-
+HSS F227|mid 25, comp 35, asg 35, part 5|cb
+HSS F235|mid 30, comp 40, asg 30|cc
+HSS F316|mid 20, comp 40, asg 35, part 5|-o
+HSS F323|mid 25, comp 30, quiz 30, asg 10, part 5|co
+HSS F324|mid 25, comp 35, asg 30, pres 10|oo
+HSS F343|mid 30, comp 40, asg 30|cc
+HSS F346|mid 30, comp 40, asg 20, pres 5, part 5|cc
+HSS F349|mid 25, comp 35, asg 40|cc
+INSTR F311|mid 25, comp 40, lab 25, quiz 10|oc
+INSTR F312|mid 30, comp 45, quiz 15, proj 10|cb
+MATH F211|mid 35, comp 45, quiz 20|cb
+MATH F212|mid 35, comp 45, quiz 20|cb
+MATH F213|mid 35, comp 45, quiz 20|cc
+MATH F215|mid 35, comp 45, quiz 20|cb
+MATH F311|mid 30, comp 40, quiz 30|cb
+MATH F312|mid 35, comp 45, quiz 18, asg 2|oc
+MATH F313|mid 35, comp 45, quiz 20|oc
+MATH F421|mid 35, comp 45, quiz 20|co
+MATH F428|mid 25, comp 35, lab 15, quiz 15, asg 10|cb
+MATH F432|mid 25, comp 40, asg 20, quiz 15|bo
+ME F211|mid 30, comp 40, tut 20, quiz 10|cb
+ME F212|mid 25, comp 45, tut 30|oo
+ME F216|mid 25, comp 35, tut 20, lab 20|cb
+ME F217|mid 25, comp 35, lab 25, quiz 15|co
+ME F314|mid 30, comp 40, tut 30|oo
+ME F315|mid 25, comp 35, tut 20, lab 20|oc
+ME F316|mid 30, comp 40, tut 20, quiz 10|cc
+ME F317|mid 30, comp 40, quiz 20, proj 10|cb
+ME F321|mid 20, comp 30, proj 40, quiz 10|bb
+ME F323|mid 30, comp 40, cont 15, quiz 15|cb
+ME F340|mid 30, comp 40, lab 15, proj 15|cc
+ME F415|mid 30, comp 40, quiz 15, proj 15|oo
+ME F427|mid 30, comp 40, quiz 30|cb
+ME F443|mid 30, comp 35, cont 35|oc
+ME F461|mid 25, comp 40, asg 25, quiz 10|cb
+MF F217|mid 30, comp 40, lab 30|cc
+MF F218|mid 25, comp 35, lab 25, quiz 10, part 5|ob
+MF F315|mid 20, comp 25, lab 30, quiz 25|--
+MF F316|mid 30, comp 35, asg 20, lab 15|oc
+MF F418|mid 30, comp 40, asg 20, quiz 10|cb
+MF F422|mid 25, comp 35, asg 30, quiz 10|cb
+PHA F211|mid 30, comp 35, lab 20, quiz 15|cb
+PHA F242|mid 25, comp 40, lab 25, quiz 10|cb
+PHA F311|mid 28, comp 40, cont 32|cb
+PHA F312|mid 25, comp 35, lab 30, part 10|co
+PHA F313|mid 30, comp 35, cont 35|cb
+PHA F315|mid 20, comp 35, lab 30, quiz 15|oc
+PHA F413|mid 25, comp 45, cont 30|cb
+PHA F415|mid 28, comp 38, cont 34|cb
+PHA F419|mid 30, comp 40, quiz 10, asg 10, pres 10|cc
+PHY F211|mid 30, comp 40, tut 24, asg 6|cb
+PHY F212|mid 30, comp 40, tut 21, asg 9|cb
+PHY F213|mid 30, comp 40, tut 20, part 10|oc
+PHY F214|lab 70, comp 30|--
+PHY F311|mid 30, comp 40, tut 30|bb
+PHY F312|mid 30, comp 40, quiz 30|bb
+PHY F313|mid 30, comp 40, quiz 30|cb
+PHY F318|mid 30, comp 40, tut 30|cb
+PHY F413|mid 25, comp 35, tut 20, proj 20|cb
+PHY F416|comp 40, pres 45, tut 15|-c
+PHY F422|mid 25, comp 45, quiz 20, asg 10|cb
+PHY F426|mid 25, comp 40, cont 35|cb

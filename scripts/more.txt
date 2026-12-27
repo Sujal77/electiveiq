@@ -182,7 +182,6 @@ ECON F354|These contracts can protect a business or sink it. You learn how they 
 ECON F355|It joins the story of a business with its numbers. Useful for investment, consulting and startup careers.
 ECON F412|It teaches you to judge a share on evidence and to spread risk. This is study material, not advice on what to buy.
 ECON F413|It treats finance as construction: complex products are taken apart and rebuilt from simple ones. Expect a good deal of mathematics.
-ECON F415|You work through what an investor would ask: who the customer is, what the competition does and how the business makes money.
 ECON F417|Going by the title, it covers how insurers price uncertain events and how people and firms protect themselves.
 ECON F435|Going by the title, it is about planning a study, asking good questions and turning answers into decisions.
 EEE F312|It explains why a fault in one place can put out the lights in another, and how engineers prevent that.

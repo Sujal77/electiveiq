@@ -163,3 +163,7 @@ SAN G515|Emergency Sanitation and Leadership
 BIO F352|Cell and Tissue Culture Technology
 BIO F422|Fundamentals of Tissue Engineering
 DE G513|Tribology
+ECON F415|New Venture Creation
+ME F423|Microfluidics and Its Applications
+ME F428|Smart Materials
+BITS F437|Technical Communication
