@@ -235,7 +235,7 @@ const cdcBox = () => (halfDual() ? (M.b ? `<small>That’s one degree. Add the o
 /** Two codes were typed and only the first is one we know. */
 const lostHalf = () => { const x = /^([AB][0-9A-Z])([AB][0-9A-Z])$/.exec(S.code.toUpperCase().replace(/[^0-9A-Z]/g, '')); return x && M.b && !M.dual ? `<p class="note">We don’t know ${h(M.code === x[1] ? x[2] : x[1])}, so this is only for ${h(M.b.name)}.</p>` : ''; };
 function evsBlock() {
-  if (!M.b || S.sem !== '2-2') return '';
+  if (!M.b || S.sem !== '2-2' || !E.hasEvs(M.b)) return '';
   const now = M.base.some(c => c.no === E.EVS);
   return `<div class="stackv" role="group" aria-labelledby="ev"><span class="lab" id="ev">Have you finished EVS in 2-1?</span><div class="chips">${chip('evs', '2-1', 'Yes', !now)}${chip('evs', '2-2', 'No, I have it now', now)}</div><small>Environmental Studies (${E.EVS}). Some do it in 2-1, others in 2-2.</small></div>`;
 }
@@ -774,6 +774,7 @@ async function start() {
   // The start page is already on screen (index.html).
   try { const r = await fetch($('link[rel=preload][as=fetch]').href); if (!r.ok) throw new Error(r.status); all = E.withDuals(await r.json()); }
   catch { document.documentElement.className = ''; view.innerHTML = '<section class="page"><h1>The course data didn’t load</h1><p>Check your connection and reload the page.</p></section>'; return; }
+  { const b = all.branches[E.branchOf(S.code, all)]; if (b && S.base && !E.hasEvs(b)) S.base = S.base.filter(n => n !== E.EVS); }
   if (!E.OPEN.includes(S.sem)) { S.sem = `${+S.sem[0] || 2}-2`; S.base = null; S.added = []; } // saved when odd semesters could be picked
   applyImport(S.imported); model(); render(); document.documentElement.className = ''; mark($('#nav')); document.fonts?.ready.then(() => mark($('#nav')));
 }

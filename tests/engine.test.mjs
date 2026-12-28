@@ -222,6 +222,7 @@ test('EVS moves between 2-1 and 2-2 with the student, and the degree total stays
   assert.ok(at('A4', null, '2-2').preset.includes(E.EVS)); const done = at('A4', '2-1', '2-2'); assert.ok(!done.preset.includes(E.EVS) && done.before.includes(E.EVS));
   const left = at('A1', '2-2', '2-2'); assert.ok(left.preset.includes(E.EVS) && !left.before.includes(E.EVS)); assert.ok(!at('A1', null, '2-2').preset.includes(E.EVS));
   assert.ok(at('B4A7', '2-2', '2-2').preset.includes(E.EVS));
+  const aj = at('AJ', '2-2', '2-2'); assert.ok(!aj.preset.includes(E.EVS) && !aj.before.includes(E.EVS), 'AJ has no EVS'); assert.deepEqual(Object.keys(db.branches).filter(k => !E.hasEvs(db.branches[k])), ['AJ']); assert.ok(E.hasEvs(E.withDuals(db).branches.B1AJ), 'it comes with the M.Sc.');
   const a = sum(at('A4', null, '2-2'), '2-2'), b = sum(done, '2-2'); assert.equal(a.total, b.total); assert.equal(a.cdc - b.cdc, 3);
 });
 test('4-2 is there for single degrees that do Practice School in 4-1', () => {

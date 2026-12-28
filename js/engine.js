@@ -283,8 +283,10 @@ export const OPEN = ['2-2', '3-2', '4-2'];
 /** The same data seen from one semester: that semester's CDCs, and everything before it as finished. */
 /** Environmental Studies is a CDC that part of a batch does in 2-1 and the rest in 2-2, whatever the chart says. `when` is the student's own semester for it. */
 export const EVS = 'BITS F225';
+/** Every chart has it except B.E. Environmental and Sustainability's. */
+export const hasEvs = b => ['2-1', '2-2'].some(s => b.sem[s].includes(EVS));
 export function moveEvs(db, code, when) {
-  const b = db.branches[code]; if (!b || !['2-1', '2-2'].includes(when) || b.sem[when].includes(EVS) || !['2-1', '2-2'].some(s => b.sem[s].includes(EVS))) return db;
+  const b = db.branches[code]; if (!b || !['2-1', '2-2'].includes(when) || b.sem[when].includes(EVS) || !hasEvs(b)) return db;
   const sem = { ...b.sem }; for (const s of ['2-1', '2-2']) sem[s] = s === when ? [...sem[s], EVS] : sem[s].filter(n => n !== EVS);
   return { ...db, branches: { ...db.branches, [code]: { ...b, sem } } };
 }
